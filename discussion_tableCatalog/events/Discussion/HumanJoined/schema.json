@@ -1,0 +1,16 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Human Joined",
+  "description": "",
+  "properties": {
+    "participantId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "discussionId": {
+      "type": "string",
+      "format": "uuid"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Register Agent",
+  "description": "",
+  "properties": {
+    "aggregateId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "agent_name": {
+      "type": "string"
+    },
+    "system_prompt": {
+      "type": "string"
+    },
+    "normal_prompt": {
+      "type": "string"
+    }
+  }
+}
