@@ -24,7 +24,7 @@ axon:
     ## xstream is not compatible anymore with jdk17+
     general: jackson
   axonserver:
-    enabled: false
+    enabled: true
 
 application:
   debug:
