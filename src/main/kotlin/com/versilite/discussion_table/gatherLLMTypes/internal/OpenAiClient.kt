@@ -1,23 +1,38 @@
 package com.versilite.discussion_table.gatherLLMTypes.internal
 
 import com.versilite.discussion_table.gatherLLMTypes.internal.exceptions.LlmException
-import io.ktor.client.*
-import io.ktor.client.call.*
-import io.ktor.client.engine.cio.*
-import io.ktor.client.plugins.*
-import io.ktor.client.plugins.contentnegotiation.*
-import io.ktor.client.request.*
-import io.ktor.http.*
-import io.ktor.serialization.kotlinx.json.*
-import kotlinx.serialization.Serializable
+import com.fasterxml.jackson.annotation.JsonProperty
+import com.fasterxml.jackson.databind.ObjectMapper
+import com.fasterxml.jackson.module.kotlin.readValue
 import mu.KotlinLogging
+import okhttp3.ConnectionPool
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+
+@Component
+class OpenAiConfig(
+    @Value("\${llm.openai.api.key}")
+    val apiKey: String,
+
+    @Value("\${llm.openai.timeout.seconds:30}")
+    val timeoutSeconds: Long,
+
+    @Value("\${llm.openai.api.url}")
+    val apiUrl: String
+)
 
 @Component
 class OpenAiClient(
     private val config: OpenAiConfig,
-    private val httpClient: HttpClient = createDefaultHttpClient(config)
+    private val retryInterceptor: RetryInterceptor,
+    private val objectMapper: ObjectMapper,
+    private val httpClient: OkHttpClient = createDefaultHttpClient(config, retryInterceptor)
 ) : LlmClient {
     private val logger = KotlinLogging.logger {}
 
@@ -30,7 +45,7 @@ class OpenAiClient(
     ): String = try {
         logger.info { "Generating contribution with OpenAI model: $model" }
         validateInputs(agentSystemPrompt, discussionTopic, model)
-        
+
         val summaryContext = currentSummary?.let { "\nCurrent Summary:\n$it" } ?: ""
 
         val messages = listOf(
@@ -41,25 +56,27 @@ class OpenAiClient(
             )
         )
 
-        val response = httpClient.post(config.apiUrl) {
-            setBody(
-                OpenAiRequest(
-                    model = model,
-                    messages = messages,
-                    max_tokens = 2000,
-                    temperature = 0.7
-                )
-            )
-        }
+        val requestBody = objectMapper.writeValueAsString(OpenAiRequest(
+            model = model,
+            messages = messages,
+            max_tokens = 2000,
+            temperature = 0.7
+        )).toRequestBody("application/json".toMediaType())
 
-        val openAiResponse = response.body<OpenAiResponse>()
+        val request = Request.Builder()
+            .url(config.apiUrl)
+            .addHeader("Authorization", "Bearer ${config.apiKey}")
+            .post(requestBody)
+            .build()
+
+        val response = httpClient.newCall(request).execute()
+        if (!response.isSuccessful) throw IOException("Unexpected code $response")
+
+        val openAiResponse: OpenAiResponse = objectMapper.readValue(response.body?.string() ?: "")
         validateResponse(openAiResponse)
-        
+
         openAiResponse.choices.first().message.content
-    } catch (e: HttpRequestTimeoutException) {
-        logger.error(e) { "OpenAI API request timed out" }
-        throw LlmException.TimeoutError("OpenAI API request timed out", e)
-    } catch (e: Exception) {
+    } catch (e: IOException) {
         logger.error(e) { "Error generating contribution with OpenAI" }
         throw LlmException.ApiError("Failed to generate contribution with OpenAI", e)
     }
@@ -74,61 +91,52 @@ class OpenAiClient(
         if (response.choices.isEmpty()) throw LlmException.ValidationError("OpenAI response contains no choices")
         if (response.choices.first().message.content.isBlank()) throw LlmException.ValidationError("OpenAI response content is blank")
     }
+
     companion object {
-        fun createDefaultHttpClient(config: OpenAiConfig) = HttpClient(CIO) {
-            install(ContentNegotiation) {
-                json()
-            }
-            install(DefaultRequest) {
-                header("Authorization", "Bearer ${config.apiKey}")
-                contentType(ContentType.Application.Json)
-            }
-            install(HttpTimeout) {
-                requestTimeoutMillis = config.timeoutSeconds * 1000
-            }
-        }
+        fun createDefaultHttpClient(config: OpenAiConfig, retryInterceptor: RetryInterceptor) = OkHttpClient.Builder()
+            .callTimeout(config.timeoutSeconds, TimeUnit.SECONDS)
+            .connectionPool(ConnectionPool(5, 30, TimeUnit.SECONDS))
+            .addInterceptor(retryInterceptor)
+            .connectTimeout(10, TimeUnit.SECONDS)
+            .readTimeout(config.timeoutSeconds, TimeUnit.SECONDS)
+            .writeTimeout(10, TimeUnit.SECONDS)
+            .build()
     }
 }
 
-@Component
-class OpenAiConfig(
-    @Value("\${openai.api.key}")
-    val apiKey: String,
-    
-    @Value("\${openai.timeout.seconds:30}")
-    val timeoutSeconds: Long,
-    
-    @Value("\${openai.api.url:https://api.openai.com/v1/chat/completions}")
-    val apiUrl: String
-)
-
-@Serializable
 data class OpenAiRequest(
+    @JsonProperty("model")
     val model: String,
+    @JsonProperty("messages")
     val messages: List<OpenAiMessage>,
+    @JsonProperty("max_tokens")
     val max_tokens: Int,
+    @JsonProperty("temperature")
     val temperature: Double
 )
 
-@Serializable
 data class OpenAiMessage(
+    @JsonProperty("role")
     val role: String,
+    @JsonProperty("content")
     val content: String
 )
 
-@Serializable
 data class OpenAiResponse(
+    @JsonProperty("choices")
     val choices: List<OpenAiChoice>
 )
 
-@Serializable
 data class OpenAiChoice(
+    @JsonProperty("message")
     val message: OpenAiResponseMessage,
+    @JsonProperty("finish_reason")
     val finish_reason: String
 )
 
-@Serializable
 data class OpenAiResponseMessage(
+    @JsonProperty("role")
     val role: String,
+    @JsonProperty("content")
     val content: String
 )

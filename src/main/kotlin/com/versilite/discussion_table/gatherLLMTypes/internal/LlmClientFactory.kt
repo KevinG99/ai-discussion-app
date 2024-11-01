@@ -16,13 +16,13 @@ sealed interface LlmClient {
 @Component
 class LlmClientFactory(
     private val openAiClient: OpenAiClient,
-    private val claudeClient: ClaudeClient,
+    private val anthropicClient: AnthropicClient,
     private val geminiClient: GeminiClient
 ) {
     fun getClient(llmType: LlmTypes): LlmClient {
         return when (llmType.provider) {
             LlmProvider.OPENAI -> openAiClient
-            LlmProvider.ANTHROPIC -> claudeClient
+            LlmProvider.ANTHROPIC -> anthropicClient
             LlmProvider.GOOGLE -> geminiClient
         }
     }

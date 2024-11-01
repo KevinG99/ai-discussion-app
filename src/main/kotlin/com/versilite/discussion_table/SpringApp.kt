@@ -1,9 +1,6 @@
 package com.versilite.discussion_table
 
-import io.ktor.client.*
-import io.ktor.client.engine.cio.*
-import io.ktor.client.plugins.contentnegotiation.*
-import io.ktor.serialization.kotlinx.json.*
+import okhttp3.OkHttpClient
 import org.axonframework.commandhandling.CommandBus
 import org.axonframework.commandhandling.CommandMessage
 import org.axonframework.commandhandling.gateway.CommandGateway
@@ -26,15 +23,8 @@ import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean
 
 @Configuration
 class HttpClientConfig {
-
     @Bean
-    fun httpClient(): HttpClient {
-        return HttpClient(CIO) {
-            install(ContentNegotiation) {
-                json()
-            }
-        }
-    }
+    fun httpClient(): OkHttpClient = OkHttpClient()
 }
 
 @Configuration
@@ -92,8 +82,8 @@ class AxonConfig {
         "org.springframework.modulith.events.jpa",
         "org.axonframework.eventhandling.tokenstore",
         "org.axonframework.eventsourcing.eventstore.jpa",
-    "org.axonframework.modelling.saga.repository.jpa",
-    "org.axonframework.eventhandling.deadletter.jpa"]
+        "org.axonframework.modelling.saga.repository.jpa",
+        "org.axonframework.eventhandling.deadletter.jpa"]
 )
 class SpringApp {
     companion object {
