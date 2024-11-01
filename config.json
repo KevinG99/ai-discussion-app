@@ -9931,8 +9931,8 @@
       ]
     },
     {
-      "id": "3458764605291744513",
-      "title": "slice: configure llm type",
+      "id": "3458764605370764009",
+      "title": "slice: Configure Llm Type",
       "context": "",
       "commands": [
         {
@@ -9940,7 +9940,7 @@
           "domain": "",
           "modelContext": "DicsussionTable",
           "context": "INTERNAL",
-          "slice": "slice: configure llm type",
+          "slice": "slice: Configure Llm Type",
           "title": "Configure Llm Type",
           "fields": [
             {
@@ -10006,7 +10006,7 @@
           "domain": "",
           "modelContext": "DicsussionTable",
           "context": "INTERNAL",
-          "slice": "slice: configure llm type",
+          "slice": "slice: Configure Llm Type",
           "title": "LLM Agent Configured",
           "fields": [
             {
@@ -10066,7 +10066,7 @@
           "domain": "",
           "modelContext": "DicsussionTable",
           "context": "INTERNAL",
-          "slice": "slice: configure llm type",
+          "slice": "slice: Configure Llm Type",
           "title": "screen",
           "fields": [
             {
@@ -10110,12 +10110,6 @@
               "type": "INBOUND",
               "title": "Agents",
               "elementType": "READMODEL"
-            },
-            {
-              "id": "3458764604744431678",
-              "type": "INBOUND",
-              "title": "LLM Types",
-              "elementType": "READMODEL"
             }
           ],
           "listElement": false,
@@ -10126,139 +10120,7 @@
         }
       ],
       "processors": [],
-      "specifications": [
-        {
-          "id": "3458764605293632936",
-          "sliceName": "slice: configure llm type",
-          "title": "spec: configure llm type Aggregate Test",
-          "given": [
-            {
-              "title": "Agent Registered",
-              "id": "3458764605293632945",
-              "index": 0,
-              "type": "SPEC_EVENT",
-              "fields": [
-                {
-                  "name": "aggregateId",
-                  "type": "UUID",
-                  "example": "",
-                  "mapping": "",
-                  "optional": false,
-                  "generated": false,
-                  "cardinality": "Single",
-                  "idAttribute": true,
-                  "excludeFromApi": false
-                },
-                {
-                  "name": "agent_name",
-                  "type": "String",
-                  "example": "",
-                  "mapping": "",
-                  "optional": false,
-                  "generated": false,
-                  "cardinality": "Single",
-                  "idAttribute": false,
-                  "excludeFromApi": false
-                },
-                {
-                  "name": "system_prompt",
-                  "type": "String",
-                  "example": "",
-                  "mapping": "",
-                  "optional": false,
-                  "generated": false,
-                  "cardinality": "Single",
-                  "idAttribute": false,
-                  "excludeFromApi": false
-                },
-                {
-                  "name": "normal_prompt",
-                  "type": "String",
-                  "example": "",
-                  "mapping": "",
-                  "optional": false,
-                  "generated": false,
-                  "cardinality": "Single",
-                  "idAttribute": false,
-                  "excludeFromApi": false
-                }
-              ],
-              "linkedId": "3458764604484396005"
-            }
-          ],
-          "when": [
-            {
-              "title": "Configure Llm Type",
-              "id": "3458764605293632937",
-              "index": 0,
-              "type": "SPEC_COMMAND",
-              "fields": [
-                {
-                  "name": "aggregateId",
-                  "type": "UUID",
-                  "example": "",
-                  "mapping": "",
-                  "optional": false,
-                  "generated": false,
-                  "cardinality": "Single",
-                  "idAttribute": true,
-                  "excludeFromApi": false
-                },
-                {
-                  "name": "LLMType",
-                  "type": "String",
-                  "example": "",
-                  "mapping": "",
-                  "optional": false,
-                  "generated": false,
-                  "cardinality": "Single",
-                  "idAttribute": false,
-                  "excludeFromApi": false
-                }
-              ],
-              "linkedId": "3458764604484866125"
-            }
-          ],
-          "then": [
-            {
-              "title": "LLM Agent Configured",
-              "id": "3458764605293632941",
-              "index": 0,
-              "type": "SPEC_EVENT",
-              "fields": [
-                {
-                  "name": "aggregateId",
-                  "type": "UUID",
-                  "example": "",
-                  "mapping": "",
-                  "optional": false,
-                  "generated": false,
-                  "cardinality": "Single",
-                  "idAttribute": true,
-                  "excludeFromApi": false
-                },
-                {
-                  "name": "LLMType",
-                  "type": "String",
-                  "example": "",
-                  "mapping": "",
-                  "optional": false,
-                  "generated": false,
-                  "cardinality": "Single",
-                  "idAttribute": false,
-                  "excludeFromApi": false
-                }
-              ],
-              "linkedId": "3458764604484640670"
-            }
-          ],
-          "comments": [
-            {
-              "description": "            comment"
-            }
-          ]
-        }
-      ],
+      "specifications": [],
       "actors": [],
       "aggregates": [
         "Agent"
@@ -10879,12 +10741,6 @@
               "type": "INBOUND",
               "title": "Agents",
               "elementType": "READMODEL"
-            },
-            {
-              "id": "3458764604744431678",
-              "type": "INBOUND",
-              "title": "LLM Types",
-              "elementType": "READMODEL"
             }
           ],
           "listElement": false,
@@ -10996,136 +10852,6 @@
       "aggregates": [
         "Agent"
       ]
-    },
-    {
-      "id": "3458764604828482418",
-      "title": "slice: gather LLM Clients",
-      "context": "",
-      "commands": [],
-      "events": [],
-      "readmodels": [
-        {
-          "id": "3458764604744431678",
-          "domain": "",
-          "modelContext": "DicsussionTable",
-          "context": "INTERNAL",
-          "slice": "slice: gather LLM Clients",
-          "title": "LLM Types",
-          "fields": [
-            {
-              "name": "LLMType",
-              "type": "String",
-              "example": "",
-              "mapping": "",
-              "optional": false,
-              "generated": true,
-              "cardinality": "Single",
-              "idAttribute": false,
-              "excludeFromApi": false
-            }
-          ],
-          "type": "READMODEL",
-          "description": "",
-          "aggregateDependencies": [],
-          "dependencies": [
-            {
-              "id": "3458764604484866149",
-              "type": "OUTBOUND",
-              "title": "screen",
-              "elementType": "SCREEN"
-            },
-            {
-              "id": "3458764604744546691",
-              "type": "INBOUND",
-              "title": "Gemini",
-              "elementType": "EVENT"
-            },
-            {
-              "id": "3458764604744546426",
-              "type": "INBOUND",
-              "title": "Claude",
-              "elementType": "EVENT"
-            },
-            {
-              "id": "3458764604744546169",
-              "type": "INBOUND",
-              "title": "ChatGPT",
-              "elementType": "EVENT"
-            }
-          ],
-          "listElement": false,
-          "apiEndpoint": "",
-          "service": null,
-          "createsAggregate": false,
-          "prototype": {}
-        }
-      ],
-      "screens": [
-        {
-          "id": "3458764604484866149",
-          "domain": "",
-          "modelContext": "DicsussionTable",
-          "context": "INTERNAL",
-          "slice": "slice: gather LLM Clients",
-          "title": "screen",
-          "fields": [
-            {
-              "name": "aggregateId",
-              "type": "UUID",
-              "example": "",
-              "mapping": "",
-              "optional": false,
-              "generated": false,
-              "cardinality": "Single",
-              "idAttribute": true,
-              "excludeFromApi": false
-            },
-            {
-              "name": "LLMType",
-              "type": "String",
-              "example": "",
-              "mapping": "",
-              "optional": false,
-              "generated": false,
-              "cardinality": "Single",
-              "idAttribute": false,
-              "excludeFromApi": false
-            }
-          ],
-          "type": "SCREEN",
-          "description": "",
-          "aggregateDependencies": [],
-          "dependencies": [
-            {
-              "id": "3458764604484866125",
-              "type": "OUTBOUND",
-              "title": "Configure Llm Type",
-              "elementType": "COMMAND"
-            },
-            {
-              "id": "3458764604484640352",
-              "type": "INBOUND",
-              "title": "Agents",
-              "elementType": "READMODEL"
-            },
-            {
-              "id": "3458764604744431678",
-              "type": "INBOUND",
-              "title": "LLM Types",
-              "elementType": "READMODEL"
-            }
-          ],
-          "listElement": false,
-          "apiEndpoint": "",
-          "service": null,
-          "createsAggregate": false,
-          "prototype": {}
-        }
-      ],
-      "processors": [],
-      "specifications": [],
-      "actors": [],
-      "aggregates": []
     }
   ],
   "flows": [],
