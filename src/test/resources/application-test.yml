@@ -1,0 +1,11 @@
+anthropic:
+  api:
+    key: 123456789
+  timeout:
+    seconds: 30
+
+openai:
+  api:
+    key: 123456789
+  timeout:
+    seconds: 30

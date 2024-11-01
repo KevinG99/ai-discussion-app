@@ -10110,6 +10110,12 @@
               "type": "INBOUND",
               "title": "Agents",
               "elementType": "READMODEL"
+            },
+            {
+              "id": "3458764604744431678",
+              "type": "INBOUND",
+              "title": "LLM Types",
+              "elementType": "READMODEL"
             }
           ],
           "listElement": false,
@@ -10741,6 +10747,12 @@
               "type": "INBOUND",
               "title": "Agents",
               "elementType": "READMODEL"
+            },
+            {
+              "id": "3458764604744431678",
+              "type": "INBOUND",
+              "title": "LLM Types",
+              "elementType": "READMODEL"
             }
           ],
           "listElement": false,
@@ -10852,6 +10864,136 @@
       "aggregates": [
         "Agent"
       ]
+    },
+    {
+      "id": "3458764605370764046",
+      "title": "slice: Gather LLM Types",
+      "context": "",
+      "commands": [],
+      "events": [],
+      "readmodels": [
+        {
+          "id": "3458764604744431678",
+          "domain": "",
+          "modelContext": "DicsussionTable",
+          "context": "INTERNAL",
+          "slice": "slice: Gather LLM Types",
+          "title": "LLM Types",
+          "fields": [
+            {
+              "name": "LLMType",
+              "type": "String",
+              "example": "",
+              "mapping": "",
+              "optional": false,
+              "generated": true,
+              "cardinality": "Single",
+              "idAttribute": false,
+              "excludeFromApi": false
+            }
+          ],
+          "type": "READMODEL",
+          "description": "",
+          "aggregateDependencies": [],
+          "dependencies": [
+            {
+              "id": "3458764604484866149",
+              "type": "OUTBOUND",
+              "title": "screen",
+              "elementType": "SCREEN"
+            },
+            {
+              "id": "3458764604744546691",
+              "type": "INBOUND",
+              "title": "Gemini",
+              "elementType": "EVENT"
+            },
+            {
+              "id": "3458764604744546426",
+              "type": "INBOUND",
+              "title": "Claude",
+              "elementType": "EVENT"
+            },
+            {
+              "id": "3458764604744546169",
+              "type": "INBOUND",
+              "title": "ChatGPT",
+              "elementType": "EVENT"
+            }
+          ],
+          "listElement": false,
+          "apiEndpoint": "",
+          "service": null,
+          "createsAggregate": false,
+          "prototype": {}
+        }
+      ],
+      "screens": [
+        {
+          "id": "3458764604484866149",
+          "domain": "",
+          "modelContext": "DicsussionTable",
+          "context": "INTERNAL",
+          "slice": "slice: Gather LLM Types",
+          "title": "screen",
+          "fields": [
+            {
+              "name": "aggregateId",
+              "type": "UUID",
+              "example": "",
+              "mapping": "",
+              "optional": false,
+              "generated": false,
+              "cardinality": "Single",
+              "idAttribute": true,
+              "excludeFromApi": false
+            },
+            {
+              "name": "LLMType",
+              "type": "String",
+              "example": "",
+              "mapping": "",
+              "optional": false,
+              "generated": false,
+              "cardinality": "Single",
+              "idAttribute": false,
+              "excludeFromApi": false
+            }
+          ],
+          "type": "SCREEN",
+          "description": "",
+          "aggregateDependencies": [],
+          "dependencies": [
+            {
+              "id": "3458764604484866125",
+              "type": "OUTBOUND",
+              "title": "Configure Llm Type",
+              "elementType": "COMMAND"
+            },
+            {
+              "id": "3458764604484640352",
+              "type": "INBOUND",
+              "title": "Agents",
+              "elementType": "READMODEL"
+            },
+            {
+              "id": "3458764604744431678",
+              "type": "INBOUND",
+              "title": "LLM Types",
+              "elementType": "READMODEL"
+            }
+          ],
+          "listElement": false,
+          "apiEndpoint": "",
+          "service": null,
+          "createsAggregate": false,
+          "prototype": {}
+        }
+      ],
+      "processors": [],
+      "specifications": [],
+      "actors": [],
+      "aggregates": []
     }
   ],
   "flows": [],

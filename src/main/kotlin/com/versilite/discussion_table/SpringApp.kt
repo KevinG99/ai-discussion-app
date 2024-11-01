@@ -1,5 +1,9 @@
 package com.versilite.discussion_table
 
+import io.ktor.client.*
+import io.ktor.client.engine.cio.*
+import io.ktor.client.plugins.contentnegotiation.*
+import io.ktor.serialization.kotlinx.json.*
 import org.axonframework.commandhandling.CommandBus
 import org.axonframework.commandhandling.CommandMessage
 import org.axonframework.commandhandling.gateway.CommandGateway
@@ -19,6 +23,19 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories
 import org.springframework.modulith.Modulith
 import org.springframework.scheduling.annotation.EnableScheduling
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean
+
+@Configuration
+class HttpClientConfig {
+
+    @Bean
+    fun httpClient(): HttpClient {
+        return HttpClient(CIO) {
+            install(ContentNegotiation) {
+                json()
+            }
+        }
+    }
+}
 
 @Configuration
 class ValidatorConfig {
