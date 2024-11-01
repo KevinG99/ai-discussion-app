@@ -1,0 +1,16 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Moderator Defined",
+  "description": "",
+  "properties": {
+    "participantId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "nextContributor": {
+      "type": "string",
+      "format": "uuid"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Decide Discussion Format",
+  "description": "",
+  "properties": {
+    "discussionFormat": {
+      "type": "string"
+    },
+    "turnOrderRules": {
+      "type": "string"
+    },
+    "discussionId": {
+      "type": "string",
+      "format": "uuid"
+    }
+  }
+}

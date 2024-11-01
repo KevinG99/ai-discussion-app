@@ -5,7 +5,7 @@ name: Agent
 summary: |
 
 receives:
-  - id: configurellmtype
+  - id: ConfigureLlmType
     version: 0.0.0
   - id: RegisterAgent
     version: 0.0.0

@@ -1,6 +1,6 @@
 ---
-id: configurellmtype
-name: configurellmtype
+id: ConfigureLlmType
+name: ConfigureLlmType
 version: 0.0.0
 summary: |
   
