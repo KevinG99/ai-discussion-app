@@ -11,47 +11,43 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.util.*
 
-/**
-            comment
-*/
+/** comment */
 class RegisterAgentTest {
 
-    private lateinit var fixture: FixtureConfiguration<AgentAggregate>
+  private lateinit var fixture: FixtureConfiguration<AgentAggregate>
 
-    @BeforeEach
-    fun setUp() {
-        fixture = AggregateTestFixture(AgentAggregate::class.java)
-    }
+  @BeforeEach
+  fun setUp() {
+    fixture = AggregateTestFixture(AgentAggregate::class.java)
+  }
 
-    @Test
-    fun `Register Agent Test`() {
-      //GIVEN
-      val events = mutableListOf<Event>()
-      
-     
-    
+  @Test
+  fun `Register Agent Test`() {
+    // GIVEN
+    val events = mutableListOf<Event>()
 
-      //WHEN
-      val command = RegisterAgentCommand(
- 					aggregateId = UUID.fromString("4607a509-ef5a-4f9d-bb2a-cae04603e3d1"),
-	agent_name = RandomData.newInstance {  },
-	system_prompt = RandomData.newInstance {  },
-            )
+    // WHEN
+    val command =
+        RegisterAgentCommand(
+            aggregateId = UUID.fromString("4607a509-ef5a-4f9d-bb2a-cae04603e3d1"),
+            agent_name = RandomData.newInstance {},
+            system_prompt = RandomData.newInstance {},
+        )
 
-      //THEN
-      val expectedEvents = mutableListOf<Event>()
-      
-               expectedEvents.add(RandomData.newInstance<AgentRegisteredEvent> { 
-               	this.aggregateId = command.aggregateId
-	this.agent_name = command.agent_name
-	this.system_prompt = command.system_prompt
-                })
-                
+    // THEN
+    val expectedEvents = mutableListOf<Event>()
 
-      fixture.given(events)
+    expectedEvents.add(
+        RandomData.newInstance<AgentRegisteredEvent> {
+          this.aggregateId = command.aggregateId
+          this.agent_name = command.agent_name
+          this.system_prompt = command.system_prompt
+        })
+
+    fixture
+        .given(events)
         .`when`(command)
         .expectSuccessfulHandlerExecution()
-                .expectEvents(*expectedEvents.toTypedArray())
-    }
-
+        .expectEvents(*expectedEvents.toTypedArray())
+  }
 }

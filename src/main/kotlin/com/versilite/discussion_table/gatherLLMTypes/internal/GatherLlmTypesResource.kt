@@ -12,30 +12,28 @@ import org.springframework.web.bind.annotation.RestController
 @RestController
 @Tag(name = "LLM Types", description = "API endpoints for managing LLM types and configurations")
 class GatherLlmTypesResource {
-    private val logger = KotlinLogging.logger {}
+  private val logger = KotlinLogging.logger {}
 
-    @Operation(
-        summary = "Get available LLM types",
-        description = "Returns a list of all available Language Model types with their configurations"
-    )
-    @ApiResponse(
-        responseCode = "200",
-        description = "Successfully retrieved LLM types",
-        content = [Content(mediaType = "application/json")]
-    )
-    @CrossOrigin
-    @GetMapping("/gatherLLMTypes")
-    fun getLlmTypes(): List<LlmTypeResponse> {
-        logger.info { "Fetching available LLM types" }
-        return LlmTypes.entries.map { llmType ->
-            LlmTypeResponse(
-                name = llmType.name,
-                provider = llmType.provider.name,
-                modelName = llmType.modelName,
-                maxTokens = llmType.maxTokens
-            )
-        }
+  @Operation(
+      summary = "Get available LLM types",
+      description =
+          "Returns a list of all available Language Model types with their configurations")
+  @ApiResponse(
+      responseCode = "200",
+      description = "Successfully retrieved LLM types",
+      content = [Content(mediaType = "application/json")])
+  @CrossOrigin
+  @GetMapping("/gatherLLMTypes")
+  fun getLlmTypes(): List<LlmTypeResponse> {
+    logger.info { "Fetching available LLM types" }
+    return LlmTypes.entries.map { llmType ->
+      LlmTypeResponse(
+          name = llmType.name,
+          provider = llmType.provider.name,
+          modelName = llmType.modelName,
+          maxTokens = llmType.maxTokens)
     }
+  }
 }
 
 data class LlmTypeResponse(

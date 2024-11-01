@@ -14,40 +14,39 @@ import java.util.*
 
 class AgentConfigOptionsReadModelTest : BaseIntegrationTest() {
 
-    @Autowired
-    private lateinit var commandGateway: CommandGateway
+  @Autowired private lateinit var commandGateway: CommandGateway
 
-    @Autowired
-    private lateinit var queryGateway: QueryGateway
+  @Autowired private lateinit var queryGateway: QueryGateway
 
-    @Test
-    fun `should return registered agents and available LLM types`() {
-        // Given
-        val aggregateId = UUID.randomUUID()
-        val agentName = "Test_Agent"
+  @Test
+  fun `should return registered agents and available LLM types`() {
+    // Given
+    val aggregateId = UUID.randomUUID()
+    val agentName = "Test_Agent"
 
-        val registerCommand = RegisterAgentCommand(
+    val registerCommand =
+        RegisterAgentCommand(
             aggregateId = aggregateId,
             agent_name = agentName,
             system_prompt = "system prompt",
         )
 
-        // When
-        commandGateway.sendAndWait<Unit>(registerCommand)
+    // When
+    commandGateway.sendAndWait<Unit>(registerCommand)
 
-        // Then
-        awaitUntilAssserted {
-            val readModel = queryGateway.query(
-                AgentConfigOptionsQuery(),
-                AgentConfigOptionsReadModel::class.java
-            ).get()
+    // Then
+    awaitUntilAssserted {
+      val readModel =
+          queryGateway
+              .query(AgentConfigOptionsQuery(), AgentConfigOptionsReadModel::class.java)
+              .get()
 
-            assertThat(readModel.agents).anySatisfy { agent ->
-                assertThat(agent.id).isEqualTo(aggregateId)
-                assertThat(agent.name).isEqualTo(agentName)
-            }
-            
-            assertThat(readModel.availableLlmTypes).isNotEmpty()
-        }
+      assertThat(readModel.agents).anySatisfy { agent ->
+        assertThat(agent.id).isEqualTo(aggregateId)
+        assertThat(agent.name).isEqualTo(agentName)
+      }
+
+      assertThat(readModel.availableLlmTypes).isNotEmpty()
     }
-} 
+  }
+}

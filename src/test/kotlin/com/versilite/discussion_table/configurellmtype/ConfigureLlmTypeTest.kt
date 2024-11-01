@@ -11,54 +11,49 @@ import org.junit.jupiter.api.Test
 import java.util.*
 
 class ConfigureLlmTypeTest {
-    private lateinit var fixture: AggregateTestFixture<AgentAggregate>
+  private lateinit var fixture: AggregateTestFixture<AgentAggregate>
 
-    @BeforeEach
-    fun setUp() {
-        fixture = AggregateTestFixture(AgentAggregate::class.java)
-    }
+  @BeforeEach
+  fun setUp() {
+    fixture = AggregateTestFixture(AgentAggregate::class.java)
+  }
 
-    @Test
-    fun `should configure llm type for registered agent`() {
-        val aggregateId = UUID.randomUUID()
-        
-        fixture.given(
+  @Test
+  fun `should configure llm type for registered agent`() {
+    val aggregateId = UUID.randomUUID()
+
+    fixture
+        .given(
             AgentRegisteredEvent(
                 aggregateId = aggregateId,
                 agent_name = "test-agent",
                 system_prompt = "test prompt",
-            )
-        )
+            ))
         .`when`(
             ConfigureLlmTypeCommand(
                 aggregateId = aggregateId,
                 provider = "OPENAI",
                 modelName = "gpt-4-turbo-preview",
-                maxTokens = 128000
-            )
-        )
+                maxTokens = 128000))
         .expectSuccessfulHandlerExecution()
         .expectEvents(
             LlmTypeConfiguredEvent(
                 aggregateId = aggregateId,
                 provider = "OPENAI",
                 modelName = "gpt-4-turbo-preview",
-                maxTokens = 128000
-            )
-        )
-    }
+                maxTokens = 128000))
+  }
 
-    @Test
-    fun `should reject llm type configuration for unregistered agent`() {
-        fixture.givenNoPriorActivity()
+  @Test
+  fun `should reject llm type configuration for unregistered agent`() {
+    fixture
+        .givenNoPriorActivity()
         .`when`(
             ConfigureLlmTypeCommand(
                 aggregateId = UUID.randomUUID(),
                 provider = "OPENAI",
                 modelName = "gpt-4-turbo-preview",
-                maxTokens = 128000
-            )
-        )
+                maxTokens = 128000))
         .expectException(AggregateNotFoundException::class.java)
-    }
-} 
+  }
+}

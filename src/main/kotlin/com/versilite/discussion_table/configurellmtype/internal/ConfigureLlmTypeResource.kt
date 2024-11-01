@@ -11,39 +11,35 @@ class ConfigureLlmTypeResource(
     private val commandGateway: CommandGateway,
     private val llmConfigurationService: LlmConfigurationService
 ) {
-    @CrossOrigin
-    @PostMapping("/agents/{aggregateId}/configurellmtype/")
-    fun processCommand(
-        @PathVariable aggregateId: UUID,
-        @RequestBody llmType: String
-    ): CompletableFuture<Any> {
-        val config = llmConfigurationService.validateAndGetConfig(llmType)
-        
-        return commandGateway.send(
-            ConfigureLlmTypeCommand(
-                aggregateId = aggregateId,
-                provider = config.provider,
-                modelName = config.modelName,
-                maxTokens = config.maxTokens
-            )
-        )
-    }
+  @CrossOrigin
+  @PostMapping("/agents/{aggregateId}/configurellmtype/")
+  fun processCommand(
+      @PathVariable aggregateId: UUID,
+      @RequestBody llmType: String
+  ): CompletableFuture<Any> {
+    val config = llmConfigurationService.validateAndGetConfig(llmType)
 
-    @CrossOrigin
-    @PostMapping("/debug/configurellmtype")
-    fun processDebugCommand(
-        @RequestParam aggregateId: UUID,
-        @RequestParam llmType: String
-    ): CompletableFuture<Any> {
-        val config = llmConfigurationService.validateAndGetConfig(llmType)
+    return commandGateway.send(
+        ConfigureLlmTypeCommand(
+            aggregateId = aggregateId,
+            provider = config.provider,
+            modelName = config.modelName,
+            maxTokens = config.maxTokens))
+  }
 
-        return commandGateway.send(
-            ConfigureLlmTypeCommand(
-                aggregateId = aggregateId,
-                provider = config.provider,
-                modelName = config.modelName,
-                maxTokens = config.maxTokens
-            )
-        )
-    }
-} 
+  @CrossOrigin
+  @PostMapping("/debug/configurellmtype")
+  fun processDebugCommand(
+      @RequestParam aggregateId: UUID,
+      @RequestParam llmType: String
+  ): CompletableFuture<Any> {
+    val config = llmConfigurationService.validateAndGetConfig(llmType)
+
+    return commandGateway.send(
+        ConfigureLlmTypeCommand(
+            aggregateId = aggregateId,
+            provider = config.provider,
+            modelName = config.modelName,
+            maxTokens = config.maxTokens))
+  }
+}

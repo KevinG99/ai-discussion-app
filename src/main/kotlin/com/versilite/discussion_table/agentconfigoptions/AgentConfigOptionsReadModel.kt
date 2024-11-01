@@ -14,10 +14,7 @@ data class AgentConfigOptionsReadModel(
     val availableLlmTypes: List<AvailableLlmType>
 )
 
-data class AgentInfo(
-    val id: UUID,
-    val name: String
-)
+data class AgentInfo(val id: UUID, val name: String)
 
 data class AvailableLlmType(
     val name: String,
@@ -27,28 +24,23 @@ data class AvailableLlmType(
 )
 
 @Component
-class AgentConfigOptionsQueryHandler(
-    private val repository: AgentConfigOptionsRepository
-) {
-    @QueryHandler
-    fun handleQuery(query: AgentConfigOptionsQuery): AgentConfigOptionsReadModel {
-        val agents = repository.findAll().map { projection ->
-            AgentInfo(
-                id = projection.id,
-                name = projection.name
-            )
+class AgentConfigOptionsQueryHandler(private val repository: AgentConfigOptionsRepository) {
+  @QueryHandler
+  fun handleQuery(query: AgentConfigOptionsQuery): AgentConfigOptionsReadModel {
+    val agents =
+        repository.findAll().map { projection ->
+          AgentInfo(id = projection.id, name = projection.name)
         }
-        
-        return AgentConfigOptionsReadModel(
-            agents = agents,
-            availableLlmTypes = LlmTypes.entries.map { llmType ->
-                AvailableLlmType(
-                    name = llmType.name,
-                    provider = llmType.provider.name,
-                    modelName = llmType.modelName,
-                    maxTokens = llmType.maxTokens
-                )
-            }
-        )
-    }
+
+    return AgentConfigOptionsReadModel(
+        agents = agents,
+        availableLlmTypes =
+            LlmTypes.entries.map { llmType ->
+              AvailableLlmType(
+                  name = llmType.name,
+                  provider = llmType.provider.name,
+                  modelName = llmType.modelName,
+                  maxTokens = llmType.maxTokens)
+            })
+  }
 }

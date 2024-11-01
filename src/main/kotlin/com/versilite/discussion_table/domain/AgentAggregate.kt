@@ -16,52 +16,52 @@ import java.util.*
 @Aggregate
 class AgentAggregate {
 
-    @AggregateIdentifier
-    lateinit var aggregateId: UUID
-    private var isRegistered: Boolean = false
+  @AggregateIdentifier lateinit var aggregateId: UUID
+  private var isRegistered: Boolean = false
 
-    @CommandHandler
-    @CreationPolicy(AggregateCreationPolicy.CREATE_IF_MISSING)
-    fun handle(command: RegisterAgentCommand) {
-        require(!isRegistered) { "Agent is already registered" }
-        require(command.agent_name.isNotBlank()) { "Agent name cannot be empty" }
-        require(command.system_prompt.isNotBlank()) { "System prompt cannot be empty" }
+  @CommandHandler
+  @CreationPolicy(AggregateCreationPolicy.CREATE_IF_MISSING)
+  fun handle(command: RegisterAgentCommand) {
+    require(!isRegistered) { "Agent is already registered" }
+    require(command.agent_name.isNotBlank()) { "Agent name cannot be empty" }
+    require(command.system_prompt.isNotBlank()) { "System prompt cannot be empty" }
 
-        // Business rule: Validate prompt lengths
-        require(command.system_prompt.length <= 2000) { "System prompt too long (max 2000 chars)" }
+    // Business rule: Validate prompt lengths
+    require(command.system_prompt.length <= 2000) { "System prompt too long (max 2000 chars)" }
 
-        // Business rule: Agent name format
-        require(command.agent_name.matches(Regex("^[a-zA-Z0-9_ -]{3,50}$"))) {
-            "Agent name must be 3-50 characters long and contain only letters, numbers, underscores, hyphens and spaces"
-        }
+    // Business rule: Agent name format
+    require(command.agent_name.matches(Regex("^[a-zA-Z0-9_ -]{3,50}$"))) {
+      "Agent name must be 3-50 characters long and contain only letters, numbers, underscores, hyphens and spaces"
+    }
 
-        AggregateLifecycle.apply(AgentRegisteredEvent(
+    AggregateLifecycle.apply(
+        AgentRegisteredEvent(
             aggregateId = command.aggregateId,
             agent_name = command.agent_name,
             system_prompt = command.system_prompt,
         ))
-    }
+  }
 
-    @EventSourcingHandler
-    fun on(event: AgentRegisteredEvent) {
-        aggregateId = event.aggregateId
-        isRegistered = true
-    }
+  @EventSourcingHandler
+  fun on(event: AgentRegisteredEvent) {
+    aggregateId = event.aggregateId
+    isRegistered = true
+  }
 
-    @CommandHandler
-    fun handle(command: ConfigureLlmTypeCommand) {
-        require(isRegistered) { "Agent must be registered before configuring LLM type" }
-        
-        AggregateLifecycle.apply(LlmTypeConfiguredEvent(
+  @CommandHandler
+  fun handle(command: ConfigureLlmTypeCommand) {
+    require(isRegistered) { "Agent must be registered before configuring LLM type" }
+
+    AggregateLifecycle.apply(
+        LlmTypeConfiguredEvent(
             aggregateId = command.aggregateId,
             provider = command.provider,
             modelName = command.modelName,
-            maxTokens = command.maxTokens
-        ))
-    }
+            maxTokens = command.maxTokens))
+  }
 
-    @EventSourcingHandler
-    fun on(event: LlmTypeConfiguredEvent) {
-        //we don't need to do anything here yet, no business rules to enforce
-    }
+  @EventSourcingHandler
+  fun on(event: LlmTypeConfiguredEvent) {
+    // we don't need to do anything here yet, no business rules to enforce
+  }
 }
