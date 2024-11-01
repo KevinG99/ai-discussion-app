@@ -1,7 +1,8 @@
-package com.versilite.discussion_table.gatherLLMTypes.internal
+package com.versilite.discussion_table.gatherLLMTypes.integration
 
 import com.github.tomakehurst.wiremock.client.WireMock.*
-import com.versilite.discussion_table.gatherLLMTypes.internal.exceptions.LlmException
+import com.versilite.discussion_table.gatherLLMTypes.clients.OpenAiClient
+import com.versilite.discussion_table.gatherLLMTypes.exceptions.LlmException
 import kotlinx.coroutines.runBlocking
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
@@ -19,7 +20,7 @@ import org.testcontainers.junit.jupiter.Testcontainers
 @SpringBootTest
 @Testcontainers
 @ActiveProfiles("test")
-class AnthropicClientIntegrationTest {
+class OpenAiClientIntegrationTest {
 
   companion object {
     @Container
@@ -31,16 +32,15 @@ class AnthropicClientIntegrationTest {
     fun properties(registry: DynamicPropertyRegistry) {
       wireMockContainer.start()
 
-      // Configure application properties to use WireMock container
-      registry.add("llm.anthropic.api.url") {
-        "http://localhost:${wireMockContainer.getMappedPort(8080)}/v1/messages"
+      registry.add("llm.openai.api.url") {
+        "http://localhost:${wireMockContainer.getMappedPort(8080)}/v1/chat/completions"
       }
-      registry.add("llm.anthropic.api.key") { "test-api-key" }
-      registry.add("llm.anthropic.timeout.seconds") { 30 }
+      registry.add("llm.openai.api.key") { "test-api-key" }
+      registry.add("llm.openai.timeout.seconds") { 30 }
     }
   }
 
-  @Autowired private lateinit var anthropicClient: AnthropicClient
+  @Autowired private lateinit var openAiClient: OpenAiClient
 
   @BeforeEach
   fun setUp() {
@@ -52,9 +52,8 @@ class AnthropicClientIntegrationTest {
   fun `should successfully generate contribution in integration environment`() = runBlocking {
     // Setup stub for success case
     stubFor(
-        post(urlPathMatching("/v1/messages"))
-            .withHeader("x-api-key", equalTo("test-api-key"))
-            .withHeader("anthropic-version", equalTo("2023-06-01"))
+        post(urlPathMatching("/v1/chat/completions"))
+            .withHeader("Authorization", equalTo("Bearer test-api-key"))
             .willReturn(
                 aResponse()
                     .withStatus(200)
@@ -62,8 +61,12 @@ class AnthropicClientIntegrationTest {
                     .withBody(
                         """
                             {
-                                "content": [{
-                                    "text": "Generated response from integration test"
+                                "choices": [{
+                                    "message": {
+                                        "role": "assistant",
+                                        "content": "Generated response from integration test"
+                                    },
+                                    "finish_reason": "stop"
                                 }]
                             }
                             """
@@ -71,22 +74,21 @@ class AnthropicClientIntegrationTest {
 
     // when
     val result =
-        anthropicClient.generateContribution(
+        openAiClient.generateContribution(
             agentSystemPrompt = "You are a helpful assistant",
             discussionTopic = "Integration test topic",
             previousContributions = listOf("Previous message"),
             currentSummary = "Current summary",
-            model = "claude-2")
+            model = "gpt-4")
 
     // then
     assertThat(result).isEqualTo("Generated response from integration test")
 
     // Verify the request was made with correct parameters
     verify(
-        postRequestedFor(urlPathMatching("/v1/messages"))
-            .withHeader("x-api-key", equalTo("test-api-key"))
-            .withHeader("anthropic-version", equalTo("2023-06-01"))
-            .withRequestBody(containing("claude-2"))
+        postRequestedFor(urlPathMatching("/v1/chat/completions"))
+            .withHeader("Authorization", equalTo("Bearer test-api-key"))
+            .withRequestBody(containing("gpt-4"))
             .withRequestBody(containing("Integration test topic")))
   }
 
@@ -94,19 +96,19 @@ class AnthropicClientIntegrationTest {
   fun `should handle server errors gracefully`(): Unit = runBlocking {
     // Setup error scenario
     stubFor(
-        post(urlPathMatching("/v1/messages"))
-            .withHeader("x-api-key", equalTo("test-api-key"))
+        post(urlPathMatching("/v1/chat/completions"))
+            .withHeader("Authorization", equalTo("Bearer test-api-key"))
             .willReturn(aResponse().withStatus(503).withFixedDelay(100)))
 
     // when/then
     assertThrows<LlmException.ApiError> {
       runBlocking {
-        anthropicClient.generateContribution(
+        openAiClient.generateContribution(
             agentSystemPrompt = "You are a helpful assistant",
             discussionTopic = "Error test topic",
             previousContributions = listOf(),
             currentSummary = null,
-            model = "claude-2")
+            model = "gpt-4")
       }
     }
   }

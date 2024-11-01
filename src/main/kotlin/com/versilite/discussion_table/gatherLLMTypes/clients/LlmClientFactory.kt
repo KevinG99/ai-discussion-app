@@ -1,5 +1,7 @@
-package com.versilite.discussion_table.gatherLLMTypes.internal
+package com.versilite.discussion_table.gatherLLMTypes.clients
 
+import com.versilite.discussion_table.gatherLLMTypes.internal.LlmProvider
+import com.versilite.discussion_table.gatherLLMTypes.internal.LlmTypes
 import org.springframework.stereotype.Component
 
 sealed interface LlmClient {

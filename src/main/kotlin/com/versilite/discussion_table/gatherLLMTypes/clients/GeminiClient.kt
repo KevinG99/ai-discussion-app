@@ -1,4 +1,4 @@
-package com.versilite.discussion_table.gatherLLMTypes.internal
+package com.versilite.discussion_table.gatherLLMTypes.clients
 
 import org.springframework.stereotype.Component
 

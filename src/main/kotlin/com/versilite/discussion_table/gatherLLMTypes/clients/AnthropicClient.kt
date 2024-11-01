@@ -1,9 +1,9 @@
-package com.versilite.discussion_table.gatherLLMTypes.internal
+package com.versilite.discussion_table.gatherLLMTypes.clients
 
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.module.kotlin.readValue
-import com.versilite.discussion_table.gatherLLMTypes.internal.exceptions.LlmException
+import com.versilite.discussion_table.gatherLLMTypes.exceptions.LlmException
 import mu.KotlinLogging
 import okhttp3.ConnectionPool
 import okhttp3.MediaType.Companion.toMediaType
@@ -59,12 +59,14 @@ class AnthropicClient(
                     ${previousContributions.joinToString("\n\n")}
                     $summaryContext
                 """
-                            .trimIndent()))
+                            .trimIndent())
+            )
 
         val requestBody =
             objectMapper
                 .writeValueAsString(
-                    AnthropicRequest(model = model, messages = messages, max_tokens = 2000))
+                    AnthropicRequest(model = model, messages = messages, max_tokens = 2000)
+                )
                 .toRequestBody("application/json".toMediaType())
 
         val request =

@@ -1,9 +1,9 @@
-package com.versilite.discussion_table.gatherLLMTypes.internal
+package com.versilite.discussion_table.gatherLLMTypes.clients
 
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.module.kotlin.readValue
-import com.versilite.discussion_table.gatherLLMTypes.internal.exceptions.LlmException
+import com.versilite.discussion_table.gatherLLMTypes.exceptions.LlmException
 import mu.KotlinLogging
 import okhttp3.ConnectionPool
 import okhttp3.MediaType.Companion.toMediaType
@@ -50,13 +50,15 @@ class OpenAiClient(
                 OpenAiMessage(
                     role = "user",
                     content =
-                        "$discussionTopic\n\n${previousContributions.joinToString("\n\n")}$summaryContext"))
+                        "$discussionTopic\n\n${previousContributions.joinToString("\n\n")}$summaryContext")
+            )
 
         val requestBody =
             objectMapper
                 .writeValueAsString(
                     OpenAiRequest(
-                        model = model, messages = messages, max_tokens = 2000, temperature = 0.7))
+                        model = model, messages = messages, max_tokens = 2000, temperature = 0.7)
+                )
                 .toRequestBody("application/json".toMediaType())
 
         val request =

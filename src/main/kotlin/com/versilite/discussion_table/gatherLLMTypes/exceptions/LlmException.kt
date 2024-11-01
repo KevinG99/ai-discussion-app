@@ -1,4 +1,4 @@
-package com.versilite.discussion_table.gatherLLMTypes.internal.exceptions
+package com.versilite.discussion_table.gatherLLMTypes.exceptions
 
 sealed class LlmException(message: String, cause: Throwable? = null) :
     RuntimeException(message, cause) {

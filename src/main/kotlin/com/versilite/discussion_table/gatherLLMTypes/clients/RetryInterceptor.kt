@@ -1,4 +1,4 @@
-package com.versilite.discussion_table.gatherLLMTypes.internal
+package com.versilite.discussion_table.gatherLLMTypes.clients
 
 import mu.KotlinLogging
 import okhttp3.Interceptor

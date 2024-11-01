@@ -1,7 +1,10 @@
-package com.versilite.discussion_table.gatherLLMTypes.internal
+package com.versilite.discussion_table.gatherLLMTypes.unit
 
 import com.fasterxml.jackson.databind.ObjectMapper
-import com.versilite.discussion_table.gatherLLMTypes.internal.exceptions.LlmException
+import com.versilite.discussion_table.gatherLLMTypes.clients.OpenAiClient
+import com.versilite.discussion_table.gatherLLMTypes.clients.OpenAiConfig
+import com.versilite.discussion_table.gatherLLMTypes.clients.RetryInterceptor
+import com.versilite.discussion_table.gatherLLMTypes.exceptions.LlmException
 import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
