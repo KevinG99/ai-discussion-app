@@ -1,7 +1,9 @@
 package com.versilite.discussion_table.domain
 
+import com.versilite.discussion_table.domain.commands.configurellmtype.ConfigureLlmTypeCommand
 import com.versilite.discussion_table.domain.commands.registeragent.RegisterAgentCommand
 import com.versilite.discussion_table.events.AgentRegisteredEvent
+import com.versilite.discussion_table.events.LlmTypeConfiguredEvent
 import org.axonframework.commandhandling.CommandHandler
 import org.axonframework.eventsourcing.EventSourcingHandler
 import org.axonframework.modelling.command.AggregateCreationPolicy
@@ -16,11 +18,7 @@ class AgentAggregate {
 
     @AggregateIdentifier
     lateinit var aggregateId: UUID
-
     private var isRegistered: Boolean = false
-    private var agentName: String? = null
-    private var systemPrompt: String? = null
-    private var normalPrompt: String? = null
 
     @CommandHandler
     @CreationPolicy(AggregateCreationPolicy.CREATE_IF_MISSING)
@@ -49,9 +47,23 @@ class AgentAggregate {
     @EventSourcingHandler
     fun on(event: AgentRegisteredEvent) {
         aggregateId = event.aggregateId
-        agentName = event.agent_name
-        systemPrompt = event.system_prompt
-        normalPrompt = event.normal_prompt
         isRegistered = true
+    }
+
+    @CommandHandler
+    fun handle(command: ConfigureLlmTypeCommand) {
+        require(isRegistered) { "Agent must be registered before configuring LLM type" }
+        
+        AggregateLifecycle.apply(LlmTypeConfiguredEvent(
+            aggregateId = command.aggregateId,
+            provider = command.provider,
+            modelName = command.modelName,
+            maxTokens = command.maxTokens
+        ))
+    }
+
+    @EventSourcingHandler
+    fun on(event: LlmTypeConfiguredEvent) {
+        //we don't need to do anything here yet, no business rules to enforce
     }
 }

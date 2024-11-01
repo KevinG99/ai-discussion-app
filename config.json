@@ -5362,12 +5362,12 @@
                   "excludeFromApi": false
                 },
                 {
-                  "name": "LLMType",
-                  "type": "String",
+                  "name": "llmConfiguration",
+                  "type": "Custom",
                   "example": "",
                   "mapping": "",
                   "optional": false,
-                  "generated": false,
+                  "generated": true,
                   "cardinality": "Single",
                   "idAttribute": false,
                   "excludeFromApi": false
@@ -5577,12 +5577,12 @@
                   "excludeFromApi": false
                 },
                 {
-                  "name": "LLMType",
-                  "type": "String",
+                  "name": "llmConfiguration",
+                  "type": "Custom",
                   "example": "",
                   "mapping": "",
                   "optional": false,
-                  "generated": false,
+                  "generated": true,
                   "cardinality": "Single",
                   "idAttribute": false,
                   "excludeFromApi": false
@@ -8014,12 +8014,12 @@
               "excludeFromApi": false
             },
             {
-              "name": "LlmType",
-              "type": "String",
+              "name": "llmConfiguration",
+              "type": "Custom",
               "example": "",
-              "mapping": "LLMType",
+              "mapping": "",
               "optional": false,
-              "generated": false,
+              "generated": true,
               "cardinality": "Single",
               "idAttribute": false,
               "excludeFromApi": false
@@ -8158,12 +8158,12 @@
                   "excludeFromApi": false
                 },
                 {
-                  "name": "LLMType",
-                  "type": "String",
+                  "name": "llmConfiguration",
+                  "type": "Custom",
                   "example": "",
                   "mapping": "",
                   "optional": false,
-                  "generated": false,
+                  "generated": true,
                   "cardinality": "Single",
                   "idAttribute": false,
                   "excludeFromApi": false
@@ -8309,12 +8309,12 @@
                   "excludeFromApi": false
                 },
                 {
-                  "name": "LlmType",
-                  "type": "String",
+                  "name": "llmConfiguration",
+                  "type": "Custom",
                   "example": "",
-                  "mapping": "LLMType",
+                  "mapping": "",
                   "optional": false,
-                  "generated": false,
+                  "generated": true,
                   "cardinality": "Single",
                   "idAttribute": false,
                   "excludeFromApi": false
@@ -8543,12 +8543,12 @@
                   "excludeFromApi": false
                 },
                 {
-                  "name": "LLMType",
-                  "type": "String",
+                  "name": "llmConfiguration",
+                  "type": "Custom",
                   "example": "",
                   "mapping": "",
                   "optional": false,
-                  "generated": false,
+                  "generated": true,
                   "cardinality": "Single",
                   "idAttribute": false,
                   "excludeFromApi": false
@@ -8933,12 +8933,12 @@
                   "excludeFromApi": false
                 },
                 {
-                  "name": "LLMType",
-                  "type": "String",
+                  "name": "llmConfiguration",
+                  "type": "Custom",
                   "example": "",
                   "mapping": "",
                   "optional": false,
-                  "generated": false,
+                  "generated": true,
                   "cardinality": "Single",
                   "idAttribute": false,
                   "excludeFromApi": false
@@ -9955,12 +9955,12 @@
               "excludeFromApi": false
             },
             {
-              "name": "LLMType",
-              "type": "String",
+              "name": "llmConfiguration",
+              "type": "Custom",
               "example": "",
               "mapping": "",
               "optional": false,
-              "generated": false,
+              "generated": true,
               "cardinality": "Single",
               "idAttribute": false,
               "excludeFromApi": false
@@ -10021,12 +10021,12 @@
               "excludeFromApi": false
             },
             {
-              "name": "LLMType",
-              "type": "String",
+              "name": "llmConfiguration",
+              "type": "Custom",
               "example": "",
               "mapping": "",
               "optional": false,
-              "generated": false,
+              "generated": true,
               "cardinality": "Single",
               "idAttribute": false,
               "excludeFromApi": false
@@ -10081,8 +10081,8 @@
               "excludeFromApi": false
             },
             {
-              "name": "LLMType",
-              "type": "String",
+              "name": "llmType",
+              "type": "Custom",
               "example": "",
               "mapping": "",
               "optional": false,
@@ -10114,7 +10114,7 @@
             {
               "id": "3458764604744431678",
               "type": "INBOUND",
-              "title": "LLM Types",
+              "title": "Llm Types",
               "elementType": "READMODEL"
             }
           ],
@@ -10718,8 +10718,8 @@
               "excludeFromApi": false
             },
             {
-              "name": "LLMType",
-              "type": "String",
+              "name": "llmType",
+              "type": "Custom",
               "example": "",
               "mapping": "",
               "optional": false,
@@ -10751,7 +10751,7 @@
             {
               "id": "3458764604744431678",
               "type": "INBOUND",
-              "title": "LLM Types",
+              "title": "Llm Types",
               "elementType": "READMODEL"
             }
           ],
@@ -10878,11 +10878,11 @@
           "modelContext": "DicsussionTable",
           "context": "INTERNAL",
           "slice": "slice: Gather LLM Types",
-          "title": "LLM Types",
+          "title": "Llm Types",
           "fields": [
             {
-              "name": "LLMType",
-              "type": "String",
+              "name": "llmConfiguration",
+              "type": "Custom",
               "example": "",
               "mapping": "",
               "optional": false,
@@ -10949,8 +10949,8 @@
               "excludeFromApi": false
             },
             {
-              "name": "LLMType",
-              "type": "String",
+              "name": "llmType",
+              "type": "Custom",
               "example": "",
               "mapping": "",
               "optional": false,
@@ -10979,7 +10979,7 @@
             {
               "id": "3458764604744431678",
               "type": "INBOUND",
-              "title": "LLM Types",
+              "title": "Llm Types",
               "elementType": "READMODEL"
             }
           ],
