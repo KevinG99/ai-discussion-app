@@ -30,7 +30,6 @@ class AgentConfigOptionsReadModelTest : BaseIntegrationTest() {
             aggregateId = aggregateId,
             agent_name = agentName,
             system_prompt = "system prompt",
-            normal_prompt = "normal prompt"
         )
 
         // When

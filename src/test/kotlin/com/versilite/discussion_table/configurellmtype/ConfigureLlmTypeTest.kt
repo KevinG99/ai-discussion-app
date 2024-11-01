@@ -27,7 +27,6 @@ class ConfigureLlmTypeTest {
                 aggregateId = aggregateId,
                 agent_name = "test-agent",
                 system_prompt = "test prompt",
-                normal_prompt = "normal prompt"
             )
         )
         .`when`(

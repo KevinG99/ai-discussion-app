@@ -29,18 +29,16 @@ class AgentAggregate {
 
         // Business rule: Validate prompt lengths
         require(command.system_prompt.length <= 2000) { "System prompt too long (max 2000 chars)" }
-        require(command.normal_prompt.length <= 1000) { "Normal prompt too long (max 1000 chars)" }
 
         // Business rule: Agent name format
-        require(command.agent_name.matches(Regex("^[a-zA-Z0-9_-]{3,50}$"))) {
-            "Agent name must be 3-50 characters long and contain only letters, numbers, underscores, and hyphens"
+        require(command.agent_name.matches(Regex("^[a-zA-Z0-9_ -]{3,50}$"))) {
+            "Agent name must be 3-50 characters long and contain only letters, numbers, underscores, hyphens and spaces"
         }
 
         AggregateLifecycle.apply(AgentRegisteredEvent(
             aggregateId = command.aggregateId,
             agent_name = command.agent_name,
             system_prompt = command.system_prompt,
-            normal_prompt = command.normal_prompt
         ))
     }
 
