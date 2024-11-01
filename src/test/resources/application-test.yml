@@ -14,6 +14,6 @@ llm:
       key: 123456789
     timeout:
       seconds: 30
-application:
-  debug:
+axon:
+  axonserver:
     enabled: false
