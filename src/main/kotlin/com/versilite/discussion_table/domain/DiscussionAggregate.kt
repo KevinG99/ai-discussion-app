@@ -1,8 +1,12 @@
 package com.versilite.discussion_table.domain
 
+import com.versilite.discussion_table.domain.commands.agentjoinsdiscussion.AgentJoinsDiscussionCommand
 import com.versilite.discussion_table.domain.commands.discussionsetup.SetupDiscussionCommand
+import com.versilite.discussion_table.domain.commands.humanjoinsdiscussion.HumanJoinsDiscussionCommand
 import com.versilite.discussion_table.domain.commands.providetopic.ProvideTopicCommand
+import com.versilite.discussion_table.events.AgentJoinedEvent
 import com.versilite.discussion_table.events.DiscussionSetupEvent
+import com.versilite.discussion_table.events.HumanJoinedEvent
 import com.versilite.discussion_table.events.TopicProvidedEvent
 import org.axonframework.commandhandling.CommandHandler
 import org.axonframework.eventsourcing.EventSourcingHandler
@@ -20,6 +24,7 @@ class DiscussionAggregate {
     lateinit var discussionId: UUID
 
     private var isSetup: Boolean = false
+    private val participants: MutableSet<UUID> = mutableSetOf()
 
     @CommandHandler
     @CreationPolicy(AggregateCreationPolicy.CREATE_IF_MISSING)
@@ -64,6 +69,38 @@ class DiscussionAggregate {
         )
     }
 
+    @CommandHandler
+    fun handle(command: AgentJoinsDiscussionCommand) {
+        // Business rule: Discussion must be setup before agents can join
+        require(isSetup) { "Discussion must be setup before agents can join" }
+
+        // Business rule: Agent cannot join twice (if we track participants)
+        require(!participants.contains(command.participantId)) { "Agent has already joined this discussion" }
+
+        AggregateLifecycle.apply(
+            AgentJoinedEvent(
+                participantId = command.participantId,
+                discussionId = command.discussionId
+            )
+        )
+    }
+
+    @CommandHandler
+    fun handle(command: HumanJoinsDiscussionCommand) {
+        // Business rule: Discussion must be setup before humans can join
+        require(isSetup) { "Discussion must be setup before humans can join" }
+
+        // Business rule: Human cannot join twice
+        require(!participants.contains(command.participantId)) { "Human has already joined this discussion" }
+
+        AggregateLifecycle.apply(
+            HumanJoinedEvent(
+                participantId = command.participantId,
+                discussionId = command.discussionId
+            )
+        )
+    }
+
     @EventSourcingHandler
     fun on(event: TopicProvidedEvent) {
         discussionId = event.discussionId
@@ -73,5 +110,16 @@ class DiscussionAggregate {
     fun on(event: DiscussionSetupEvent) {
         discussionId = event.discussionId
         isSetup = true
+    }
+
+    @EventSourcingHandler
+    fun on(event: AgentJoinedEvent) {
+        // Track the participant for duplicate join prevention
+        participants.add(event.participantId)
+    }
+
+    @EventSourcingHandler
+    fun on(event: HumanJoinedEvent) {
+        participants.add(event.participantId)
     }
 }
