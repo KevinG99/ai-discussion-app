@@ -1,16 +1,18 @@
 package com.versilite.discussion_table.availableagents
 
+import com.versilite.discussion_table.common.Query
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.Id
 import java.util.*
 
 
-data class AvailableAgentsReadModelQuery(val aggregateId: UUID)
+data class AgentQuery(val aggregateId: UUID)
 
+class AvailableAgentsQuery : Query
 
-@Entity
-class AvailableAgentsReadModelEntity {
+@Entity(name = "available_agents_read_model_entity")
+class AvailableAgentsEntity {
     @Id
     @Column(name = "agent_id")
     var aggregateId: UUID? = null;
@@ -31,4 +33,6 @@ class AvailableAgentsReadModelEntity {
     var provider: String? = null;
 }
 
-data class AvailableAgentsReadModel(val data: AvailableAgentsReadModelEntity)
+data class AvailableAgentsReadModel(
+    val data: AvailableAgentsEntity,
+)

@@ -25,6 +25,10 @@ axon:
     general: jackson
   axonserver:
     enabled: true
+  eventhandling:
+    processors:
+      available-agents:
+        mode: subscribing
 
 application:
   debug:
