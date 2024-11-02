@@ -22,8 +22,8 @@ class AvailableAgentsReadModelQueryHandler(
 
     @QueryHandler
     fun handleQuery(query: AgentQuery): AvailableAgentsReadModel {
-        val persistedEntity = repository.findById(query.aggregateId).orElse(null)
         val inMemoryEntity = limitedDeque.find { it.aggregateId == query.aggregateId }
+        val persistedEntity = if (inMemoryEntity == null) repository.findById(query.aggregateId).orElse(null) else null
 
         return AvailableAgentsReadModel(
             inMemoryEntity ?: persistedEntity
@@ -59,15 +59,12 @@ class AvailableAgentsReadModelQueryHandler(
         while (limitedDeque.size > 20) {
             limitedDeque.pollFirst()
         }
-        val entity = limitedDeque.find { it.aggregateId == event.aggregateId } ?: AvailableAgentsEntity()
-
-        entity.apply {
+        val entity = AvailableAgentsEntity().apply {
             aggregateId = event.aggregateId
             maxTokens = event.maxTokens
             modelName = event.modelName
             provider = event.provider
         }
-
         if (!limitedDeque.contains(entity)) {
             limitedDeque.push(entity)
         }

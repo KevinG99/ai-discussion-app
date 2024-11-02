@@ -31,6 +31,16 @@ class AvailableAgentsEntity {
 
     @Column(name = "provider")
     var provider: String? = null;
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is AvailableAgentsEntity) return false
+        return aggregateId == other.aggregateId
+    }
+
+    override fun hashCode(): Int {
+        return aggregateId?.hashCode() ?: 0
+    }
 }
 
 data class AvailableAgentsReadModel(
