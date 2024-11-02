@@ -6,6 +6,10 @@
   "properties": {
     "participantId": {
       "type": "string"
+    },
+    "discussionId": {
+      "type": "string",
+      "format": "uuid"
     }
   }
 }

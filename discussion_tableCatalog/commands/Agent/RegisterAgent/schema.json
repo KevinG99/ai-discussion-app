@@ -13,9 +13,6 @@
     },
     "system_prompt": {
       "type": "string"
-    },
-    "normal_prompt": {
-      "type": "string"
     }
   }
 }

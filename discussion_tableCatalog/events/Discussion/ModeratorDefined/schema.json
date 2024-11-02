@@ -11,6 +11,10 @@
     "nextContributor": {
       "type": "string",
       "format": "uuid"
+    },
+    "discussionId": {
+      "type": "string",
+      "format": "uuid"
     }
   }
 }

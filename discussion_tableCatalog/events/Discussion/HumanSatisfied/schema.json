@@ -4,11 +4,11 @@
   "title": "Human Satisfied",
   "description": "",
   "properties": {
-    "discussionId": {
+    "participantId": {
       "type": "string",
       "format": "uuid"
     },
-    "participantId": {
+    "discussionId": {
       "type": "string",
       "format": "uuid"
     }

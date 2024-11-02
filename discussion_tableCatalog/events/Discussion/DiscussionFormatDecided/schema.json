@@ -9,6 +9,10 @@
     },
     "turnOrderRules": {
       "type": "string"
+    },
+    "discussionId": {
+      "type": "string",
+      "format": "uuid"
     }
   }
 }
