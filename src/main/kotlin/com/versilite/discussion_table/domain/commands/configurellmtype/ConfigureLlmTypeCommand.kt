@@ -5,7 +5,7 @@ import org.axonframework.modelling.command.TargetAggregateIdentifier
 import java.util.*
 
 data class ConfigureLlmTypeCommand(
-    @TargetAggregateIdentifier override var aggregateId: UUID,
+    @TargetAggregateIdentifier var aggregateId: UUID,
     val provider: String,
     val modelName: String,
     val maxTokens: Int
