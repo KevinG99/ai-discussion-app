@@ -5450,17 +5450,6 @@
                   "excludeFromApi": false
                 },
                 {
-                  "name": "maxTokens",
-                  "example": "",
-                  "mapping": "",
-                  "optional": false,
-                  "excludeFromApi": false,
-                  "generated": true,
-                  "idAttribute": false,
-                  "type": "String",
-                  "cardinality": "Single"
-                },
-                {
                   "name": "modelName",
                   "example": "",
                   "mapping": "",
@@ -5480,6 +5469,17 @@
                   "generated": true,
                   "idAttribute": false,
                   "type": "String",
+                  "cardinality": "Single"
+                },
+                {
+                  "name": "maxTokens",
+                  "example": "",
+                  "mapping": "",
+                  "optional": false,
+                  "excludeFromApi": false,
+                  "generated": true,
+                  "idAttribute": false,
+                  "type": "Int",
                   "cardinality": "Single"
                 }
               ],
@@ -5676,17 +5676,6 @@
                   "excludeFromApi": false
                 },
                 {
-                  "name": "maxTokens",
-                  "example": "",
-                  "mapping": "",
-                  "optional": false,
-                  "excludeFromApi": false,
-                  "generated": true,
-                  "idAttribute": false,
-                  "type": "String",
-                  "cardinality": "Single"
-                },
-                {
                   "name": "modelName",
                   "example": "",
                   "mapping": "",
@@ -5706,6 +5695,17 @@
                   "generated": true,
                   "idAttribute": false,
                   "type": "String",
+                  "cardinality": "Single"
+                },
+                {
+                  "name": "maxTokens",
+                  "example": "",
+                  "mapping": "",
+                  "optional": false,
+                  "excludeFromApi": false,
+                  "generated": true,
+                  "idAttribute": false,
+                  "type": "Int",
                   "cardinality": "Single"
                 }
               ],
@@ -8194,45 +8194,22 @@
               "excludeFromApi": false
             },
             {
-              "name": "agentId",
-              "type": "UUID",
+              "name": "availableAgents",
               "example": "",
               "mapping": "aggregateId",
               "optional": false,
+              "excludeFromApi": false,
               "generated": false,
-              "cardinality": "Single",
               "idAttribute": false,
-              "excludeFromApi": false
-            },
-            {
-              "name": "agentName",
-              "type": "String",
-              "example": "",
-              "mapping": "agent_name",
-              "optional": false,
-              "generated": false,
-              "cardinality": "Single",
-              "idAttribute": false,
-              "excludeFromApi": false
-            },
-            {
-              "name": "llmConfiguration",
               "type": "Custom",
-              "example": "",
-              "mapping": "",
-              "optional": false,
-              "generated": true,
-              "cardinality": "Single",
-              "idAttribute": false,
-              "excludeFromApi": false
+              "cardinality": "List"
             }
           ],
           "type": "READMODEL",
           "description": "",
           "aggregate": "Discussion",
           "aggregateDependencies": [
-            "Discussion",
-            "Agent"
+            "Discussion"
           ],
           "dependencies": [
             {
@@ -8248,19 +8225,13 @@
               "elementType": "EVENT"
             },
             {
-              "id": "3458764604484640670",
+              "id": "3458764605491398900",
               "type": "INBOUND",
-              "title": "LLM Agent Configured",
-              "elementType": "EVENT"
-            },
-            {
-              "id": "3458764604484396005",
-              "type": "INBOUND",
-              "title": "Agent Registered",
-              "elementType": "EVENT"
+              "title": "Available Agents",
+              "elementType": "READMODEL"
             }
           ],
-          "listElement": true,
+          "listElement": false,
           "apiEndpoint": "",
           "service": null,
           "createsAggregate": false,
@@ -8311,8 +8282,7 @@
           "description": "",
           "aggregate": "Discussion",
           "aggregateDependencies": [
-            "Discussion",
-            "Agent"
+            "Discussion"
           ],
           "dependencies": [
             {
@@ -8360,17 +8330,6 @@
                   "excludeFromApi": false
                 },
                 {
-                  "name": "maxTokens",
-                  "example": "",
-                  "mapping": "",
-                  "optional": false,
-                  "excludeFromApi": false,
-                  "generated": true,
-                  "idAttribute": false,
-                  "type": "String",
-                  "cardinality": "Single"
-                },
-                {
                   "name": "modelName",
                   "example": "",
                   "mapping": "",
@@ -8390,6 +8349,17 @@
                   "generated": true,
                   "idAttribute": false,
                   "type": "String",
+                  "cardinality": "Single"
+                },
+                {
+                  "name": "maxTokens",
+                  "example": "",
+                  "mapping": "",
+                  "optional": false,
+                  "excludeFromApi": false,
+                  "generated": true,
+                  "idAttribute": false,
+                  "type": "Int",
                   "cardinality": "Single"
                 }
               ],
@@ -8500,37 +8470,15 @@
                   "excludeFromApi": false
                 },
                 {
-                  "name": "agentId",
-                  "type": "UUID",
+                  "name": "availableAgents",
                   "example": "",
                   "mapping": "aggregateId",
                   "optional": false,
+                  "excludeFromApi": false,
                   "generated": false,
-                  "cardinality": "Single",
                   "idAttribute": false,
-                  "excludeFromApi": false
-                },
-                {
-                  "name": "agentName",
-                  "type": "String",
-                  "example": "",
-                  "mapping": "agent_name",
-                  "optional": false,
-                  "generated": false,
-                  "cardinality": "Single",
-                  "idAttribute": false,
-                  "excludeFromApi": false
-                },
-                {
-                  "name": "llmConfiguration",
                   "type": "Custom",
-                  "example": "",
-                  "mapping": "",
-                  "optional": false,
-                  "generated": true,
-                  "cardinality": "Single",
-                  "idAttribute": false,
-                  "excludeFromApi": false
+                  "cardinality": "List"
                 }
               ],
               "linkedId": "3458764604485447478"
@@ -8545,8 +8493,7 @@
       ],
       "actors": [],
       "aggregates": [
-        "Discussion",
-        "Agent"
+        "Discussion"
       ]
     },
     {
@@ -8756,17 +8703,6 @@
                   "excludeFromApi": false
                 },
                 {
-                  "name": "maxTokens",
-                  "example": "",
-                  "mapping": "",
-                  "optional": false,
-                  "excludeFromApi": false,
-                  "generated": true,
-                  "idAttribute": false,
-                  "type": "String",
-                  "cardinality": "Single"
-                },
-                {
                   "name": "modelName",
                   "example": "",
                   "mapping": "",
@@ -8786,6 +8722,17 @@
                   "generated": true,
                   "idAttribute": false,
                   "type": "String",
+                  "cardinality": "Single"
+                },
+                {
+                  "name": "maxTokens",
+                  "example": "",
+                  "mapping": "",
+                  "optional": false,
+                  "excludeFromApi": false,
+                  "generated": true,
+                  "idAttribute": false,
+                  "type": "Int",
                   "cardinality": "Single"
                 }
               ],
@@ -9157,17 +9104,6 @@
                   "excludeFromApi": false
                 },
                 {
-                  "name": "maxTokens",
-                  "example": "",
-                  "mapping": "",
-                  "optional": false,
-                  "excludeFromApi": false,
-                  "generated": true,
-                  "idAttribute": false,
-                  "type": "String",
-                  "cardinality": "Single"
-                },
-                {
                   "name": "modelName",
                   "example": "",
                   "mapping": "",
@@ -9187,6 +9123,17 @@
                   "generated": true,
                   "idAttribute": false,
                   "type": "String",
+                  "cardinality": "Single"
+                },
+                {
+                  "name": "maxTokens",
+                  "example": "",
+                  "mapping": "",
+                  "optional": false,
+                  "excludeFromApi": false,
+                  "generated": true,
+                  "idAttribute": false,
+                  "type": "Int",
                   "cardinality": "Single"
                 }
               ],
@@ -10223,7 +10170,7 @@
               "excludeFromApi": false,
               "generated": true,
               "idAttribute": false,
-              "type": "String",
+              "type": "Int",
               "cardinality": "Single"
             }
           ],
@@ -10237,7 +10184,7 @@
             {
               "id": "3458764604484640670",
               "type": "OUTBOUND",
-              "title": "LLM Agent Configured",
+              "title": "LLM Type Configured",
               "elementType": "EVENT"
             },
             {
@@ -10268,7 +10215,7 @@
           "modelContext": "DicsussionTable",
           "context": "INTERNAL",
           "slice": "slice: Configure Llm Type",
-          "title": "LLM Agent Configured",
+          "title": "LLM Type Configured",
           "fields": [
             {
               "name": "aggregateId",
@@ -10280,17 +10227,6 @@
               "cardinality": "Single",
               "idAttribute": true,
               "excludeFromApi": false
-            },
-            {
-              "name": "maxTokens",
-              "example": "",
-              "mapping": "",
-              "optional": false,
-              "excludeFromApi": false,
-              "generated": true,
-              "idAttribute": false,
-              "type": "String",
-              "cardinality": "Single"
             },
             {
               "name": "modelName",
@@ -10313,6 +10249,17 @@
               "idAttribute": false,
               "type": "String",
               "cardinality": "Single"
+            },
+            {
+              "name": "maxTokens",
+              "example": "",
+              "mapping": "",
+              "optional": false,
+              "excludeFromApi": false,
+              "generated": true,
+              "idAttribute": false,
+              "type": "Int",
+              "cardinality": "Single"
             }
           ],
           "type": "EVENT",
@@ -10323,9 +10270,9 @@
           ],
           "dependencies": [
             {
-              "id": "3458764604485447478",
+              "id": "3458764605491398545",
               "type": "OUTBOUND",
-              "title": "Discussion Agent Context",
+              "title": "Available Agents",
               "elementType": "READMODEL"
             },
             {
@@ -10650,7 +10597,7 @@
                   "excludeFromApi": false,
                   "generated": true,
                   "idAttribute": false,
-                  "type": "String",
+                  "type": "Int",
                   "cardinality": "Single"
                 }
               ],
@@ -10676,17 +10623,6 @@
                   "excludeFromApi": false
                 },
                 {
-                  "name": "maxTokens",
-                  "example": "",
-                  "mapping": "",
-                  "optional": false,
-                  "excludeFromApi": false,
-                  "generated": true,
-                  "idAttribute": false,
-                  "type": "String",
-                  "cardinality": "Single"
-                },
-                {
                   "name": "modelName",
                   "example": "",
                   "mapping": "",
@@ -10706,6 +10642,17 @@
                   "generated": true,
                   "idAttribute": false,
                   "type": "String",
+                  "cardinality": "Single"
+                },
+                {
+                  "name": "maxTokens",
+                  "example": "",
+                  "mapping": "",
+                  "optional": false,
+                  "excludeFromApi": false,
+                  "generated": true,
+                  "idAttribute": false,
+                  "type": "Int",
                   "cardinality": "Single"
                 }
               ],
@@ -10856,15 +10803,15 @@
           ],
           "dependencies": [
             {
-              "id": "3458764604485447478",
-              "type": "OUTBOUND",
-              "title": "Discussion Agent Context",
-              "elementType": "READMODEL"
-            },
-            {
               "id": "3458764605435500822",
               "type": "OUTBOUND",
               "title": "Agent Config Options",
+              "elementType": "READMODEL"
+            },
+            {
+              "id": "3458764605491398545",
+              "type": "OUTBOUND",
+              "title": "Available Agents",
               "elementType": "READMODEL"
             },
             {
@@ -11628,6 +11575,123 @@
           ]
         }
       ],
+      "actors": [],
+      "aggregates": [
+        "Agent"
+      ]
+    },
+    {
+      "id": "3458764605491398868",
+      "title": "slice: Available Agents",
+      "context": "",
+      "commands": [],
+      "events": [],
+      "readmodels": [
+        {
+          "id": "3458764605491398545",
+          "domain": "",
+          "modelContext": "DicsussionTable",
+          "context": "INTERNAL",
+          "slice": "slice: Available Agents",
+          "title": "Available Agents",
+          "fields": [
+            {
+              "name": "aggregateId",
+              "type": "UUID",
+              "example": "",
+              "mapping": "",
+              "optional": false,
+              "generated": false,
+              "cardinality": "Single",
+              "idAttribute": true,
+              "excludeFromApi": false
+            },
+            {
+              "name": "agent_name",
+              "type": "String",
+              "example": "",
+              "mapping": "",
+              "optional": false,
+              "generated": false,
+              "cardinality": "Single",
+              "idAttribute": false,
+              "excludeFromApi": false
+            },
+            {
+              "name": "system_prompt",
+              "type": "String",
+              "example": "",
+              "mapping": "",
+              "optional": false,
+              "generated": false,
+              "cardinality": "Single",
+              "idAttribute": false,
+              "excludeFromApi": false
+            },
+            {
+              "name": "modelName",
+              "type": "String",
+              "example": "",
+              "mapping": "",
+              "optional": false,
+              "generated": true,
+              "cardinality": "Single",
+              "idAttribute": false,
+              "excludeFromApi": false
+            },
+            {
+              "name": "provider",
+              "type": "String",
+              "example": "",
+              "mapping": "",
+              "optional": false,
+              "generated": true,
+              "cardinality": "Single",
+              "idAttribute": false,
+              "excludeFromApi": false
+            },
+            {
+              "name": "maxTokens",
+              "type": "Int",
+              "example": "",
+              "mapping": "",
+              "optional": false,
+              "generated": true,
+              "cardinality": "Single",
+              "idAttribute": false,
+              "excludeFromApi": false
+            }
+          ],
+          "type": "READMODEL",
+          "description": "",
+          "aggregate": "Agent",
+          "aggregateDependencies": [
+            "Agent"
+          ],
+          "dependencies": [
+            {
+              "id": "3458764604484396005",
+              "type": "INBOUND",
+              "title": "Agent Registered",
+              "elementType": "EVENT"
+            },
+            {
+              "id": "3458764604484640670",
+              "type": "INBOUND",
+              "title": "LLM Type Configured",
+              "elementType": "EVENT"
+            }
+          ],
+          "listElement": false,
+          "apiEndpoint": "",
+          "service": null,
+          "createsAggregate": false,
+          "prototype": {}
+        }
+      ],
+      "screens": [],
+      "processors": [],
+      "specifications": [],
       "actors": [],
       "aggregates": [
         "Agent"
