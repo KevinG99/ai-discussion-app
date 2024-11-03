@@ -1,6 +1,8 @@
 package com.versilite.discussion_table.domain
 
 import com.versilite.discussion_table.domain.commands.agentjoinsdiscussion.AgentJoinsDiscussionCommand
+import com.versilite.discussion_table.domain.commands.completefirstround.CompleteFirstRoundCommand
+import com.versilite.discussion_table.domain.commands.contributetodiscussion.ContributeToDiscussionCommand
 import com.versilite.discussion_table.domain.commands.decidediscussionformat.DecideDiscussionFormatCommand
 import com.versilite.discussion_table.domain.commands.definemoderator.DefineModeratorCommand
 import com.versilite.discussion_table.domain.commands.discussionsetup.SetupDiscussionCommand
@@ -25,6 +27,9 @@ class DiscussionAggregate {
     private var isSetup: Boolean = false
     private val participants: MutableSet<UUID> = mutableSetOf()
     private var moderatorId: UUID? = null
+
+    private val firstRoundContributions = mutableMapOf<UUID, Boolean>()
+    private var isFirstRoundComplete = false
 
     @CommandHandler
     @CreationPolicy(AggregateCreationPolicy.CREATE_IF_MISSING)
@@ -151,6 +156,46 @@ class DiscussionAggregate {
         )
     }
 
+    @CommandHandler
+    fun handle(command: ContributeToDiscussionCommand) {
+        // Validate discussion state - this is an invariant
+        check(isSetup) { "Discussion must be setup before contributions can be made" }
+
+        // Validate participant - this is a precondition about the command argument
+        require(participants.contains(command.participantId)) { "Only participants can contribute" }
+
+        // Validate contribution content - these are preconditions
+        require(command.contribution.isNotBlank()) { "Contribution cannot be empty" }
+        require(command.contribution.length <= 5000) { "Contribution too long (max 5000 chars)" }
+
+        val isFirstContribution = !firstRoundContributions.containsKey(command.participantId)
+
+        // Validate round state - this is an invariant
+        if (!isFirstContribution) {
+            check(isFirstRoundComplete) { "Cannot make subsequent contributions until first round is complete" }
+        }
+
+        AggregateLifecycle.apply(
+            ContributionMadeEvent(
+                discussionId = command.discussionId,
+                participantId = command.participantId,
+                contribution = command.contribution,
+                isFirstRound = isFirstContribution
+            )
+        )
+    }
+
+    @CommandHandler
+    fun handle(command: CompleteFirstRoundCommand) {
+        // Validate round state - these are invariants about the aggregate's state
+        check(!isFirstRoundComplete) { "First round is already complete" }
+        check(firstRoundContributions.isNotEmpty()) { "Cannot complete first round with no contributions" }
+
+        AggregateLifecycle.apply(
+            FirstRoundCompletedEvent(discussionId = command.discussionId)
+        )
+    }
+
     @EventSourcingHandler
     fun on(event: TopicProvidedEvent) {
         discussionId = event.discussionId
@@ -181,5 +226,17 @@ class DiscussionAggregate {
     @EventSourcingHandler
     fun on(event: DiscussionFormatDecidedEvent) {
         // No state changes needed
+    }
+
+    @EventSourcingHandler
+    fun on(event: ContributionMadeEvent) {
+        if (event.isFirstRound) {
+            firstRoundContributions[event.participantId] = true
+        }
+    }
+
+    @EventSourcingHandler
+    fun on(event: FirstRoundCompletedEvent) {
+        isFirstRoundComplete = true
     }
 }
