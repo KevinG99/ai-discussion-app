@@ -49,8 +49,7 @@ class DefineModeratorAggregateTest {
             .expectEvents(
                 ModeratorDefinedEvent(
                     discussionId = discussionId,
-                    moderatorId = participantId,
-                    nextContributorId = participantId
+                    moderatorId = participantId
                 )
             )
     }
@@ -77,8 +76,7 @@ class DefineModeratorAggregateTest {
             ),
             ModeratorDefinedEvent(
                 discussionId = discussionId,
-                moderatorId = firstModeratorId,
-                nextContributorId = firstModeratorId
+                moderatorId = firstModeratorId
             )
         )
 
@@ -95,8 +93,7 @@ class DefineModeratorAggregateTest {
             .expectEvents(
                 ModeratorDefinedEvent(
                     discussionId = discussionId,
-                    moderatorId = newModeratorId,
-                    nextContributorId = newModeratorId
+                    moderatorId = newModeratorId
                 )
             )
     }

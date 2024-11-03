@@ -5,6 +5,5 @@ import java.util.*
 
 data class ModeratorDefinedEvent(
     var discussionId: UUID,
-    var moderatorId: UUID,
-    var nextContributorId: UUID
+    var moderatorId: UUID
 ) : Event

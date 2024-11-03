@@ -8,6 +8,7 @@ import com.versilite.discussion_table.domain.commands.definemoderator.DefineMode
 import com.versilite.discussion_table.domain.commands.discussionsetup.SetupDiscussionCommand
 import com.versilite.discussion_table.domain.commands.humanjoinsdiscussion.HumanJoinsDiscussionCommand
 import com.versilite.discussion_table.domain.commands.providetopic.ProvideTopicCommand
+import com.versilite.discussion_table.domain.commands.setnextcontributor.SetNextContributorCommand
 import com.versilite.discussion_table.events.*
 import org.axonframework.commandhandling.CommandHandler
 import org.axonframework.eventsourcing.EventSourcingHandler
@@ -30,6 +31,7 @@ class DiscussionAggregate {
 
     private val firstRoundContributions = mutableMapOf<UUID, Boolean>()
     private var isFirstRoundComplete = false
+    private var nextContributorId: UUID? = null
 
     @CommandHandler
     @CreationPolicy(AggregateCreationPolicy.CREATE_IF_MISSING)
@@ -119,8 +121,7 @@ class DiscussionAggregate {
         AggregateLifecycle.apply(
             ModeratorDefinedEvent(
                 discussionId = command.discussionId,
-                moderatorId = command.moderatorId,
-                nextContributorId = command.moderatorId
+                moderatorId = command.moderatorId
             )
         )
     }
@@ -196,6 +197,24 @@ class DiscussionAggregate {
         )
     }
 
+    @CommandHandler
+    fun handle(command: SetNextContributorCommand) {
+        // Business rule: Only allow setting next contributor after moderator is defined
+        check(moderatorId != null) { "Moderator must be defined before setting next contributor" }
+
+        // Business rule: Next contributor must be a participant
+        require(participants.contains(command.nextContributorId)) {
+            "Next contributor must be a participant in the discussion"
+        }
+
+        AggregateLifecycle.apply(
+            NextContributorSetEvent(
+                discussionId = command.discussionId,
+                nextContributorId = command.nextContributorId
+            )
+        )
+    }
+
     @EventSourcingHandler
     fun on(event: TopicProvidedEvent) {
         discussionId = event.discussionId
@@ -238,5 +257,11 @@ class DiscussionAggregate {
     @EventSourcingHandler
     fun on(event: FirstRoundCompletedEvent) {
         isFirstRoundComplete = true
+    }
+
+    @EventSourcingHandler
+    fun on(event: NextContributorSetEvent) {
+        // Update the state to track the next contributor
+        nextContributorId = event.nextContributorId
     }
 }

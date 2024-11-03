@@ -42,7 +42,6 @@ class DecideDiscussionFormatAggregateTest {
             RandomData.newInstance<ModeratorDefinedEvent> {
                 this.discussionId = discussionId
                 this.moderatorId = moderatorId
-                this.nextContributorId = moderatorId
             }
         )
 
@@ -134,7 +133,6 @@ class DecideDiscussionFormatAggregateTest {
             RandomData.newInstance<ModeratorDefinedEvent> {
                 this.discussionId = discussionId
                 this.moderatorId = moderatorId
-                this.nextContributorId = moderatorId
             }
         )
 
@@ -171,7 +169,6 @@ class DecideDiscussionFormatAggregateTest {
             RandomData.newInstance<ModeratorDefinedEvent> {
                 this.discussionId = discussionId
                 this.moderatorId = moderatorId
-                this.nextContributorId = moderatorId
             }
         )
 
