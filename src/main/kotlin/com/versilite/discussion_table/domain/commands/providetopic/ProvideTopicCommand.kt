@@ -4,8 +4,7 @@ import com.versilite.discussion_table.common.Command
 import org.axonframework.modelling.command.TargetAggregateIdentifier
 import java.util.*
 
-
 data class ProvideTopicCommand(
     @TargetAggregateIdentifier var discussionId: UUID,
-    var topic:String
-): Command
+    var topic: String
+) : Command

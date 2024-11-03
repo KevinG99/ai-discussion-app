@@ -15,12 +15,8 @@ class LlmConfigurationServiceTest {
 
     @Test
     fun `validateAndGetConfig returns correct configuration for valid type`() {
-        val mockLlmType = LlmTypeInfo(
-            name = "GPT_4",
-            provider = "OPENAI",
-            modelName = "gpt-4",
-            maxTokens = 8192
-        )
+        val mockLlmType =
+            LlmTypeInfo(name = "GPT_4", provider = "OPENAI", modelName = "gpt-4", maxTokens = 8192)
         every { llmTypeService.validateAndGetLlmType("GPT_4") } returns mockLlmType
 
         val config = service.validateAndGetConfig("GPT_4")
@@ -35,8 +31,6 @@ class LlmConfigurationServiceTest {
         every { llmTypeService.validateAndGetLlmType("INVALID") } throws
                 IllegalArgumentException("Invalid LLM type")
 
-        assertThrows<IllegalArgumentException> {
-            service.validateAndGetConfig("INVALID")
-        }
+        assertThrows<IllegalArgumentException> { service.validateAndGetConfig("INVALID") }
     }
-} 
+}

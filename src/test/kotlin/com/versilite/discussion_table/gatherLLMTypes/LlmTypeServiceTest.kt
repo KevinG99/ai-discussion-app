@@ -27,9 +27,8 @@ class LlmTypeServiceTest {
 
     @Test
     fun `validateAndGetLlmType throws exception for invalid name`() {
-        val exception = assertThrows<IllegalArgumentException> {
-            service.validateAndGetLlmType("INVALID_TYPE")
-        }
+        val exception =
+            assertThrows<IllegalArgumentException> { service.validateAndGetLlmType("INVALID_TYPE") }
 
         assertTrue(exception.message?.contains("Invalid LLM type") == true)
         assertTrue(exception.message?.contains("Valid types are:") == true)
@@ -42,4 +41,4 @@ class LlmTypeServiceTest {
         assertTrue(typeNames.isNotEmpty())
         assertTrue(typeNames.contains("GPT_4_TURBO"))
     }
-} 
+}

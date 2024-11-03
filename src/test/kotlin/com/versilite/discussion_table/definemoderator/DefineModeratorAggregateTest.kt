@@ -25,32 +25,22 @@ class DefineModeratorAggregateTest {
         val discussionId = UUID.randomUUID()
         val participantId = UUID.randomUUID()
 
-        val setupEvents = listOf(
-            DiscussionSetupEvent(
-                discussionId = discussionId,
-                topic = "Test Topic"
-            ),
-            AgentJoinedEvent(
-                discussionId = discussionId,
-                participantId = participantId
+        val setupEvents =
+            listOf(
+                DiscussionSetupEvent(discussionId = discussionId, topic = "Test Topic"),
+                AgentJoinedEvent(discussionId = discussionId, participantId = participantId)
             )
-        )
 
         // When
-        val command = DefineModeratorCommand(
-            discussionId = discussionId,
-            moderatorId = participantId
-        )
+        val command = DefineModeratorCommand(discussionId = discussionId, moderatorId = participantId)
 
         // Then
-        fixture.given(setupEvents)
+        fixture
+            .given(setupEvents)
             .`when`(command)
             .expectSuccessfulHandlerExecution()
             .expectEvents(
-                ModeratorDefinedEvent(
-                    discussionId = discussionId,
-                    moderatorId = participantId
-                )
+                ModeratorDefinedEvent(discussionId = discussionId, moderatorId = participantId)
             )
     }
 
@@ -61,40 +51,24 @@ class DefineModeratorAggregateTest {
         val firstModeratorId = UUID.randomUUID()
         val newModeratorId = UUID.randomUUID()
 
-        val previousEvents = listOf(
-            DiscussionSetupEvent(
-                discussionId = discussionId,
-                topic = "Test Topic"
-            ),
-            AgentJoinedEvent(
-                discussionId = discussionId,
-                participantId = firstModeratorId
-            ),
-            AgentJoinedEvent(
-                discussionId = discussionId,
-                participantId = newModeratorId
-            ),
-            ModeratorDefinedEvent(
-                discussionId = discussionId,
-                moderatorId = firstModeratorId
+        val previousEvents =
+            listOf(
+                DiscussionSetupEvent(discussionId = discussionId, topic = "Test Topic"),
+                AgentJoinedEvent(discussionId = discussionId, participantId = firstModeratorId),
+                AgentJoinedEvent(discussionId = discussionId, participantId = newModeratorId),
+                ModeratorDefinedEvent(discussionId = discussionId, moderatorId = firstModeratorId)
             )
-        )
 
         // When
-        val command = DefineModeratorCommand(
-            discussionId = discussionId,
-            moderatorId = newModeratorId
-        )
+        val command = DefineModeratorCommand(discussionId = discussionId, moderatorId = newModeratorId)
 
         // Then
-        fixture.given(previousEvents)
+        fixture
+            .given(previousEvents)
             .`when`(command)
             .expectSuccessfulHandlerExecution()
             .expectEvents(
-                ModeratorDefinedEvent(
-                    discussionId = discussionId,
-                    moderatorId = newModeratorId
-                )
+                ModeratorDefinedEvent(discussionId = discussionId, moderatorId = newModeratorId)
             )
     }
-} 
+}

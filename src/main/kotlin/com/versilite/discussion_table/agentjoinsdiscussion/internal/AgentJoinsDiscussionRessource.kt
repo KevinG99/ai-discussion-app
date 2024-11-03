@@ -7,10 +7,7 @@ import org.springframework.web.bind.annotation.*
 import java.util.*
 import java.util.concurrent.CompletableFuture
 
-data class AgentJoinsDiscussionPayload(
-    val participantId: UUID,
-    val discussionId: UUID
-)
+data class AgentJoinsDiscussionPayload(val participantId: UUID, val discussionId: UUID)
 
 @RestController
 @RequestMapping("/api/v1")
@@ -25,10 +22,7 @@ class AgentJoinsDiscussionRessource(private val commandGateway: CommandGateway) 
     ): CompletableFuture<Any> {
         logger.info { "Debug endpoint: Agent $participantId joining discussion $discussionId" }
         return commandGateway.send(
-            AgentJoinsDiscussionCommand(
-                participantId = participantId,
-                discussionId = discussionId
-            )
+            AgentJoinsDiscussionCommand(participantId = participantId, discussionId = discussionId)
         )
     }
 
@@ -46,8 +40,7 @@ class AgentJoinsDiscussionRessource(private val commandGateway: CommandGateway) 
 
         return commandGateway.send(
             AgentJoinsDiscussionCommand(
-                participantId = payload.participantId,
-                discussionId = payload.discussionId
+                participantId = payload.participantId, discussionId = payload.discussionId
             )
         )
     }

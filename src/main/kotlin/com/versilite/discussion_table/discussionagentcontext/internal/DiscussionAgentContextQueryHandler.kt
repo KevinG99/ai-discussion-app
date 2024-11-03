@@ -11,16 +11,17 @@ import org.axonframework.queryhandling.QueryHandler
 import org.springframework.stereotype.Component
 
 @Component
-class DiscussionAgentContextQueryHandler(
-    private val queryGateway: QueryGateway
-) {
+class DiscussionAgentContextQueryHandler(private val queryGateway: QueryGateway) {
     @QueryHandler
     fun handleQuery(query: DiscussionAgentContextReadModelQuery): DiscussionAgentContextReadModel {
         // Query for available agents
-        val availableAgentsEntities = queryGateway.query(
-            AvailableAgentsQuery(),
-            ResponseTypes.multipleInstancesOf(AvailableAgentsEntity::class.java)
-        ).join()
+        val availableAgentsEntities =
+            queryGateway
+                .query(
+                    AvailableAgentsQuery(),
+                    ResponseTypes.multipleInstancesOf(AvailableAgentsEntity::class.java)
+                )
+                .join()
 
         val availableAgents = availableAgentsEntities.map { AvailableAgentsReadModel(it) }
 
@@ -30,4 +31,4 @@ class DiscussionAgentContextQueryHandler(
             availableAgents = availableAgents
         )
     }
-} 
+}

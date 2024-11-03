@@ -24,10 +24,11 @@ class ContributeToDiscussionAggregateTest {
         val discussionId = UUID.randomUUID()
         val participantId = UUID.randomUUID()
 
-        fixture.given(
+        fixture
+            .given(
             DiscussionSetupEvent(discussionId = discussionId, topic = "Test Topic"),
-            HumanJoinedEvent(discussionId = discussionId, participantId = participantId)
-        )
+                HumanJoinedEvent(discussionId = discussionId, participantId = participantId)
+            )
             .`when`(
                 ContributeToDiscussionCommand(
                     discussionId = discussionId,
@@ -48,13 +49,15 @@ class ContributeToDiscussionAggregateTest {
 
     @Test
     fun `should fail when discussion is not setup`() {
-        val command = ContributeToDiscussionCommand(
+        val command =
+            ContributeToDiscussionCommand(
             discussionId = UUID.randomUUID(),
             participantId = UUID.randomUUID(),
-            contribution = "Test contribution"
-        )
+                contribution = "Test contribution"
+            )
 
-        fixture.givenNoPriorActivity()
+        fixture
+            .givenNoPriorActivity()
             .`when`(command)
             .expectException(AggregateNotFoundException::class.java)
     }
@@ -63,9 +66,8 @@ class ContributeToDiscussionAggregateTest {
     fun `should fail when participant is not in discussion`() {
         val discussionId = UUID.randomUUID()
 
-        fixture.given(
-            DiscussionSetupEvent(discussionId = discussionId, topic = "Test Topic")
-        )
+        fixture
+            .given(DiscussionSetupEvent(discussionId = discussionId, topic = "Test Topic"))
             .`when`(
                 ContributeToDiscussionCommand(
                     discussionId = discussionId,
@@ -82,7 +84,8 @@ class ContributeToDiscussionAggregateTest {
         val discussionId = UUID.randomUUID()
         val participantId = UUID.randomUUID()
 
-        fixture.given(
+        fixture
+            .given(
             DiscussionSetupEvent(discussionId = discussionId, topic = "Test Topic"),
             HumanJoinedEvent(discussionId = discussionId, participantId = participantId),
             ContributionMadeEvent(
@@ -91,7 +94,7 @@ class ContributeToDiscussionAggregateTest {
                 contribution = "First contribution",
                 isFirstRound = true
             )
-        )
+            )
             .`when`(
                 ContributeToDiscussionCommand(
                     discussionId = discussionId,
@@ -100,7 +103,9 @@ class ContributeToDiscussionAggregateTest {
                 )
             )
             .expectException(IllegalStateException::class.java)
-            .expectExceptionMessage("Cannot make subsequent contributions until first round is complete")
+            .expectExceptionMessage(
+                "Cannot make subsequent contributions until first round is complete"
+            )
     }
 
     @Test
@@ -111,30 +116,15 @@ class ContributeToDiscussionAggregateTest {
         val participant1Id = UUID.randomUUID()
         val participant2Id = UUID.randomUUID()
 
-        val setupEvents = listOf(
-            DiscussionSetupEvent(
-                discussionId = discussionId,
-                topic = "Test Topic"
-            ),
-            HumanJoinedEvent(
-                discussionId = discussionId,
-                participantId = moderatorId
-            ),
-            HumanJoinedEvent(
-                discussionId = discussionId,
-                participantId = participant1Id
-            ),
-            HumanJoinedEvent(
-                discussionId = discussionId,
-                participantId = participant2Id
-            ),
-            ModeratorDefinedEvent(
-                discussionId = discussionId,
-                moderatorId = moderatorId
-            ),
+        val setupEvents =
+            listOf(
+                DiscussionSetupEvent(discussionId = discussionId, topic = "Test Topic"),
+                HumanJoinedEvent(discussionId = discussionId, participantId = moderatorId),
+                HumanJoinedEvent(discussionId = discussionId, participantId = participant1Id),
+                HumanJoinedEvent(discussionId = discussionId, participantId = participant2Id),
+                ModeratorDefinedEvent(discussionId = discussionId, moderatorId = moderatorId),
             NextContributorSetEvent(
-                discussionId = discussionId,
-                nextContributorId = participant1Id
+                discussionId = discussionId, nextContributorId = participant1Id
             ),
             ContributionMadeEvent(
                 discussionId = discussionId,
@@ -154,17 +144,16 @@ class ContributeToDiscussionAggregateTest {
                 contribution = "Third contribution",
                 isFirstRound = true
             ),
-            FirstRoundCompletedEvent(
-                discussionId = discussionId
+                FirstRoundCompletedEvent(discussionId = discussionId)
             )
-        )
 
         // When
-        val command = ContributeToDiscussionCommand(
+        val command =
+            ContributeToDiscussionCommand(
             discussionId = discussionId,
-            participantId = participant2Id,  // Not the designated next contributor
-            contribution = "Invalid contribution"
-        )
+                participantId = participant2Id, // Not the designated next contributor
+                contribution = "Invalid contribution"
+            )
 
         // Then
         fixture
@@ -173,4 +162,4 @@ class ContributeToDiscussionAggregateTest {
             .expectException(IllegalStateException::class.java)
             .expectExceptionMessage("Only the designated next contributor can make a contribution")
     }
-} 
+}

@@ -7,17 +7,12 @@ import org.springframework.web.bind.annotation.*
 import java.util.*
 import java.util.concurrent.CompletableFuture
 
-
-data class DiscussionSetupPayload(
-    var topic: String,
-    var discussionId: UUID
-)
+data class DiscussionSetupPayload(var topic: String, var discussionId: UUID)
 
 @RestController
 class SetupDiscussionRessource(private var commandGateway: CommandGateway) {
 
     var logger = KotlinLogging.logger {}
-
 
     @CrossOrigin
     @PostMapping("/debug/discussionsetup")
@@ -25,13 +20,8 @@ class SetupDiscussionRessource(private var commandGateway: CommandGateway) {
         @RequestParam topic: String,
         @RequestParam discussionId: UUID
     ): CompletableFuture<Any> {
-        return commandGateway.send(
-            SetupDiscussionCommand(
-                discussionId, topic
-            )
-        )
+        return commandGateway.send(SetupDiscussionCommand(discussionId, topic))
     }
-
 
     @CrossOrigin
     @PostMapping("/discussionsetup/{aggregateId}")
@@ -40,12 +30,7 @@ class SetupDiscussionRessource(private var commandGateway: CommandGateway) {
         @RequestBody payload: DiscussionSetupPayload
     ): CompletableFuture<Any> {
         return commandGateway.send(
-            SetupDiscussionCommand(
-                topic = payload.topic,
-                discussionId = payload.discussionId
-            )
+            SetupDiscussionCommand(topic = payload.topic, discussionId = payload.discussionId)
         )
     }
-
-
 }

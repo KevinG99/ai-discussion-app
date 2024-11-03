@@ -10,9 +10,7 @@ class LlmConfigurationService(private val llmTypeService: LlmTypeService) {
     fun validateAndGetConfig(llmTypeName: String): LlmConfiguration {
         val llmType = llmTypeService.validateAndGetLlmType(llmTypeName)
     return LlmConfiguration(
-        provider = llmType.provider,
-        modelName = llmType.modelName,
-        maxTokens = llmType.maxTokens
+        provider = llmType.provider, modelName = llmType.modelName, maxTokens = llmType.maxTokens
     )
   }
 }

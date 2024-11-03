@@ -6,8 +6,7 @@ import org.springframework.stereotype.Service
 
 @Service
 class LlmTypeServiceImpl : LlmTypeService {
-    override fun getAllLlmTypes(): List<LlmTypeInfo> =
-        LlmTypes.entries.map { it.toInfo() }
+    override fun getAllLlmTypes(): List<LlmTypeInfo> = LlmTypes.entries.map { it.toInfo() }
 
     override fun validateAndGetLlmType(name: String): LlmTypeInfo {
         try {
@@ -18,13 +17,10 @@ class LlmTypeServiceImpl : LlmTypeService {
         }
     }
 
-    override fun getAllLlmTypeNames(): List<String> =
-        LlmTypes.entries.map { it.name }
+    override fun getAllLlmTypeNames(): List<String> = LlmTypes.entries.map { it.name }
 
-    private fun LlmTypes.toInfo() = LlmTypeInfo(
-        name = name,
-        provider = provider.name,
-        modelName = modelName,
-        maxTokens = maxTokens
-    )
-} 
+    private fun LlmTypes.toInfo() =
+        LlmTypeInfo(
+            name = name, provider = provider.name, modelName = modelName, maxTokens = maxTokens
+        )
+}

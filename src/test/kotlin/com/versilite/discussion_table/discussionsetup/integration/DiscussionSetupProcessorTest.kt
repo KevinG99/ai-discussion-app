@@ -13,27 +13,26 @@ import java.util.*
 
 /**  */
 class DiscussionSetupProcessorTest : BaseIntegrationTest() {
-    @Autowired
-    private lateinit var commandGateway: CommandGateway
+  @Autowired
+  private lateinit var commandGateway: CommandGateway
 
-    @Autowired
-    private lateinit var streamAssertions: StreamAssertions
+  @Autowired
+  private lateinit var streamAssertions: StreamAssertions
 
-    @Test
-    fun `Discussion Setup Processor Test`() {
-        val discussionId = UUID.randomUUID()
+  @Test
+  fun `Discussion Setup Processor Test`() {
+    val discussionId = UUID.randomUUID()
 
-        var provideTopicCommand = RandomData.newInstance<ProvideTopicCommand> {
-            this.discussionId = discussionId
-            this.topic = "Test Topic"
+    var provideTopicCommand =
+      RandomData.newInstance<ProvideTopicCommand> {
+        this.discussionId = discussionId
+        this.topic = "Test Topic"
         }
 
-        var provideTopicCommandResult = commandGateway.sendAndWait<Any>(provideTopicCommand)
+    var provideTopicCommandResult = commandGateway.sendAndWait<Any>(provideTopicCommand)
 
-        awaitUntilAssserted {
-            streamAssertions.assertEvent(discussionId.toString()) {
-                it is DiscussionSetupEvent
-            }
-        }
+    awaitUntilAssserted {
+      streamAssertions.assertEvent(discussionId.toString()) { it is DiscussionSetupEvent }
     }
+  }
 }

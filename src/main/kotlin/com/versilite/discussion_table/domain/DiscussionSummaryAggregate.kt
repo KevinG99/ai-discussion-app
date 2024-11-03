@@ -36,7 +36,8 @@ class DiscussionSummaryAggregate() {
 
         // Check if we need a new summary based on time or unsummarized contributions
         val hasNewContributions = command.contributionIds.any { it !in summarizedContributions }
-        val timeThresholdExceeded = System.currentTimeMillis() - lastSummaryTimestamp >= command.timeThresholdMs
+        val timeThresholdExceeded =
+            System.currentTimeMillis() - lastSummaryTimestamp >= command.timeThresholdMs
 
         if (hasNewContributions || timeThresholdExceeded) {
             AggregateLifecycle.apply(
@@ -73,8 +74,7 @@ class DiscussionSummaryAggregate() {
 
         AggregateLifecycle.apply(
             DiscussionSummaryInitiatedEvent(
-                summaryId = command.summaryId,
-                discussionId = command.discussionId
+                summaryId = command.summaryId, discussionId = command.discussionId
             )
         )
     }
@@ -96,4 +96,4 @@ class DiscussionSummaryAggregate() {
         isGenerating = false
         summarizedContributions.addAll(event.contributionIds)
     }
-} 
+}

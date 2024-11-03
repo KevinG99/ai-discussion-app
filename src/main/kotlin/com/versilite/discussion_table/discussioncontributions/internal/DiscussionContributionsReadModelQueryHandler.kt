@@ -10,12 +10,11 @@ import org.axonframework.queryhandling.QueryHandler
 import org.springframework.stereotype.Component
 
 @Component
-class DiscussionContributionsReadModelQueryHandler(
-    private val eventStore: EventStore
-) {
+class DiscussionContributionsReadModelQueryHandler(private val eventStore: EventStore) {
     @QueryHandler
     fun handle(query: DiscussionContributionsReadModelQuery): DiscussionContributionsReadModel {
-        val events = eventStore
+        val events =
+            eventStore
             .readEvents(query.discussionId.toString())
             .asStream()
             .filter { it.payload is Event }
@@ -27,11 +26,12 @@ class DiscussionContributionsReadModelQueryHandler(
             events.forEach { event ->
                 when (event) {
                     is ContributionMadeEvent -> {
-                        val contribution = Contribution(
-                            participantId = event.participantId,
-                            content = event.contribution,
-                            isFirstRound = event.isFirstRound
-                        )
+                        val contribution =
+                            Contribution(
+                                participantId = event.participantId,
+                                content = event.contribution,
+                                isFirstRound = event.isFirstRound
+                            )
                         if (event.isFirstRound) {
                             firstRoundContributions.add(contribution)
                         } else {

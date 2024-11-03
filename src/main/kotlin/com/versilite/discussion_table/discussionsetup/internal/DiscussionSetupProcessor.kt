@@ -27,18 +27,17 @@ class DiscussionSetupProcessor : Processor {
     @EventHandler
     fun on(event: TopicProvidedEvent) {
         logger.info { "Processing TopicProvidedEvent for discussion ${event.discussionId}" }
-        queryGateway.query(
+        queryGateway
+            .query(
             ExistingOpenTopicsReadModelQuery(event.discussionId),
-            ExistingOpenTopicsReadModel::class.java
-        ).thenAccept { result ->
-            result?.let {
-                commandGateway.send<SetupDiscussionCommand>(
-                    SetupDiscussionCommand(
-                        topic = it.topic,
-                        discussionId = it.discussionId
+                ExistingOpenTopicsReadModel::class.java
+            )
+            .thenAccept { result ->
+                result?.let {
+                    commandGateway.send<SetupDiscussionCommand>(
+                        SetupDiscussionCommand(topic = it.topic, discussionId = it.discussionId)
                     )
-                )
-            }
+                }
         }
     }
 }

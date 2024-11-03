@@ -29,16 +29,18 @@ class DiscussionAgentContextReadModelTest : BaseIntegrationTest() {
         val agent1Id = UUID.randomUUID()
         val agent2Id = UUID.randomUUID()
 
-        val registerAgent1Command = RandomData.newInstance<RegisterAgentCommand> {
-            this.aggregateId = agent1Id
-            this.agent_name = "Agent1"
-            this.system_prompt = "System prompt 1"
+        val registerAgent1Command =
+            RandomData.newInstance<RegisterAgentCommand> {
+                this.aggregateId = agent1Id
+                this.agent_name = "Agent1"
+                this.system_prompt = "System prompt 1"
         }
 
-        val registerAgent2Command = RandomData.newInstance<RegisterAgentCommand> {
-            this.aggregateId = agent2Id
-            this.agent_name = "Agent2"
-            this.system_prompt = "System prompt 2"
+        val registerAgent2Command =
+            RandomData.newInstance<RegisterAgentCommand> {
+                this.aggregateId = agent2Id
+                this.agent_name = "Agent2"
+                this.system_prompt = "System prompt 2"
         }
 
         // When
@@ -50,10 +52,13 @@ class DiscussionAgentContextReadModelTest : BaseIntegrationTest() {
             val discussionId = UUID.randomUUID()
             val topic = "Test Topic"
 
-            val result = queryGateway.query(
-                DiscussionAgentContextReadModelQuery(discussionId, topic),
-                DiscussionAgentContextReadModel::class.java
-            ).get()
+            val result =
+                queryGateway
+                    .query(
+                        DiscussionAgentContextReadModelQuery(discussionId, topic),
+                        DiscussionAgentContextReadModel::class.java
+                    )
+                    .get()
 
             assertThat(result.discussionId).isEqualTo(discussionId)
             assertThat(result.topic).isEqualTo(topic)

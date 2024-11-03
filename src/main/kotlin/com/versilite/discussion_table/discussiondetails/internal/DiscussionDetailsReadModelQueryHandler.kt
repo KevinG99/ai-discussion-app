@@ -12,7 +12,8 @@ class DiscussionDetailsReadModelQueryHandler(private val eventStore: EventStore)
 
     @QueryHandler
     fun handleQuery(query: DiscussionDetailsReadModelQuery): DiscussionDetailsReadModel {
-        val events = eventStore
+        val events =
+            eventStore
             .readEvents(query.discussionId.toString())
             .asStream()
             .filter { it.payload is Event }
@@ -21,4 +22,4 @@ class DiscussionDetailsReadModelQueryHandler(private val eventStore: EventStore)
 
         return DiscussionDetailsReadModel().applyEvent(events)
     }
-} 
+}

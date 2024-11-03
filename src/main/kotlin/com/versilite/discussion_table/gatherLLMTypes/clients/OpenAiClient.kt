@@ -50,14 +50,16 @@ class OpenAiClient(
                 OpenAiMessage(
                     role = "user",
                     content =
-                        "$discussionTopic\n\n${previousContributions.joinToString("\n\n")}$summaryContext")
+                    "$discussionTopic\n\n${previousContributions.joinToString("\n\n")}$summaryContext"
+                )
             )
 
         val requestBody =
             objectMapper
                 .writeValueAsString(
                     OpenAiRequest(
-                        model = model, messages = messages, max_tokens = 2000, temperature = 0.7)
+                        model = model, messages = messages, max_tokens = 2000, temperature = 0.7
+                    )
                 )
                 .toRequestBody("application/json".toMediaType())
 

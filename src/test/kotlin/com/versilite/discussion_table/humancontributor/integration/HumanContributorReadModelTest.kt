@@ -28,26 +28,23 @@ class HumanContributorReadModelTest : BaseIntegrationTest() {
         val humanId = UUID.randomUUID()
         val topic = "Test Discussion"
 
-        val setupCommand = SetupDiscussionCommand(
-            discussionId = discussionId,
-            topic = topic
-        )
+        val setupCommand = SetupDiscussionCommand(discussionId = discussionId, topic = topic)
         commandGateway.sendAndWait<Unit>(setupCommand)
 
         // When a human joins
-        val humanJoinsCommand = HumanJoinsDiscussionCommand(
-            participantId = humanId,
-            discussionId = discussionId
-        )
+        val humanJoinsCommand =
+            HumanJoinsDiscussionCommand(participantId = humanId, discussionId = discussionId)
         commandGateway.sendAndWait<Unit>(humanJoinsCommand)
-
 
         // Then
         awaitUntilAssserted {
-            val readModel = queryGateway.query(
-                HumanContributorReadModelQuery(discussionId),
-                HumanContributorReadModel::class.java
-            ).get()
+            val readModel =
+                queryGateway
+                    .query(
+                        HumanContributorReadModelQuery(discussionId),
+                        HumanContributorReadModel::class.java
+                    )
+                    .get()
 
             assertThat(readModel).isNotNull
             assertThat(readModel.discussionId).isEqualTo(discussionId)

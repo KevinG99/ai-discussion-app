@@ -32,24 +32,26 @@ class FirstRoundCompletionProcessor : Processor {
             return
         }
 
-        val participants = queryGateway.query(
-            DiscussionParticipantsReadModelQuery(event.discussionId),
-            DiscussionParticipantsReadModel::class.java
-        ).join()
+        val participants =
+            queryGateway
+                .query(
+                    DiscussionParticipantsReadModelQuery(event.discussionId),
+                    DiscussionParticipantsReadModel::class.java
+                )
+                .join()
 
-        val contributions = queryGateway.query(
-            DiscussionContributionsReadModelQuery(event.discussionId),
-            DiscussionContributionsReadModel::class.java
-        ).join()
+        val contributions =
+            queryGateway
+                .query(
+                    DiscussionContributionsReadModelQuery(event.discussionId),
+                    DiscussionContributionsReadModel::class.java
+                )
+                .join()
 
         val firstRoundContributors = contributions.firstRoundContributions.map { it.participantId }
         if (firstRoundContributors.containsAll(participants.participants)) {
             logger.info { "First round completed for discussion ${event.discussionId}" }
-            commandGateway.send<Unit>(
-                CompleteFirstRoundCommand(
-                    discussionId = event.discussionId
-                )
-            )
+            commandGateway.send<Unit>(CompleteFirstRoundCommand(discussionId = event.discussionId))
         }
     }
-} 
+}

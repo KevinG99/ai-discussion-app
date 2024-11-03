@@ -7,15 +7,12 @@ import com.versilite.discussion_table.events.DiscussionSetupEvent
 import com.versilite.discussion_table.events.HumanJoinedEvent
 import java.util.*
 
-data class HumanContributorReadModelQuery(
-    val discussionId: UUID
-) : Query
+data class HumanContributorReadModelQuery(val discussionId: UUID) : Query
 
 class HumanContributorReadModel : ReadModel {
     var discussionId: UUID? = null
     var topic: String? = null
     val humanParticipants = mutableSetOf<UUID>()
-
 
     fun applyEvent(events: List<Event>): HumanContributorReadModel {
         events.forEach { event ->

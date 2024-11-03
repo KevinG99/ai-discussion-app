@@ -25,7 +25,8 @@ class GenerateDiscussionSummaryAggregateTest {
     fun `should successfully generate discussion summary when requested`() {
         // Given
         val command = RandomData.newInstance<GenerateDiscussionSummaryCommand>()
-        val events = listOf(
+        val events =
+            listOf(
             RandomData.newInstance<DiscussionSummaryInitiatedEvent> {
                 this.summaryId = command.summaryId
                 this.discussionId = command.discussionId
@@ -34,8 +35,7 @@ class GenerateDiscussionSummaryAggregateTest {
                 this.summaryId = command.summaryId
                 this.discussionId = command.discussionId
                 this.contributionIds = command.contributionIds
-            }
-        )
+            })
 
         // Then
         fixture
@@ -47,13 +47,12 @@ class GenerateDiscussionSummaryAggregateTest {
                     Matchers.messageWithPayload(
                         Matchers.matches { payload: Any? ->
                             val event = payload as DiscussionSummaryGeneratedEvent
-                            event.summaryId == command.summaryId
-                                    && event.discussionId == command.discussionId
-                                    && event.content == command.content
-                                    && event.contributionIds == command.contributionIds
-                            //we skip timestamp verification since it's generated in the event
-                        }
-                    )
+                            event.summaryId == command.summaryId &&
+                                    event.discussionId == command.discussionId &&
+                                    event.content == command.content &&
+                                    event.contributionIds == command.contributionIds
+                            // we skip timestamp verification since it's generated in the event
+                        })
                 )
             )
     }
@@ -62,12 +61,12 @@ class GenerateDiscussionSummaryAggregateTest {
     fun `should fail when summary was not requested`() {
         // Given
         val command = RandomData.newInstance<GenerateDiscussionSummaryCommand>()
-        val events = listOf(
+        val events =
+            listOf(
             RandomData.newInstance<DiscussionSummaryInitiatedEvent> {
                 this.summaryId = command.summaryId
                 this.discussionId = command.discussionId
-            }
-        )
+            })
 
         // Then
         fixture
@@ -83,9 +82,6 @@ class GenerateDiscussionSummaryAggregateTest {
         val command = RandomData.newInstance<GenerateDiscussionSummaryCommand>()
 
         // Then
-        fixture
-            .given()
-            .`when`(command)
-            .expectException(AggregateNotFoundException::class.java)
+        fixture.given().`when`(command).expectException(AggregateNotFoundException::class.java)
     }
 }

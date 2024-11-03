@@ -59,7 +59,8 @@ class AnthropicClient(
                     ${previousContributions.joinToString("\n\n")}
                     $summaryContext
                 """
-                            .trimIndent())
+                            .trimIndent()
+                )
             )
 
         val requestBody =

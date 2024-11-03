@@ -6,7 +6,6 @@ import jakarta.persistence.Entity
 import jakarta.persistence.Id
 import java.util.*
 
-
 data class AgentQuery(val aggregateId: UUID)
 
 class AvailableAgentsQuery : Query
@@ -15,22 +14,22 @@ class AvailableAgentsQuery : Query
 class AvailableAgentsEntity {
     @Id
     @Column(name = "agent_id")
-    var aggregateId: UUID? = null;
+    var aggregateId: UUID? = null
 
     @Column(name = "agent_name")
-    var agent_name: String? = null;
+    var agent_name: String? = null
 
     @Column(name = "system_prompt")
-    var system_prompt: String? = null;
+    var system_prompt: String? = null
 
     @Column(name = "maxTokens")
-    var maxTokens: Int? = null;
+    var maxTokens: Int? = null
 
     @Column(name = "modelName")
-    var modelName: String? = null;
+    var modelName: String? = null
 
     @Column(name = "provider")
-    var provider: String? = null;
+    var provider: String? = null
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

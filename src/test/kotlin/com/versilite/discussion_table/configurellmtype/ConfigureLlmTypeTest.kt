@@ -24,12 +24,13 @@ class ConfigureLlmTypeTest {
         fixture.registerInjectableResource(llmTypeService)
 
         // Setup default mock behavior
-        every { llmTypeService.validateAndGetLlmType("GPT_4_TURBO") } returns LlmTypeInfo(
+        every { llmTypeService.validateAndGetLlmType("GPT_4_TURBO") } returns
+                LlmTypeInfo(
             name = "GPT_4_TURBO",
             provider = "OPENAI",
             modelName = "gpt-4-turbo-preview",
-            maxTokens = 128000
-        )
+                    maxTokens = 128000
+                )
     }
 
     @Test
@@ -44,12 +45,7 @@ class ConfigureLlmTypeTest {
                     system_prompt = "test prompt",
                 )
             )
-            .`when`(
-                ConfigureLlmTypeCommand(
-                    aggregateId = aggregateId,
-                    llmType = "GPT_4_TURBO"
-                )
-            )
+            .`when`(ConfigureLlmTypeCommand(aggregateId = aggregateId, llmType = "GPT_4_TURBO"))
             .expectSuccessfulHandlerExecution()
             .expectEvents(
                 LlmTypeConfiguredEvent(
@@ -66,12 +62,7 @@ class ConfigureLlmTypeTest {
     fun `should reject llm type configuration for unregistered agent`() {
         fixture
             .givenNoPriorActivity()
-            .`when`(
-                ConfigureLlmTypeCommand(
-                    aggregateId = UUID.randomUUID(),
-                    llmType = "GPT_4_TURBO"
-                )
-            )
+            .`when`(ConfigureLlmTypeCommand(aggregateId = UUID.randomUUID(), llmType = "GPT_4_TURBO"))
             .expectException(AggregateNotFoundException::class.java)
     }
 
@@ -90,12 +81,7 @@ class ConfigureLlmTypeTest {
                     system_prompt = "test prompt",
                 )
             )
-            .`when`(
-                ConfigureLlmTypeCommand(
-                    aggregateId = aggregateId,
-                    llmType = "INVALID_TYPE"
-                )
-            )
+            .`when`(ConfigureLlmTypeCommand(aggregateId = aggregateId, llmType = "INVALID_TYPE"))
             .expectException(IllegalArgumentException::class.java)
     }
 }

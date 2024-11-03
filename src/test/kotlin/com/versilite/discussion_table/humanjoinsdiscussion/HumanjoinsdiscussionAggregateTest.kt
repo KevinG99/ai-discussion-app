@@ -28,18 +28,11 @@ class HumanJoinsDiscussionAggregateTest {
         val participantId = UUID.randomUUID()
         val topic = "Test Topic"
 
-        events.add(
-            DiscussionSetupEvent(
-                discussionId = discussionId,
-                topic = topic
-            )
-        )
+        events.add(DiscussionSetupEvent(discussionId = discussionId, topic = topic))
 
         // WHEN
-        val command = HumanJoinsDiscussionCommand(
-            participantId = participantId,
-            discussionId = discussionId
-        )
+        val command =
+            HumanJoinsDiscussionCommand(participantId = participantId, discussionId = discussionId)
 
         // THEN
         fixture
@@ -48,23 +41,19 @@ class HumanJoinsDiscussionAggregateTest {
             .expectSuccessfulHandlerExecution()
             .expectEvents(
                 HumanJoinedEvent(
-                    participantId = command.participantId,
-                    discussionId = command.discussionId
+                    participantId = command.participantId, discussionId = command.discussionId
                 )
             )
     }
 
     @Test
     fun `Should fail when discussion is not setup`() {
-        val command = HumanJoinsDiscussionCommand(
-            participantId = UUID.randomUUID(),
-            discussionId = UUID.randomUUID()
-        )
+        val command =
+            HumanJoinsDiscussionCommand(
+                participantId = UUID.randomUUID(), discussionId = UUID.randomUUID()
+            )
 
-        fixture
-            .given()
-            .`when`(command)
-            .expectException(AggregateNotFoundException::class.java)
+        fixture.given().`when`(command).expectException(AggregateNotFoundException::class.java)
     }
 
     @Test
@@ -75,24 +64,12 @@ class HumanJoinsDiscussionAggregateTest {
         val participantId = UUID.randomUUID()
         val topic = "Test Topic"
 
-        events.add(
-            DiscussionSetupEvent(
-                discussionId = discussionId,
-                topic = topic
-            )
-        )
-        events.add(
-            HumanJoinedEvent(
-                participantId = participantId,
-                discussionId = discussionId
-            )
-        )
+        events.add(DiscussionSetupEvent(discussionId = discussionId, topic = topic))
+        events.add(HumanJoinedEvent(participantId = participantId, discussionId = discussionId))
 
         // WHEN
-        val command = HumanJoinsDiscussionCommand(
-            participantId = participantId,
-            discussionId = discussionId
-        )
+        val command =
+            HumanJoinsDiscussionCommand(participantId = participantId, discussionId = discussionId)
 
         // THEN
         fixture

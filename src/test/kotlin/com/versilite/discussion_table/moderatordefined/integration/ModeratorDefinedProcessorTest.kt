@@ -27,26 +27,17 @@ class ModeratorDefinedProcessorTest : BaseIntegrationTest() {
 
         // Setup discussion
         commandGateway.sendAndWait<Unit>(
-            SetupDiscussionCommand(
-                discussionId = discussionId,
-                topic = "Test Discussion"
-            )
+            SetupDiscussionCommand(discussionId = discussionId, topic = "Test Discussion")
         )
 
         // Add participant who will be moderator
         commandGateway.sendAndWait<Unit>(
-            HumanJoinsDiscussionCommand(
-                discussionId = discussionId,
-                participantId = moderatorId
-            )
+            HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = moderatorId)
         )
 
         // When defining moderator
         commandGateway.sendAndWait<Unit>(
-            DefineModeratorCommand(
-                discussionId = discussionId,
-                moderatorId = moderatorId
-            )
+            DefineModeratorCommand(discussionId = discussionId, moderatorId = moderatorId)
         )
 
         // Then verify NextContributorSetEvent was emitted
@@ -58,4 +49,4 @@ class ModeratorDefinedProcessorTest : BaseIntegrationTest() {
             }
         }
     }
-} 
+}

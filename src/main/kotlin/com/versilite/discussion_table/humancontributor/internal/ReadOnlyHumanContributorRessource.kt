@@ -11,18 +11,18 @@ import org.springframework.web.bind.annotation.RestController
 import java.util.*
 import java.util.concurrent.CompletableFuture
 
-
 @RestController
-class HumancontributorRessource(
-    private var queryGateway: QueryGateway
-) {
+class HumancontributorRessource(private var queryGateway: QueryGateway) {
 
     var logger = KotlinLogging.logger {}
 
     @CrossOrigin
     @GetMapping("/humancontributor/{discussionId}")
-    fun findReadModel(@PathVariable("discussionId") discussionId: UUID): CompletableFuture<HumanContributorReadModel> {
-        return queryGateway.query(HumanContributorReadModelQuery(discussionId), HumanContributorReadModel::class.java)
+    fun findReadModel(
+        @PathVariable("discussionId") discussionId: UUID
+    ): CompletableFuture<HumanContributorReadModel> {
+        return queryGateway.query(
+            HumanContributorReadModelQuery(discussionId), HumanContributorReadModel::class.java
+        )
     }
-
 }

@@ -31,8 +31,7 @@ class InitiateDiscussionSummaryAggregateTest {
         val expectedEvents = mutableListOf<DiscussionSummaryInitiatedEvent>()
         expectedEvents.add(
             DiscussionSummaryInitiatedEvent(
-                summaryId = command.summaryId,
-                discussionId = command.discussionId
+                summaryId = command.summaryId, discussionId = command.discussionId
             )
         )
 
@@ -45,22 +44,23 @@ class InitiateDiscussionSummaryAggregateTest {
                     Matchers.messageWithPayload(
                         Matchers.matches { payload: Any? ->
                             val event = payload as DiscussionSummaryInitiatedEvent
-                            event.summaryId == command.summaryId
-                                    && event.discussionId == command.discussionId
-                        }
-                    )))
+                            event.summaryId == command.summaryId &&
+                                    event.discussionId == command.discussionId
+                        })
+                )
+            )
     }
 
     @Test
     fun `should not allow initiating summary with existing summaryId`() {
         // Given
         val command = RandomData.newInstance<InitiateDiscussionSummaryCommand>()
-        val events = listOf(
+        val events =
+            listOf(
             RandomData.newInstance<DiscussionSummaryInitiatedEvent> {
                 this.summaryId = command.summaryId
                 this.discussionId = command.discussionId
-            }
-        )
+            })
 
         // Then
         fixture
@@ -70,4 +70,3 @@ class InitiateDiscussionSummaryAggregateTest {
             .expectExceptionMessage("Summary with ID ${command.summaryId} already exists")
     }
 }
-

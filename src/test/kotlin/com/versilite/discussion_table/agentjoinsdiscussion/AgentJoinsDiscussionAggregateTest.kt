@@ -13,9 +13,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.util.*
 
-/**
-           comment
- */
+/** comment */
 class AgentJoinsDiscussionAggregateTest {
 
     private lateinit var fixture: FixtureConfiguration<DiscussionAggregate>
@@ -37,21 +35,17 @@ class AgentJoinsDiscussionAggregateTest {
             RandomData.newInstance<DiscussionSetupEvent> {
                 this.discussionId = discussionId
                 this.topic = "Test Topic"
-            }
-        )
+            })
 
         // WHEN
-        val command = AgentJoinsDiscussionCommand(
-            participantId = participantId,
-            discussionId = discussionId
-        )
+        val command =
+            AgentJoinsDiscussionCommand(participantId = participantId, discussionId = discussionId)
 
         // THEN
         val expectedEvents = mutableListOf<Event>()
         expectedEvents.add(
             AgentJoinedEvent(
-                participantId = command.participantId,
-                discussionId = command.discussionId
+                participantId = command.participantId, discussionId = command.discussionId
             )
         )
 
@@ -68,16 +62,13 @@ class AgentJoinsDiscussionAggregateTest {
         val events = mutableListOf<Event>()
 
         // WHEN
-        val command = AgentJoinsDiscussionCommand(
-            participantId = UUID.randomUUID(),
-            discussionId = UUID.randomUUID()
-        )
+        val command =
+            AgentJoinsDiscussionCommand(
+                participantId = UUID.randomUUID(), discussionId = UUID.randomUUID()
+            )
 
         // THEN
-        fixture
-            .given(events)
-            .`when`(command)
-            .expectException(AggregateNotFoundException::class.java)
+        fixture.given(events).`when`(command).expectException(AggregateNotFoundException::class.java)
     }
 
     @Test
@@ -91,21 +82,13 @@ class AgentJoinsDiscussionAggregateTest {
             RandomData.newInstance<DiscussionSetupEvent> {
                 this.discussionId = discussionId
                 this.topic = "Test Topic"
-            }
-        )
+            })
 
-        events.add(
-            AgentJoinedEvent(
-                participantId = participantId,
-                discussionId = discussionId
-            )
-        )
+        events.add(AgentJoinedEvent(participantId = participantId, discussionId = discussionId))
 
         // WHEN
-        val command = AgentJoinsDiscussionCommand(
-            participantId = participantId,
-            discussionId = discussionId
-        )
+        val command =
+            AgentJoinsDiscussionCommand(participantId = participantId, discussionId = discussionId)
 
         // THEN
         fixture
@@ -114,5 +97,4 @@ class AgentJoinsDiscussionAggregateTest {
             .expectException(IllegalArgumentException::class.java)
             .expectExceptionMessage("Agent has already joined this discussion")
     }
-
 }

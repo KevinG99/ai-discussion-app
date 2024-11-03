@@ -31,9 +31,7 @@ class DiscussionContributionsReadModelTest : BaseIntegrationTest() {
 
         // Setup discussion and join
         commandGateway.sendAndWait<Unit>(SetupDiscussionCommand(discussionId, topic))
-        commandGateway.sendAndWait<Unit>(
-            HumanJoinsDiscussionCommand(participantId, discussionId)
-        )
+        commandGateway.sendAndWait<Unit>(HumanJoinsDiscussionCommand(participantId, discussionId))
 
         // When making first contribution
         commandGateway.sendAndWait<Unit>(
@@ -46,18 +44,19 @@ class DiscussionContributionsReadModelTest : BaseIntegrationTest() {
 
         // Then
         awaitUntilAssserted {
-            val readModel = queryGateway.query(
-                DiscussionContributionsReadModelQuery(discussionId),
-                DiscussionContributionsReadModel::class.java
-            ).get()
+            val readModel =
+                queryGateway
+                    .query(
+                        DiscussionContributionsReadModelQuery(discussionId),
+                        DiscussionContributionsReadModel::class.java
+                    )
+                    .get()
 
-            assertThat(readModel.firstRoundContributions)
-                .hasSize(1)
-                .anySatisfy { contribution ->
-                    assertThat(contribution.participantId).isEqualTo(participantId)
-                    assertThat(contribution.content).isEqualTo("First contribution")
-                    assertThat(contribution.isFirstRound).isTrue()
-                }
+            assertThat(readModel.firstRoundContributions).hasSize(1).anySatisfy { contribution ->
+                assertThat(contribution.participantId).isEqualTo(participantId)
+                assertThat(contribution.content).isEqualTo("First contribution")
+                assertThat(contribution.isFirstRound).isTrue()
+            }
         }
     }
-} 
+}

@@ -33,7 +33,6 @@ class ExistingOpenTopicsEventHandler(private val repository: ExistingOpenTopicsR
             ExistingOpenTopicsProjection().apply {
                 discussionId = event.discussionId
                 topic = event.topic
-            }
-        )
+            })
     }
-} 
+}

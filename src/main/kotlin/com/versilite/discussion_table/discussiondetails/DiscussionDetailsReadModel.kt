@@ -8,9 +8,7 @@ import com.versilite.discussion_table.events.DiscussionSetupEvent
 import com.versilite.discussion_table.events.HumanJoinedEvent
 import java.util.*
 
-data class DiscussionDetailsReadModelQuery(
-    val discussionId: UUID
-) : Query
+data class DiscussionDetailsReadModelQuery(val discussionId: UUID) : Query
 
 class DiscussionDetailsReadModel : ReadModel {
     lateinit var discussionId: UUID
@@ -38,4 +36,4 @@ class DiscussionDetailsReadModel : ReadModel {
         }
         return this
     }
-} 
+}

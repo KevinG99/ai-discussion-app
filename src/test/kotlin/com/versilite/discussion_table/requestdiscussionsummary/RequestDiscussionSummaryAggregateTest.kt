@@ -24,15 +24,14 @@ class RequestDiscussionSummaryAggregateTest {
     @Test
     fun `should successfully request summary when no previous summary exists`() {
         // Given
-        val command = RandomData.newInstance<RequestDiscussionSummaryCommand> {
-            this.timeThresholdMs = 1000
-        }
-        val events = listOf(
+        val command =
+            RandomData.newInstance<RequestDiscussionSummaryCommand> { this.timeThresholdMs = 1000 }
+        val events =
+            listOf(
             RandomData.newInstance<DiscussionSummaryInitiatedEvent> {
                 this.summaryId = command.summaryId
                 this.discussionId = command.discussionId
-            }
-        )
+            })
 
         // Then
         fixture
@@ -47,8 +46,7 @@ class RequestDiscussionSummaryAggregateTest {
                             event.summaryId == command.summaryId &&
                                     event.discussionId == command.discussionId &&
                                     event.contributionIds == command.contributionIds
-                        }
-                    )
+                        })
                 )
             )
     }
@@ -56,11 +54,11 @@ class RequestDiscussionSummaryAggregateTest {
     @Test
     fun `should request new summary when there are new contributions`() {
         // Given
-        val command = RandomData.newInstance<RequestDiscussionSummaryCommand> {
-            this.timeThresholdMs = 1000
-        }
+        val command =
+            RandomData.newInstance<RequestDiscussionSummaryCommand> { this.timeThresholdMs = 1000 }
         val previousContributions = listOf(UUID.randomUUID())
-        val events = listOf(
+        val events =
+            listOf(
             RandomData.newInstance<DiscussionSummaryInitiatedEvent> {
                 this.summaryId = command.summaryId
                 this.discussionId = command.discussionId
@@ -71,8 +69,7 @@ class RequestDiscussionSummaryAggregateTest {
                 this.contributionIds = previousContributions
                 this.content = "Previous summary"
                 this.timestamp = System.currentTimeMillis()
-            }
-        )
+            })
 
         // Then
         fixture
@@ -87,8 +84,7 @@ class RequestDiscussionSummaryAggregateTest {
                             event.summaryId == command.summaryId &&
                                     event.discussionId == command.discussionId &&
                                     event.contributionIds == command.contributionIds
-                        }
-                    )
+                        })
                 )
             )
     }
@@ -96,15 +92,14 @@ class RequestDiscussionSummaryAggregateTest {
     @Test
     fun `should fail when time threshold is negative`() {
         // Given
-        val command = RandomData.newInstance<RequestDiscussionSummaryCommand> {
-            this.timeThresholdMs = -1000
-        }
-        val events = listOf(
+        val command =
+            RandomData.newInstance<RequestDiscussionSummaryCommand> { this.timeThresholdMs = -1000 }
+        val events =
+            listOf(
             RandomData.newInstance<DiscussionSummaryInitiatedEvent> {
                 this.summaryId = command.summaryId
                 this.discussionId = command.discussionId
-            }
-        )
+            })
 
         // Then
         fixture
@@ -117,16 +112,17 @@ class RequestDiscussionSummaryAggregateTest {
     @Test
     fun `should fail when contribution set is empty`() {
         // Given
-        val command = RandomData.newInstance<RequestDiscussionSummaryCommand> {
-            this.contributionIds = emptyList()
-            this.timeThresholdMs = 1000
+        val command =
+            RandomData.newInstance<RequestDiscussionSummaryCommand> {
+                this.contributionIds = emptyList()
+                this.timeThresholdMs = 1000
         }
-        val events = listOf(
+        val events =
+            listOf(
             RandomData.newInstance<DiscussionSummaryInitiatedEvent> {
                 this.summaryId = command.summaryId
                 this.discussionId = command.discussionId
-            }
-        )
+            })
 
         // Then
         fixture
@@ -139,10 +135,10 @@ class RequestDiscussionSummaryAggregateTest {
     @Test
     fun `should fail when summary generation is already in progress`() {
         // Given
-        val command = RandomData.newInstance<RequestDiscussionSummaryCommand> {
-            this.timeThresholdMs = 1000
-        }
-        val events = listOf(
+        val command =
+            RandomData.newInstance<RequestDiscussionSummaryCommand> { this.timeThresholdMs = 1000 }
+        val events =
+            listOf(
             RandomData.newInstance<DiscussionSummaryInitiatedEvent> {
                 this.summaryId = command.summaryId
                 this.discussionId = command.discussionId
@@ -151,8 +147,7 @@ class RequestDiscussionSummaryAggregateTest {
                 this.summaryId = command.summaryId
                 this.discussionId = command.discussionId
                 this.contributionIds = command.contributionIds
-            }
-        )
+            })
 
         // Then
         fixture

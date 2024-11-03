@@ -32,13 +32,13 @@ class DiscussionSetupAggregateTest {
             RandomData.newInstance<TopicProvidedEvent> {
                 this.discussionId = discussionId
                 this.topic = topic
-            }
-        )
+            })
 
         // WHEN
-        val command = RandomData.newInstance<SetupDiscussionCommand> {
-            this.discussionId = discussionId
-            this.topic = topic
+        val command =
+            RandomData.newInstance<SetupDiscussionCommand> {
+                this.discussionId = discussionId
+                this.topic = topic
         }
 
         // THEN
@@ -47,8 +47,7 @@ class DiscussionSetupAggregateTest {
             RandomData.newInstance<DiscussionSetupEvent> {
                 this.discussionId = command.discussionId
                 this.topic = command.topic
-            }
-        )
+            })
 
         fixture
             .given(events)
@@ -68,19 +67,18 @@ class DiscussionSetupAggregateTest {
             RandomData.newInstance<TopicProvidedEvent> {
                 this.discussionId = discussionId
                 this.topic = topic
-            }
-        )
+            })
         events.add(
             RandomData.newInstance<DiscussionSetupEvent> {
                 this.discussionId = discussionId
                 this.topic = topic
-            }
-        )
+            })
 
         // WHEN
-        val command = RandomData.newInstance<SetupDiscussionCommand> {
-            this.discussionId = discussionId
-            this.topic = topic
+        val command =
+            RandomData.newInstance<SetupDiscussionCommand> {
+                this.discussionId = discussionId
+                this.topic = topic
         }
 
         // THEN

@@ -44,10 +44,7 @@ class DiscussionAggregate {
         val sanitizedTopic = command.topic.trim().replace("\\s+".toRegex(), " ")
 
         AggregateLifecycle.apply(
-            TopicProvidedEvent(
-                topic = sanitizedTopic,
-                discussionId = command.discussionId
-            )
+            TopicProvidedEvent(topic = sanitizedTopic, discussionId = command.discussionId)
         )
     }
 
@@ -69,10 +66,7 @@ class DiscussionAggregate {
 
         // Create and apply the event
         AggregateLifecycle.apply(
-            DiscussionSetupEvent(
-                topic = sanitizedTopic,
-                discussionId = command.discussionId
-            )
+            DiscussionSetupEvent(topic = sanitizedTopic, discussionId = command.discussionId)
         )
     }
 
@@ -82,12 +76,13 @@ class DiscussionAggregate {
         require(isSetup) { "Discussion must be setup before agents can join" }
 
         // Business rule: Agent cannot join twice (if we track participants)
-        require(!participants.contains(command.participantId)) { "Agent has already joined this discussion" }
+        require(!participants.contains(command.participantId)) {
+            "Agent has already joined this discussion"
+        }
 
         AggregateLifecycle.apply(
             AgentJoinedEvent(
-                participantId = command.participantId,
-                discussionId = command.discussionId
+                participantId = command.participantId, discussionId = command.discussionId
             )
         )
     }
@@ -98,12 +93,13 @@ class DiscussionAggregate {
         require(isSetup) { "Discussion must be setup before humans can join" }
 
         // Business rule: Human cannot join twice
-        require(!participants.contains(command.participantId)) { "Human has already joined this discussion" }
+        require(!participants.contains(command.participantId)) {
+            "Human has already joined this discussion"
+        }
 
         AggregateLifecycle.apply(
             HumanJoinedEvent(
-                participantId = command.participantId,
-                discussionId = command.discussionId
+                participantId = command.participantId, discussionId = command.discussionId
             )
         )
     }
@@ -120,8 +116,7 @@ class DiscussionAggregate {
 
         AggregateLifecycle.apply(
             ModeratorDefinedEvent(
-                discussionId = command.discussionId,
-                moderatorId = command.moderatorId
+                discussionId = command.discussionId, moderatorId = command.moderatorId
             )
         )
     }
@@ -140,9 +135,7 @@ class DiscussionAggregate {
             "Discussion format must be one of: ${allowedFormats.joinToString()}"
         }
 
-        val allowedTurnOrderRules = setOf(
-            "Moderator decides next contributor"
-        )
+        val allowedTurnOrderRules = setOf("Moderator decides next contributor")
 
         require(command.turnOrderRules.all { it in allowedTurnOrderRules }) {
             "Turn order rules must be one of: ${allowedTurnOrderRules.joinToString()}"
@@ -173,7 +166,9 @@ class DiscussionAggregate {
 
         // Validate round state - this is an invariant
         if (!isFirstContribution) {
-            check(isFirstRoundComplete) { "Cannot make subsequent contributions until first round is complete" }
+            check(isFirstRoundComplete) {
+                "Cannot make subsequent contributions until first round is complete"
+            }
         }
 
         // Business rule: Only the next contributor can contribute (except during first round)
@@ -197,11 +192,11 @@ class DiscussionAggregate {
     fun handle(command: CompleteFirstRoundCommand) {
         // Validate round state - these are invariants about the aggregate's state
         check(!isFirstRoundComplete) { "First round is already complete" }
-        check(firstRoundContributions.isNotEmpty()) { "Cannot complete first round with no contributions" }
+        check(firstRoundContributions.isNotEmpty()) {
+            "Cannot complete first round with no contributions"
+        }
 
-        AggregateLifecycle.apply(
-            FirstRoundCompletedEvent(discussionId = command.discussionId)
-        )
+        AggregateLifecycle.apply(FirstRoundCompletedEvent(discussionId = command.discussionId))
     }
 
     @CommandHandler
@@ -216,8 +211,7 @@ class DiscussionAggregate {
 
         AggregateLifecycle.apply(
             NextContributorSetEvent(
-                discussionId = command.discussionId,
-                nextContributorId = command.nextContributorId
+                discussionId = command.discussionId, nextContributorId = command.nextContributorId
             )
         )
     }

@@ -12,7 +12,8 @@ class HumanContributorReadModelQueryHandler(private val eventStore: EventStore) 
 
     @QueryHandler
     fun handleQuery(query: HumanContributorReadModelQuery): HumanContributorReadModel {
-        val events = eventStore
+        val events =
+            eventStore
             .readEvents(query.discussionId.toString())
             .asStream()
             .filter { it.payload is Event }

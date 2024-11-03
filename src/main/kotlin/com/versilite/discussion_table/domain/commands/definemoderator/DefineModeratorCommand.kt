@@ -5,7 +5,6 @@ import org.axonframework.modelling.command.TargetAggregateIdentifier
 import java.util.*
 
 data class DefineModeratorCommand(
-    @TargetAggregateIdentifier
-    val discussionId: UUID,
+    @TargetAggregateIdentifier val discussionId: UUID,
     val moderatorId: UUID
-) : Command 
+) : Command

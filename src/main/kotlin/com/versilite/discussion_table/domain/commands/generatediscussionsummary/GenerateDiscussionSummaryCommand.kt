@@ -5,8 +5,7 @@ import org.axonframework.modelling.command.TargetAggregateIdentifier
 import java.util.*
 
 data class GenerateDiscussionSummaryCommand(
-    @TargetAggregateIdentifier
-    var summaryId: UUID,
+    @TargetAggregateIdentifier var summaryId: UUID,
     var discussionId: UUID,
     var content: String,
     var contributionIds: List<UUID>

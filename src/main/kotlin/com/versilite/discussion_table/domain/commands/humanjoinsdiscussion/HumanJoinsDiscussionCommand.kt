@@ -6,6 +6,5 @@ import java.util.*
 
 data class HumanJoinsDiscussionCommand(
     var participantId: UUID,
-    @TargetAggregateIdentifier
-    var discussionId: UUID
+    @TargetAggregateIdentifier var discussionId: UUID
 ) : Command

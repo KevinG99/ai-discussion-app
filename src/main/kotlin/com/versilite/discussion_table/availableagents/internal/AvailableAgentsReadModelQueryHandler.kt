@@ -12,7 +12,6 @@ import org.axonframework.queryhandling.QueryHandler
 import org.springframework.stereotype.Component
 import java.util.concurrent.ConcurrentLinkedDeque
 
-
 @ProcessingGroup("available-agents")
 @Component
 class AvailableAgentsReadModelQueryHandler(
@@ -23,11 +22,13 @@ class AvailableAgentsReadModelQueryHandler(
     @QueryHandler
     fun handleQuery(query: AgentQuery): AvailableAgentsReadModel {
         val inMemoryEntity = limitedDeque.find { it.aggregateId == query.aggregateId }
-        val persistedEntity = if (inMemoryEntity == null) repository.findById(query.aggregateId).orElse(null) else null
+        val persistedEntity =
+            if (inMemoryEntity == null) repository.findById(query.aggregateId).orElse(null) else null
 
         return AvailableAgentsReadModel(
-            inMemoryEntity ?: persistedEntity
-            ?: throw IllegalStateException("Agent not found with ID: ${query.aggregateId}")
+            inMemoryEntity
+                ?: persistedEntity
+                ?: throw IllegalStateException("Agent not found with ID: ${query.aggregateId}")
         )
     }
 
@@ -44,10 +45,11 @@ class AvailableAgentsReadModelQueryHandler(
         while (limitedDeque.size > 20) {
             limitedDeque.pollFirst()
         }
-        val entity = AvailableAgentsEntity().apply {
-            aggregateId = event.aggregateId
-            agent_name = event.agent_name
-            system_prompt = event.system_prompt
+        val entity =
+            AvailableAgentsEntity().apply {
+                aggregateId = event.aggregateId
+                agent_name = event.agent_name
+                system_prompt = event.system_prompt
         }
         if (!limitedDeque.contains(entity)) {
             limitedDeque.push(entity)
@@ -61,7 +63,8 @@ class AvailableAgentsReadModelQueryHandler(
         }
 
         // Find existing entity or create new one
-        val entity = limitedDeque.find { it.aggregateId == event.aggregateId }
+        val entity =
+            limitedDeque.find { it.aggregateId == event.aggregateId }
             ?: AvailableAgentsEntity().apply { aggregateId = event.aggregateId }
 
         // Update the entity

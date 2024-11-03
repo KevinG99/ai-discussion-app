@@ -26,23 +26,24 @@ class ExistingOpenTopicsReadModelTest : BaseIntegrationTest() {
         val discussionId = UUID.randomUUID()
         val topic = "Test Topic"
 
-        val provideTopicCommand = ProvideTopicCommand(
-            discussionId = discussionId,
-            topic = topic
-        )
+        val provideTopicCommand = ProvideTopicCommand(discussionId = discussionId, topic = topic)
 
         // When
         commandGateway.sendAndWait<Unit>(provideTopicCommand)
 
         // Then
         awaitUntilAssserted {
-            val readModel = queryGateway
-                .query(ExistingOpenTopicsReadModelQuery(discussionId), ExistingOpenTopicsReadModel::class.java)
-                .get()
+            val readModel =
+                queryGateway
+                    .query(
+                        ExistingOpenTopicsReadModelQuery(discussionId),
+                        ExistingOpenTopicsReadModel::class.java
+                    )
+                    .get()
 
             assertThat(readModel).isNotNull
             assertThat(readModel?.discussionId).isEqualTo(discussionId)
             assertThat(readModel?.topic).isEqualTo(topic)
         }
     }
-} 
+}

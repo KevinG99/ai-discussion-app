@@ -30,38 +30,33 @@ class DiscussionParticipantsReadModelTest : BaseIntegrationTest() {
         val humanId = UUID.randomUUID()
 
         // Setup the discussion first
-        val setupCommand = SetupDiscussionCommand(
-            discussionId = discussionId,
-            topic = "Test Discussion"
-        )
+        val setupCommand =
+            SetupDiscussionCommand(discussionId = discussionId, topic = "Test Discussion")
         commandGateway.sendAndWait<Unit>(setupCommand)
 
         // When an agent joins
-        val agentJoinsCommand = AgentJoinsDiscussionCommand(
-            participantId = agentId,
-            discussionId = discussionId
-        )
+        val agentJoinsCommand =
+            AgentJoinsDiscussionCommand(participantId = agentId, discussionId = discussionId)
         commandGateway.sendAndWait<Unit>(agentJoinsCommand)
 
         // And a human joins
-        val humanJoinsCommand = HumanJoinsDiscussionCommand(
-            participantId = humanId,
-            discussionId = discussionId
-        )
+        val humanJoinsCommand =
+            HumanJoinsDiscussionCommand(participantId = humanId, discussionId = discussionId)
         commandGateway.sendAndWait<Unit>(humanJoinsCommand)
 
         // Then
         awaitUntilAssserted {
-            val readModel = queryGateway.query(
-                DiscussionParticipantsReadModelQuery(discussionId),
-                DiscussionParticipantsReadModel::class.java
-            ).get()
+            val readModel =
+                queryGateway
+                    .query(
+                        DiscussionParticipantsReadModelQuery(discussionId),
+                        DiscussionParticipantsReadModel::class.java
+                    )
+                    .get()
 
             assertThat(readModel).isNotNull
             assertThat(readModel.discussionId).isEqualTo(discussionId)
-            assertThat(readModel.participants)
-                .containsAll(listOf(agentId, humanId))
-                .hasSize(2)
+            assertThat(readModel.participants).containsAll(listOf(agentId, humanId)).hasSize(2)
         }
     }
 }

@@ -26,9 +26,10 @@ class ProvideTopicAggregateTest {
         val events = mutableListOf<Event>()
 
         // WHEN
-        val command = RandomData.newInstance<ProvideTopicCommand> {
-            this.discussionId = UUID.randomUUID()
-            this.topic = "Valid discussion topic"
+        val command =
+            RandomData.newInstance<ProvideTopicCommand> {
+                this.discussionId = UUID.randomUUID()
+                this.topic = "Valid discussion topic"
         }
 
         // THEN
@@ -37,8 +38,7 @@ class ProvideTopicAggregateTest {
             RandomData.newInstance<TopicProvidedEvent> {
                 this.discussionId = command.discussionId
                 this.topic = command.topic
-            }
-        )
+            })
 
         fixture
             .given(events)
@@ -53,9 +53,10 @@ class ProvideTopicAggregateTest {
         val events = mutableListOf<Event>()
 
         // WHEN
-        val command = RandomData.newInstance<ProvideTopicCommand> {
-            this.discussionId = UUID.randomUUID()
-            this.topic = "  Topic   with   extra   spaces  "
+        val command =
+            RandomData.newInstance<ProvideTopicCommand> {
+                this.discussionId = UUID.randomUUID()
+                this.topic = "  Topic   with   extra   spaces  "
         }
 
         // THEN
@@ -64,8 +65,7 @@ class ProvideTopicAggregateTest {
             RandomData.newInstance<TopicProvidedEvent> {
                 this.discussionId = command.discussionId
                 this.topic = "Topic with extra spaces"
-            }
-        )
+            })
 
         fixture
             .given(events)
@@ -80,9 +80,10 @@ class ProvideTopicAggregateTest {
         val events = mutableListOf<Event>()
 
         // WHEN
-        val command = RandomData.newInstance<ProvideTopicCommand> {
-            this.discussionId = UUID.randomUUID()
-            this.topic = "   "
+        val command =
+            RandomData.newInstance<ProvideTopicCommand> {
+                this.discussionId = UUID.randomUUID()
+                this.topic = "   "
         }
 
         // THEN
@@ -99,9 +100,10 @@ class ProvideTopicAggregateTest {
         val events = mutableListOf<Event>()
 
         // WHEN
-        val command = RandomData.newInstance<ProvideTopicCommand> {
-            this.discussionId = UUID.randomUUID()
-            this.topic = "ab"
+        val command =
+            RandomData.newInstance<ProvideTopicCommand> {
+                this.discussionId = UUID.randomUUID()
+                this.topic = "ab"
         }
 
         // THEN
@@ -118,9 +120,10 @@ class ProvideTopicAggregateTest {
         val events = mutableListOf<Event>()
 
         // WHEN
-        val command = RandomData.newInstance<ProvideTopicCommand> {
-            this.discussionId = UUID.randomUUID()
-            this.topic = "a".repeat(501)
+        val command =
+            RandomData.newInstance<ProvideTopicCommand> {
+                this.discussionId = UUID.randomUUID()
+                this.topic = "a".repeat(501)
         }
 
         // THEN
@@ -137,9 +140,10 @@ class ProvideTopicAggregateTest {
         val events = mutableListOf<Event>()
 
         // WHEN
-        val command = RandomData.newInstance<ProvideTopicCommand> {
-            this.discussionId = UUID.randomUUID()
-            this.topic = "a".repeat(500)
+        val command =
+            RandomData.newInstance<ProvideTopicCommand> {
+                this.discussionId = UUID.randomUUID()
+                this.topic = "a".repeat(500)
         }
 
         // THEN
@@ -148,8 +152,7 @@ class ProvideTopicAggregateTest {
             RandomData.newInstance<TopicProvidedEvent> {
                 this.discussionId = command.discussionId
                 this.topic = command.topic
-            }
-        )
+            })
 
         fixture
             .given(events)
@@ -164,9 +167,10 @@ class ProvideTopicAggregateTest {
         val events = mutableListOf<Event>()
 
         // WHEN
-        val command = RandomData.newInstance<ProvideTopicCommand> {
-            this.discussionId = UUID.randomUUID()
-            this.topic = "abc"
+        val command =
+            RandomData.newInstance<ProvideTopicCommand> {
+                this.discussionId = UUID.randomUUID()
+                this.topic = "abc"
         }
 
         // THEN
@@ -175,8 +179,7 @@ class ProvideTopicAggregateTest {
             RandomData.newInstance<TopicProvidedEvent> {
                 this.discussionId = command.discussionId
                 this.topic = command.topic
-            }
-        )
+            })
 
         fixture
             .given(events)

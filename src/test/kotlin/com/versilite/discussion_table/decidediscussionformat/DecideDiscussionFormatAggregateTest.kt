@@ -30,7 +30,8 @@ class DecideDiscussionFormatAggregateTest {
         val discussionId = UUID.randomUUID()
         val moderatorId = UUID.randomUUID()
 
-        val events = listOf(
+        val events =
+            listOf(
             RandomData.newInstance<DiscussionSetupEvent> {
                 this.discussionId = discussionId
                 this.topic = "Test Topic"
@@ -42,24 +43,24 @@ class DecideDiscussionFormatAggregateTest {
             RandomData.newInstance<ModeratorDefinedEvent> {
                 this.discussionId = discussionId
                 this.moderatorId = moderatorId
-            }
-        )
+            })
 
         // WHEN
-        val command = RandomData.newInstance<DecideDiscussionFormatCommand> {
-            this.discussionId = discussionId
-            this.discussionFormat = "Round Robin"
-            this.turnOrderRules = listOf("Moderator decides next contributor")
+        val command =
+            RandomData.newInstance<DecideDiscussionFormatCommand> {
+                this.discussionId = discussionId
+                this.discussionFormat = "Round Robin"
+                this.turnOrderRules = listOf("Moderator decides next contributor")
         }
 
         // THEN
-        val expectedEvents = listOf(
+        val expectedEvents =
+            listOf(
             RandomData.newInstance<DiscussionFormatDecidedEvent> {
                 this.discussionId = discussionId
                 this.discussionFormat = "Round Robin"
                 this.turnOrderRules = listOf("Moderator decides next contributor")
-            }
-        )
+            })
 
         fixture
             .given(events)
@@ -75,17 +76,15 @@ class DecideDiscussionFormatAggregateTest {
         val discussionId = UUID.randomUUID()
 
         // WHEN
-        val command = RandomData.newInstance<DecideDiscussionFormatCommand> {
-            this.discussionId = discussionId
-            this.discussionFormat = "Round Robin"
-            this.turnOrderRules = listOf("Moderator decides next contributor")
+        val command =
+            RandomData.newInstance<DecideDiscussionFormatCommand> {
+                this.discussionId = discussionId
+                this.discussionFormat = "Round Robin"
+                this.turnOrderRules = listOf("Moderator decides next contributor")
         }
 
         // THEN
-        fixture
-            .given(events)
-            .`when`(command)
-            .expectException(AggregateNotFoundException::class.java)
+        fixture.given(events).`when`(command).expectException(AggregateNotFoundException::class.java)
     }
 
     @Test
@@ -93,18 +92,19 @@ class DecideDiscussionFormatAggregateTest {
         // GIVEN
         val discussionId = UUID.randomUUID()
 
-        val events = listOf(
+        val events =
+            listOf(
             RandomData.newInstance<DiscussionSetupEvent> {
                 this.discussionId = discussionId
                 this.topic = "Test Topic"
-            }
-        )
+            })
 
         // WHEN
-        val command = RandomData.newInstance<DecideDiscussionFormatCommand> {
-            this.discussionId = discussionId
-            this.discussionFormat = "Round Robin"
-            this.turnOrderRules = listOf("Moderator decides next contributor")
+        val command =
+            RandomData.newInstance<DecideDiscussionFormatCommand> {
+                this.discussionId = discussionId
+                this.discussionFormat = "Round Robin"
+                this.turnOrderRules = listOf("Moderator decides next contributor")
         }
 
         // THEN
@@ -121,7 +121,8 @@ class DecideDiscussionFormatAggregateTest {
         val discussionId = UUID.randomUUID()
         val moderatorId = UUID.randomUUID()
 
-        val events = listOf(
+        val events =
+            listOf(
             RandomData.newInstance<DiscussionSetupEvent> {
                 this.discussionId = discussionId
                 this.topic = "Test Topic"
@@ -133,14 +134,14 @@ class DecideDiscussionFormatAggregateTest {
             RandomData.newInstance<ModeratorDefinedEvent> {
                 this.discussionId = discussionId
                 this.moderatorId = moderatorId
-            }
-        )
+            })
 
         // WHEN
-        val command = RandomData.newInstance<DecideDiscussionFormatCommand> {
-            this.discussionId = discussionId
-            this.discussionFormat = "Invalid Format"
-            this.turnOrderRules = listOf("Moderator decides next contributor")
+        val command =
+            RandomData.newInstance<DecideDiscussionFormatCommand> {
+                this.discussionId = discussionId
+                this.discussionFormat = "Invalid Format"
+                this.turnOrderRules = listOf("Moderator decides next contributor")
         }
 
         // THEN
@@ -148,7 +149,9 @@ class DecideDiscussionFormatAggregateTest {
             .given(events)
             .`when`(command)
             .expectException(IllegalArgumentException::class.java)
-            .expectExceptionMessage("Discussion format must be one of: Round Robin, Free Form, Role Playing, Structured Debate")
+            .expectExceptionMessage(
+                "Discussion format must be one of: Round Robin, Free Form, Role Playing, Structured Debate"
+            )
     }
 
     @Test
@@ -157,7 +160,8 @@ class DecideDiscussionFormatAggregateTest {
         val discussionId = UUID.randomUUID()
         val moderatorId = UUID.randomUUID()
 
-        val events = listOf(
+        val events =
+            listOf(
             RandomData.newInstance<DiscussionSetupEvent> {
                 this.discussionId = discussionId
                 this.topic = "Test Topic"
@@ -169,14 +173,14 @@ class DecideDiscussionFormatAggregateTest {
             RandomData.newInstance<ModeratorDefinedEvent> {
                 this.discussionId = discussionId
                 this.moderatorId = moderatorId
-            }
-        )
+            })
 
         // WHEN
-        val command = RandomData.newInstance<DecideDiscussionFormatCommand> {
-            this.discussionId = discussionId
-            this.discussionFormat = "Round Robin"
-            this.turnOrderRules = listOf("Invalid Rule")
+        val command =
+            RandomData.newInstance<DecideDiscussionFormatCommand> {
+                this.discussionId = discussionId
+                this.discussionFormat = "Round Robin"
+                this.turnOrderRules = listOf("Invalid Rule")
         }
 
         // THEN
@@ -184,6 +188,8 @@ class DecideDiscussionFormatAggregateTest {
             .given(events)
             .`when`(command)
             .expectException(IllegalArgumentException::class.java)
-            .expectExceptionMessage("Turn order rules must be one of: Moderator decides next contributor")
+            .expectExceptionMessage(
+                "Turn order rules must be one of: Moderator decides next contributor"
+            )
     }
 }

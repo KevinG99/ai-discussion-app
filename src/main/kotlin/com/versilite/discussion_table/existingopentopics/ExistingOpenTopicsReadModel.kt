@@ -8,20 +8,14 @@ import java.util.*
 
 data class ExistingOpenTopicsReadModelQuery(val discussionId: UUID) : Query
 
-data class ExistingOpenTopicsReadModel(
-    val topic: String,
-    val discussionId: UUID
-)
+data class ExistingOpenTopicsReadModel(val topic: String, val discussionId: UUID)
 
 @Component
 class ExistingOpenTopicsQueryHandler(private val repository: ExistingOpenTopicsRepository) {
     @QueryHandler
     fun handle(query: ExistingOpenTopicsReadModelQuery): ExistingOpenTopicsReadModel? {
         return repository.findByDiscussionId(query.discussionId)?.let { projection ->
-            ExistingOpenTopicsReadModel(
-                discussionId = projection.discussionId,
-                topic = projection.topic
-            )
+            ExistingOpenTopicsReadModel(discussionId = projection.discussionId, topic = projection.topic)
         }
     }
-} 
+}

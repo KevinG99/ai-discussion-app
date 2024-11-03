@@ -7,9 +7,7 @@ import java.util.*
 import java.util.concurrent.CompletableFuture
 
 @RestController
-class ConfigureLlmTypeResource(
-    private val commandGateway: CommandGateway
-) {
+class ConfigureLlmTypeResource(private val commandGateway: CommandGateway) {
     @CrossOrigin
     @PostMapping("/agents/{aggregateId}/configurellmtype/")
     fun processCommand(
@@ -17,10 +15,7 @@ class ConfigureLlmTypeResource(
         @RequestBody llmType: String
     ): CompletableFuture<Any> {
         return commandGateway.send(
-            ConfigureLlmTypeCommand(
-                aggregateId = aggregateId,
-                llmType = llmType
-            )
+            ConfigureLlmTypeCommand(aggregateId = aggregateId, llmType = llmType)
         )
     }
 
@@ -31,10 +26,7 @@ class ConfigureLlmTypeResource(
         @RequestParam llmType: String
     ): CompletableFuture<Any> {
         return commandGateway.send(
-            ConfigureLlmTypeCommand(
-                aggregateId = aggregateId,
-                llmType = llmType
-            )
+            ConfigureLlmTypeCommand(aggregateId = aggregateId, llmType = llmType)
         )
     }
 }

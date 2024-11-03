@@ -7,9 +7,7 @@ import com.versilite.discussion_table.events.AgentJoinedEvent
 import com.versilite.discussion_table.events.HumanJoinedEvent
 import java.util.*
 
-data class DiscussionParticipantsReadModelQuery(
-    val discussionId: UUID
-) : Query
+data class DiscussionParticipantsReadModelQuery(val discussionId: UUID) : Query
 
 class DiscussionParticipantsReadModel : ReadModel {
     lateinit var discussionId: UUID

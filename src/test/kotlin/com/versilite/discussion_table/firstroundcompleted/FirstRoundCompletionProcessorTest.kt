@@ -27,24 +27,15 @@ class FirstRoundCompletionProcessorTest : BaseIntegrationTest() {
 
         // Setup discussion
         commandGateway.sendAndWait<Unit>(
-            SetupDiscussionCommand(
-                discussionId = discussionId,
-                topic = "Test Discussion"
-            )
+            SetupDiscussionCommand(discussionId = discussionId, topic = "Test Discussion")
         )
 
         // Add participants
         commandGateway.sendAndWait<Unit>(
-            HumanJoinsDiscussionCommand(
-                discussionId = discussionId,
-                participantId = participant1Id
-            )
+            HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = participant1Id)
         )
         commandGateway.sendAndWait<Unit>(
-            HumanJoinsDiscussionCommand(
-                discussionId = discussionId,
-                participantId = participant2Id
-            )
+            HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = participant2Id)
         )
 
         // Make contributions
@@ -70,4 +61,4 @@ class FirstRoundCompletionProcessorTest : BaseIntegrationTest() {
             }
         }
     }
-} 
+}

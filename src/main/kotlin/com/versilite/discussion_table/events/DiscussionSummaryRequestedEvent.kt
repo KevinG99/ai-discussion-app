@@ -7,4 +7,4 @@ data class DiscussionSummaryRequestedEvent(
     var summaryId: UUID,
     var discussionId: UUID,
     var contributionIds: List<UUID>
-) : Event 
+) : Event

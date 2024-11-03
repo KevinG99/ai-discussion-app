@@ -8,4 +8,4 @@ data class ContributeToDiscussionCommand(
     @TargetAggregateIdentifier val discussionId: UUID,
     val participantId: UUID,
     val contribution: String
-) : Command 
+) : Command

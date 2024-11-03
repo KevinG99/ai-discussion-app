@@ -30,40 +30,32 @@ class DiscussionDetailsReadModelTest : BaseIntegrationTest() {
 
         // When setting up discussion
         commandGateway.sendAndWait<Unit>(
-            SetupDiscussionCommand(
-                discussionId = discussionId,
-                topic = topic
-            )
+            SetupDiscussionCommand(discussionId = discussionId, topic = topic)
         )
 
         // And agent joins
         commandGateway.sendAndWait<Unit>(
-            AgentJoinsDiscussionCommand(
-                participantId = agentId,
-                discussionId = discussionId
-            )
+            AgentJoinsDiscussionCommand(participantId = agentId, discussionId = discussionId)
         )
 
         // And human joins
         commandGateway.sendAndWait<Unit>(
-            HumanJoinsDiscussionCommand(
-                participantId = humanId,
-                discussionId = discussionId
-            )
+            HumanJoinsDiscussionCommand(participantId = humanId, discussionId = discussionId)
         )
 
         // Then
         awaitUntilAssserted {
-            val readModel = queryGateway.query(
-                DiscussionDetailsReadModelQuery(discussionId),
-                DiscussionDetailsReadModel::class.java
-            ).get()
+            val readModel =
+                queryGateway
+                    .query(
+                        DiscussionDetailsReadModelQuery(discussionId),
+                        DiscussionDetailsReadModel::class.java
+                    )
+                    .get()
 
             assertThat(readModel.discussionId).isEqualTo(discussionId)
             assertThat(readModel.topic).isEqualTo(topic)
-            assertThat(readModel.participants)
-                .containsAll(listOf(agentId, humanId))
-                .hasSize(2)
+            assertThat(readModel.participants).containsAll(listOf(agentId, humanId)).hasSize(2)
         }
     }
-} 
+}

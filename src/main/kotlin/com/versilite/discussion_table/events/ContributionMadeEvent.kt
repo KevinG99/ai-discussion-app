@@ -8,4 +8,4 @@ data class ContributionMadeEvent(
     val participantId: UUID,
     val contribution: String,
     val isFirstRound: Boolean
-) : Event 
+) : Event

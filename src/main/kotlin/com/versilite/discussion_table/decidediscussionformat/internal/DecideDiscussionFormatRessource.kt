@@ -7,7 +7,6 @@ import org.springframework.web.bind.annotation.*
 import java.util.*
 import java.util.concurrent.CompletableFuture
 
-
 data class DecideDiscussionFormatPayload(
     var discussionFormat: String,
     var turnOrderRules: List<String>,
@@ -18,7 +17,6 @@ data class DecideDiscussionFormatPayload(
 class DecideDiscussionFormatRessource(private var commandGateway: CommandGateway) {
 
     var logger = KotlinLogging.logger {}
-
 
     @CrossOrigin
     @PostMapping("/debug/decidediscussionformat")
@@ -36,7 +34,6 @@ class DecideDiscussionFormatRessource(private var commandGateway: CommandGateway
         )
     }
 
-
     @CrossOrigin
     @PostMapping("/decidediscussionformat/{aggregateId}")
     fun processCommand(
@@ -51,6 +48,4 @@ class DecideDiscussionFormatRessource(private var commandGateway: CommandGateway
             )
         )
     }
-
-
 }

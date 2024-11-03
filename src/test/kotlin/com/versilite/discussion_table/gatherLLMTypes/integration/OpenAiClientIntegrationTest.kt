@@ -15,7 +15,6 @@ import org.springframework.test.context.DynamicPropertySource
 import org.testcontainers.containers.GenericContainer
 import org.testcontainers.junit.jupiter.Container
 
-
 class OpenAiClientIntegrationTest : BaseIntegrationTest() {
 
   companion object {

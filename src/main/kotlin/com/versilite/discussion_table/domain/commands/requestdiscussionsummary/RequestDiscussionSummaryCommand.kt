@@ -5,8 +5,7 @@ import org.axonframework.modelling.command.TargetAggregateIdentifier
 import java.util.*
 
 data class RequestDiscussionSummaryCommand(
-    @TargetAggregateIdentifier
-    var summaryId: UUID,
+    @TargetAggregateIdentifier var summaryId: UUID,
     var discussionId: UUID,
     var contributionIds: List<UUID>,
     var timeThresholdMs: Long = 1 * 10 * 1000 // 10 seconds default

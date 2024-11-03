@@ -10,17 +10,14 @@ import java.util.concurrent.CompletableFuture
 
 @RestController
 @RequestMapping("/api/discussions")
-class DiscussionDetailsResource(
-    private val queryGateway: QueryGateway
-) {
+class DiscussionDetailsResource(private val queryGateway: QueryGateway) {
     @GetMapping("/{discussionId}/details")
     fun getDiscussionDetails(
         @PathVariable discussionId: UUID
     ): CompletableFuture<DiscussionDetailsResponse> {
         return queryGateway
             .query(
-                DiscussionDetailsReadModelQuery(discussionId),
-                DiscussionDetailsReadModel::class.java
+                DiscussionDetailsReadModelQuery(discussionId), DiscussionDetailsReadModel::class.java
             )
             .thenApply { readModel ->
                 DiscussionDetailsResponse(
@@ -36,4 +33,4 @@ data class DiscussionDetailsResponse(
     val discussionId: UUID,
     val topic: String?,
     val participants: List<UUID>
-) 
+)
