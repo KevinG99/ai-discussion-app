@@ -1,6 +1,7 @@
 package com.versilite.discussion_table.gatherLLMTypes.integration
 
 import com.github.tomakehurst.wiremock.client.WireMock.*
+import com.versilite.discussion_table.common.support.BaseIntegrationTest
 import com.versilite.discussion_table.gatherLLMTypes.clients.OpenAiClient
 import com.versilite.discussion_table.gatherLLMTypes.exceptions.LlmException
 import kotlinx.coroutines.runBlocking
@@ -9,18 +10,13 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.test.context.SpringBootTest
-import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import org.testcontainers.containers.GenericContainer
 import org.testcontainers.junit.jupiter.Container
-import org.testcontainers.junit.jupiter.Testcontainers
 
-@SpringBootTest
-@Testcontainers
-@ActiveProfiles("test")
-class OpenAiClientIntegrationTest {
+
+class OpenAiClientIntegrationTest : BaseIntegrationTest() {
 
   companion object {
     @Container
