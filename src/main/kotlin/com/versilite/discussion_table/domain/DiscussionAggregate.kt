@@ -1,13 +1,11 @@
 package com.versilite.discussion_table.domain
 
 import com.versilite.discussion_table.domain.commands.agentjoinsdiscussion.AgentJoinsDiscussionCommand
+import com.versilite.discussion_table.domain.commands.definemoderator.DefineModeratorCommand
 import com.versilite.discussion_table.domain.commands.discussionsetup.SetupDiscussionCommand
 import com.versilite.discussion_table.domain.commands.humanjoinsdiscussion.HumanJoinsDiscussionCommand
 import com.versilite.discussion_table.domain.commands.providetopic.ProvideTopicCommand
-import com.versilite.discussion_table.events.AgentJoinedEvent
-import com.versilite.discussion_table.events.DiscussionSetupEvent
-import com.versilite.discussion_table.events.HumanJoinedEvent
-import com.versilite.discussion_table.events.TopicProvidedEvent
+import com.versilite.discussion_table.events.*
 import org.axonframework.commandhandling.CommandHandler
 import org.axonframework.eventsourcing.EventSourcingHandler
 import org.axonframework.modelling.command.AggregateCreationPolicy
@@ -25,6 +23,7 @@ class DiscussionAggregate {
 
     private var isSetup: Boolean = false
     private val participants: MutableSet<UUID> = mutableSetOf()
+    private var moderatorId: UUID? = null
 
     @CommandHandler
     @CreationPolicy(AggregateCreationPolicy.CREATE_IF_MISSING)
@@ -101,6 +100,25 @@ class DiscussionAggregate {
         )
     }
 
+    @CommandHandler
+    fun handle(command: DefineModeratorCommand) {
+        // Business rule: Discussion must be setup before defining moderator
+        require(isSetup) { "Discussion must be setup before defining moderator" }
+
+        // Business rule: Moderator must be a participant
+        require(participants.contains(command.moderatorId)) {
+            "Moderator must be a participant in the discussion"
+        }
+
+        AggregateLifecycle.apply(
+            ModeratorDefinedEvent(
+                discussionId = command.discussionId,
+                moderatorId = command.moderatorId,
+                nextContributorId = command.moderatorId
+            )
+        )
+    }
+
     @EventSourcingHandler
     fun on(event: TopicProvidedEvent) {
         discussionId = event.discussionId
@@ -121,5 +139,10 @@ class DiscussionAggregate {
     @EventSourcingHandler
     fun on(event: HumanJoinedEvent) {
         participants.add(event.participantId)
+    }
+
+    @EventSourcingHandler
+    fun on(event: ModeratorDefinedEvent) {
+        moderatorId = event.moderatorId
     }
 }
