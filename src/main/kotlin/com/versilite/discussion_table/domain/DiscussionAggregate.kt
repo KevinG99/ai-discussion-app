@@ -176,6 +176,13 @@ class DiscussionAggregate {
             check(isFirstRoundComplete) { "Cannot make subsequent contributions until first round is complete" }
         }
 
+        // Business rule: Only the next contributor can contribute (except during first round)
+        if (!isFirstContribution) {
+            check(command.participantId == nextContributorId) {
+                "Only the designated next contributor can make a contribution"
+            }
+        }
+
         AggregateLifecycle.apply(
             ContributionMadeEvent(
                 discussionId = command.discussionId,

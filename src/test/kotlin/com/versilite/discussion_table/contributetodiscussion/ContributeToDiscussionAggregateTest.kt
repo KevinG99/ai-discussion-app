@@ -2,9 +2,7 @@ package com.versilite.discussion_table.contributetodiscussion
 
 import com.versilite.discussion_table.domain.DiscussionAggregate
 import com.versilite.discussion_table.domain.commands.contributetodiscussion.ContributeToDiscussionCommand
-import com.versilite.discussion_table.events.ContributionMadeEvent
-import com.versilite.discussion_table.events.DiscussionSetupEvent
-import com.versilite.discussion_table.events.HumanJoinedEvent
+import com.versilite.discussion_table.events.*
 import org.axonframework.modelling.command.AggregateNotFoundException
 import org.axonframework.test.aggregate.AggregateTestFixture
 import org.axonframework.test.aggregate.FixtureConfiguration
@@ -103,5 +101,76 @@ class ContributeToDiscussionAggregateTest {
             )
             .expectException(IllegalStateException::class.java)
             .expectExceptionMessage("Cannot make subsequent contributions until first round is complete")
+    }
+
+    @Test
+    fun `should fail when non-designated participant tries to contribute after first round`() {
+        // Given
+        val discussionId = UUID.randomUUID()
+        val moderatorId = UUID.randomUUID()
+        val participant1Id = UUID.randomUUID()
+        val participant2Id = UUID.randomUUID()
+
+        val setupEvents = listOf(
+            DiscussionSetupEvent(
+                discussionId = discussionId,
+                topic = "Test Topic"
+            ),
+            HumanJoinedEvent(
+                discussionId = discussionId,
+                participantId = moderatorId
+            ),
+            HumanJoinedEvent(
+                discussionId = discussionId,
+                participantId = participant1Id
+            ),
+            HumanJoinedEvent(
+                discussionId = discussionId,
+                participantId = participant2Id
+            ),
+            ModeratorDefinedEvent(
+                discussionId = discussionId,
+                moderatorId = moderatorId
+            ),
+            NextContributorSetEvent(
+                discussionId = discussionId,
+                nextContributorId = participant1Id
+            ),
+            ContributionMadeEvent(
+                discussionId = discussionId,
+                participantId = moderatorId,
+                contribution = "First contribution",
+                isFirstRound = true
+            ),
+            ContributionMadeEvent(
+                discussionId = discussionId,
+                participantId = participant1Id,
+                contribution = "Second contribution",
+                isFirstRound = true
+            ),
+            ContributionMadeEvent(
+                discussionId = discussionId,
+                participantId = participant2Id,
+                contribution = "Third contribution",
+                isFirstRound = true
+            ),
+            FirstRoundCompletedEvent(
+                discussionId = discussionId
+            )
+        )
+
+        // When
+        val command = ContributeToDiscussionCommand(
+            discussionId = discussionId,
+            participantId = participant2Id,  // Not the designated next contributor
+            contribution = "Invalid contribution"
+        )
+
+        // Then
+        fixture
+            .given(setupEvents)
+            .`when`(command)
+            .expectException(IllegalStateException::class.java)
+            .expectExceptionMessage("Only the designated next contributor can make a contribution")
     }
 } 
