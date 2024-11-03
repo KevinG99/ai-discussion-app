@@ -6,7 +6,5 @@ import java.util.*
 
 data class ConfigureLlmTypeCommand(
     @TargetAggregateIdentifier var aggregateId: UUID,
-    var provider: String,
-    var modelName: String,
-    var maxTokens: Int
+    var llmType: String
 ) : Command

@@ -59,14 +59,20 @@ class AvailableAgentsReadModelQueryHandler(
         while (limitedDeque.size > 20) {
             limitedDeque.pollFirst()
         }
-        val entity = AvailableAgentsEntity().apply {
-            aggregateId = event.aggregateId
-            maxTokens = event.maxTokens
-            modelName = event.modelName
-            provider = event.provider
-        }
-        if (!limitedDeque.contains(entity)) {
-            limitedDeque.push(entity)
-        }
+
+        // Find existing entity or create new one
+        val entity = limitedDeque.find { it.aggregateId == event.aggregateId }
+            ?: AvailableAgentsEntity().apply { aggregateId = event.aggregateId }
+
+        // Update the entity
+        entity.maxTokens = event.maxTokens
+        entity.modelName = event.modelName
+        entity.provider = event.provider
+
+        // Remove old version if exists
+        limitedDeque.removeIf { it.aggregateId == event.aggregateId }
+
+        // Add updated version
+        limitedDeque.push(entity)
     }
 }
