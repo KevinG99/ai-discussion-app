@@ -9,11 +9,13 @@ import com.versilite.discussion_table.domain.commands.completefirstround.Complet
 import com.versilite.discussion_table.events.ContributionMadeEvent
 import mu.KotlinLogging
 import org.axonframework.commandhandling.gateway.CommandGateway
+import org.axonframework.eventhandling.DisallowReplay
 import org.axonframework.eventhandling.EventHandler
 import org.axonframework.queryhandling.QueryGateway
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Component
 
+@DisallowReplay
 @Component
 class FirstRoundCompletionProcessor : Processor {
     private val logger = KotlinLogging.logger {}

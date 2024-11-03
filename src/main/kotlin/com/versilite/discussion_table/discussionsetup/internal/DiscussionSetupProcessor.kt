@@ -7,12 +7,14 @@ import com.versilite.discussion_table.existingopentopics.ExistingOpenTopicsReadM
 import com.versilite.discussion_table.existingopentopics.ExistingOpenTopicsReadModelQuery
 import mu.KotlinLogging
 import org.axonframework.commandhandling.gateway.CommandGateway
+import org.axonframework.eventhandling.DisallowReplay
 import org.axonframework.eventhandling.EventHandler
 import org.axonframework.queryhandling.QueryGateway
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Component
 
 @Component
+@DisallowReplay
 class DiscussionSetupProcessor : Processor {
     private val logger = KotlinLogging.logger {}
 
