@@ -29,6 +29,8 @@ axon:
     processors:
       available-agents:
         mode: subscribing
+      existing-open-topics:
+        mode: subscribing
 
 application:
   debug:
