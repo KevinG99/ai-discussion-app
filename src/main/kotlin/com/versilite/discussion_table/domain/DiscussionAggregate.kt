@@ -1,6 +1,7 @@
 package com.versilite.discussion_table.domain
 
 import com.versilite.discussion_table.domain.commands.agentjoinsdiscussion.AgentJoinsDiscussionCommand
+import com.versilite.discussion_table.domain.commands.decidediscussionformat.DecideDiscussionFormatCommand
 import com.versilite.discussion_table.domain.commands.definemoderator.DefineModeratorCommand
 import com.versilite.discussion_table.domain.commands.discussionsetup.SetupDiscussionCommand
 import com.versilite.discussion_table.domain.commands.humanjoinsdiscussion.HumanJoinsDiscussionCommand
@@ -119,6 +120,37 @@ class DiscussionAggregate {
         )
     }
 
+    @CommandHandler
+    fun handle(command: DecideDiscussionFormatCommand) {
+        // Business rule: Discussion must be setup before format can be decided
+        check(isSetup) { "Discussion must be setup before format can be decided" }
+
+        // Business rule: Only moderator can decide format
+        check(moderatorId != null) { "Moderator must be defined before deciding format" }
+
+        // Business rule: Format must be one of the allowed types
+        val allowedFormats = setOf("Round Robin", "Free Form", "Role Playing", "Structured Debate")
+        require(command.discussionFormat in allowedFormats) {
+            "Discussion format must be one of: ${allowedFormats.joinToString()}"
+        }
+
+        val allowedTurnOrderRules = setOf(
+            "Moderator decides next contributor"
+        )
+
+        require(command.turnOrderRules.all { it in allowedTurnOrderRules }) {
+            "Turn order rules must be one of: ${allowedTurnOrderRules.joinToString()}"
+        }
+
+        AggregateLifecycle.apply(
+            DiscussionFormatDecidedEvent(
+                discussionFormat = command.discussionFormat,
+                turnOrderRules = command.turnOrderRules,
+                discussionId = command.discussionId
+            )
+        )
+    }
+
     @EventSourcingHandler
     fun on(event: TopicProvidedEvent) {
         discussionId = event.discussionId
@@ -144,5 +176,10 @@ class DiscussionAggregate {
     @EventSourcingHandler
     fun on(event: ModeratorDefinedEvent) {
         moderatorId = event.moderatorId
+    }
+
+    @EventSourcingHandler
+    fun on(event: DiscussionFormatDecidedEvent) {
+        // No state changes needed
     }
 }
