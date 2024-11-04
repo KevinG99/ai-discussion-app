@@ -1,3 +1,20 @@
 axon:
   axonserver:
     enabled: false
+
+llm:
+  clients:
+    retry:
+      max-attempts: 3
+  anthropic:
+    api:
+      url: test
+      key: 123456789
+    timeout:
+      seconds: 5
+  openai:
+    api:
+      url: test
+      key: 123456789
+    timeout:
+      seconds: 5
