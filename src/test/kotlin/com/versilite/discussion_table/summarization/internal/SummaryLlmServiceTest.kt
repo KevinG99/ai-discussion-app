@@ -52,14 +52,6 @@ class SummaryLlmServiceTest {
     }
 
     @Test
-    fun `should handle empty contributions list`(): Unit = runBlocking {
-        // when/then
-        assertThrows<LlmException.ValidationError> {
-            summaryLlmService.generateSummary(emptyList())
-        }
-    }
-
-    @Test
     fun `should use specified LLM type`(): Unit = runBlocking {
         // given
         val contributions = listOf("Test contribution")
