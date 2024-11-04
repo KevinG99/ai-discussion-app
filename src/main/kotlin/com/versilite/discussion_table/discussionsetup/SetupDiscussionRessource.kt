@@ -1,4 +1,4 @@
-package com.versilite.discussion_table.discussionsetup.internal
+package com.versilite.discussion_table.discussionsetup
 
 import com.versilite.discussion_table.domain.commands.discussionsetup.SetupDiscussionCommand
 import mu.KotlinLogging

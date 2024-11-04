@@ -29,7 +29,7 @@ class DiscussionSetupProcessorTest : BaseIntegrationTest() {
         this.topic = "Test Topic"
         }
 
-    var provideTopicCommandResult = commandGateway.sendAndWait<Any>(provideTopicCommand)
+    commandGateway.sendAndWait<Any>(provideTopicCommand)
 
     awaitUntilAssserted {
       streamAssertions.assertEvent(discussionId.toString()) { it is DiscussionSetupEvent }
