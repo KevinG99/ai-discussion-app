@@ -31,6 +31,8 @@ axon:
         mode: subscribing
       existing-open-topics:
         mode: subscribing
+      contribution-state:
+        mode: subscribing
 
 application:
   debug:
