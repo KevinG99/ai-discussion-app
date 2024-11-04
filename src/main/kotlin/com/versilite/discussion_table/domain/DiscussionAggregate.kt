@@ -7,8 +7,10 @@ import com.versilite.discussion_table.domain.commands.contributetodiscussion.Con
 import com.versilite.discussion_table.domain.commands.decidediscussionformat.DecideDiscussionFormatCommand
 import com.versilite.discussion_table.domain.commands.definemoderator.DefineModeratorCommand
 import com.versilite.discussion_table.domain.commands.discussionsetup.SetupDiscussionCommand
+import com.versilite.discussion_table.domain.commands.failsatisfactionassesment.FailSatisfactionAssesmentCommand
 import com.versilite.discussion_table.domain.commands.humanjoinsdiscussion.HumanJoinsDiscussionCommand
 import com.versilite.discussion_table.domain.commands.providetopic.ProvideTopicCommand
+import com.versilite.discussion_table.domain.commands.recordparticipantsatisfaction.RecordParticipantSatisfactionCommand
 import com.versilite.discussion_table.domain.commands.setnextcontributor.SetNextContributorCommand
 import com.versilite.discussion_table.events.*
 import org.axonframework.commandhandling.CommandHandler
@@ -33,6 +35,8 @@ class DiscussionAggregate {
     private val firstRoundContributions = mutableMapOf<UUID, Boolean>()
     private var isFirstRoundComplete = false
     private var nextContributorId: UUID? = null
+
+    private val participantSatisfaction = mutableMapOf<UUID, Boolean>()
 
     @CommandHandler
     @CreationPolicy(AggregateCreationPolicy.CREATE_IF_MISSING)
@@ -235,6 +239,37 @@ class DiscussionAggregate {
         )
     }
 
+    @CommandHandler
+    fun handle(command: RecordParticipantSatisfactionCommand) {
+        require(participants.contains(command.participantId)) {
+            "Only participants can update their satisfaction state"
+        }
+
+        AggregateLifecycle.apply(
+            ParticipantSatisfactionRecordedEvent(
+                discussionId = command.discussionId,
+                participantId = command.participantId,
+                isSatisfied = command.isSatisfied,
+                reason = command.reason
+            )
+        )
+    }
+
+    @CommandHandler
+    fun handle(command: FailSatisfactionAssesmentCommand) {
+        require(participants.contains(command.participantId)) {
+            "Participant not found in discussion"
+        }
+
+        AggregateLifecycle.apply(
+            SatisfactionAssessmentFailedEvent(
+                discussionId = command.discussionId,
+                participantId = command.participantId,
+                errorMessage = command.errorMessage
+            )
+        )
+    }
+
     @EventSourcingHandler
     fun on(event: TopicProvidedEvent) {
         discussionId = event.discussionId
@@ -290,4 +325,17 @@ class DiscussionAggregate {
         // We might want to track failed attempts or update state
         // depending on business requirements
     }
+
+    @EventSourcingHandler
+    fun on(event: ParticipantSatisfactionRecordedEvent) {
+        participantSatisfaction[event.participantId] = event.isSatisfied
+    }
+
+    @EventSourcingHandler
+    fun on(event: SatisfactionAssessmentFailedEvent) {
+        // We might want to track failed attempts or update state
+        // depending on business requirements
+    }
+
+
 }

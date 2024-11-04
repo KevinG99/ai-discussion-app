@@ -47,7 +47,9 @@ class SubsequentAiContributionProcessor(
             val agentDetails = queryGateway.query(
                 AgentQuery(event.nextContributorId),
                 AvailableAgentsReadModel::class.java
-            ).join()
+            ).runCatching { join() }.getOrElse {
+                return
+            }
 
             // Get discussion details for topic
             val discussionDetails = queryGateway.query(
