@@ -8,19 +8,15 @@ import mu.KotlinLogging
 import org.axonframework.commandhandling.gateway.CommandGateway
 import org.axonframework.eventhandling.DisallowReplay
 import org.axonframework.eventhandling.EventHandler
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Component
 
 @Component
 @DisallowReplay
-class InitiateDiscussionSummaryProcessor : Processor {
+class InitiateDiscussionSummaryProcessor(
+    private val commandGateway: CommandGateway,
+    private val idGenerator: IdGenerator
+) : Processor {
     private val logger = KotlinLogging.logger {}
-
-    @Autowired
-    private lateinit var commandGateway: CommandGateway
-
-    @Autowired
-    private lateinit var idGenerator: IdGenerator
 
     @EventHandler
     fun on(event: DiscussionSetupEvent) {
