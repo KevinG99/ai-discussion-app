@@ -1,6 +1,7 @@
 package com.versilite.discussion_table.domain
 
 import com.versilite.discussion_table.domain.commands.agentjoinsdiscussion.AgentJoinsDiscussionCommand
+import com.versilite.discussion_table.domain.commands.aicontributionfailed.AiContributionFailedCommand
 import com.versilite.discussion_table.domain.commands.completefirstround.CompleteFirstRoundCommand
 import com.versilite.discussion_table.domain.commands.contributetodiscussion.ContributeToDiscussionCommand
 import com.versilite.discussion_table.domain.commands.decidediscussionformat.DecideDiscussionFormatCommand
@@ -216,6 +217,23 @@ class DiscussionAggregate {
         )
     }
 
+    @CommandHandler
+    fun handle(command: AiContributionFailedCommand) {
+        // Validate that the participant exists
+        require(participants.contains(command.participantId)) {
+            "Participant not found in discussion"
+        }
+
+        AggregateLifecycle.apply(
+            AiContributionFailedEvent(
+                discussionId = command.discussionId,
+                participantId = command.participantId,
+                errorMessage = command.errorMessage,
+                isFirstRound = command.isFirstRound
+            )
+        )
+    }
+
     @EventSourcingHandler
     fun on(event: TopicProvidedEvent) {
         discussionId = event.discussionId
@@ -264,5 +282,11 @@ class DiscussionAggregate {
     fun on(event: NextContributorSetEvent) {
         // Update the state to track the next contributor
         nextContributorId = event.nextContributorId
+    }
+
+    @EventSourcingHandler
+    fun on(event: AiContributionFailedEvent) {
+        // We might want to track failed attempts or update state
+        // depending on business requirements
     }
 }
