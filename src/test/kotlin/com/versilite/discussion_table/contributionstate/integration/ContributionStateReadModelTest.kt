@@ -53,7 +53,8 @@ class ContributionStateReadModelTest : BaseIntegrationTest() {
         commandGateway.sendAndWait<Unit>(
             SetNextContributorCommand(
                 discussionId = discussionId,
-                nextContributorId = participant1Id
+                nextContributorId = participant1Id,
+                moderatorId = participant1Id
             )
         )
 
@@ -138,7 +139,8 @@ class ContributionStateReadModelTest : BaseIntegrationTest() {
         commandGateway.sendAndWait<Unit>(
             SetNextContributorCommand(
                 discussionId = discussionId,
-                nextContributorId = participant2Id
+                nextContributorId = participant2Id,
+                moderatorId = participant1Id
             )
         )
 
@@ -201,13 +203,15 @@ class ContributionStateReadModelTest : BaseIntegrationTest() {
         commandGateway.sendAndWait<Unit>(
             SetNextContributorCommand(
                 discussionId = discussionId,
-                nextContributorId = participant1Id
+                nextContributorId = participant1Id,
+                moderatorId = participant1Id
             )
         )
         commandGateway.sendAndWait<Unit>(
             SetNextContributorCommand(
                 discussionId = discussionId,
-                nextContributorId = participant2Id
+                nextContributorId = participant2Id,
+                moderatorId = participant1Id
             )
         )
 

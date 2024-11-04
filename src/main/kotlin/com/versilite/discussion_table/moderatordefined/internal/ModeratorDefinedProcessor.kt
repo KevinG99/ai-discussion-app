@@ -25,7 +25,9 @@ class ModeratorDefinedProcessor : Processor {
         // When a moderator is defined/changed, they automatically become the next contributor
         commandGateway.send<Unit>(
             SetNextContributorCommand(
-                discussionId = event.discussionId, nextContributorId = event.moderatorId
+                discussionId = event.discussionId,
+                nextContributorId = event.moderatorId,
+                moderatorId = event.moderatorId
             )
         )
     }

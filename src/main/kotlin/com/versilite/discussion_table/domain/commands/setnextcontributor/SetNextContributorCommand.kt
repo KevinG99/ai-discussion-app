@@ -6,5 +6,6 @@ import java.util.*
 
 data class SetNextContributorCommand(
     @TargetAggregateIdentifier val discussionId: UUID,
+    val moderatorId: UUID,
     val nextContributorId: UUID
 ) : Command

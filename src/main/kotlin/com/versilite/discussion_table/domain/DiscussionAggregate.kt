@@ -204,6 +204,7 @@ class DiscussionAggregate {
     fun handle(command: SetNextContributorCommand) {
         // Business rule: Only allow setting next contributor after moderator is defined
         check(moderatorId != null) { "Moderator must be defined before setting next contributor" }
+        check(command.moderatorId == moderatorId) { "Only the moderator can set the next contributor" }
 
         // Business rule: Next contributor must be a participant
         require(participants.contains(command.nextContributorId)) {
