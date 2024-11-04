@@ -1,8 +1,10 @@
 package com.versilite.discussion_table.domain
 
+import com.versilite.discussion_table.domain.commands.failedtogeneratediscussionsummary.FailedToGenerateDiscussionSummaryCommand
 import com.versilite.discussion_table.domain.commands.generatediscussionsummary.GenerateDiscussionSummaryCommand
 import com.versilite.discussion_table.domain.commands.initiatediscussionsummary.InitiateDiscussionSummaryCommand
 import com.versilite.discussion_table.domain.commands.requestdiscussionsummary.RequestDiscussionSummaryCommand
+import com.versilite.discussion_table.events.DiscussionSummaryFailedToGenerateEvent
 import com.versilite.discussion_table.events.DiscussionSummaryGeneratedEvent
 import com.versilite.discussion_table.events.DiscussionSummaryInitiatedEvent
 import com.versilite.discussion_table.events.DiscussionSummaryRequestedEvent
@@ -77,6 +79,23 @@ class DiscussionSummaryAggregate() {
                 summaryId = command.summaryId, discussionId = command.discussionId
             )
         )
+    }
+
+    @CommandHandler
+    fun handle(command: FailedToGenerateDiscussionSummaryCommand) {
+        check(isGenerating) { "No summary generation was requested" }
+
+        AggregateLifecycle.apply(
+            DiscussionSummaryFailedToGenerateEvent(
+                discussionId = command.discussionId,
+                summaryId = command.summaryId
+            )
+        )
+    }
+
+    @EventSourcingHandler
+    fun on(event: DiscussionSummaryFailedToGenerateEvent) {
+        isGenerating = false
     }
 
     @EventSourcingHandler

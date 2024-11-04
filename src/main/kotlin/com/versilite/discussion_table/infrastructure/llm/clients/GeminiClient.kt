@@ -5,7 +5,6 @@ import com.versilite.discussion_table.infrastructure.llm.api.LlmService
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 
-@Component
 class GeminiConfig(
     @Value("\${llm.gemini.api.key}") val apiKey: String,
     @Value("\${llm.gemini.timeout.seconds:30}") val timeoutSeconds: Long,
