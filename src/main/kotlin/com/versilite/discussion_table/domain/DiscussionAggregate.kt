@@ -2,6 +2,7 @@ package com.versilite.discussion_table.domain
 
 import com.versilite.discussion_table.domain.commands.agentjoinsdiscussion.AgentJoinsDiscussionCommand
 import com.versilite.discussion_table.domain.commands.aicontributionfailed.AiContributionFailedCommand
+import com.versilite.discussion_table.domain.commands.checkconsensous.CheckConsensusCommand
 import com.versilite.discussion_table.domain.commands.completefirstround.CompleteFirstRoundCommand
 import com.versilite.discussion_table.domain.commands.contributetodiscussion.ContributeToDiscussionCommand
 import com.versilite.discussion_table.domain.commands.decidediscussionformat.DecideDiscussionFormatCommand
@@ -270,6 +271,30 @@ class DiscussionAggregate {
         )
     }
 
+    @CommandHandler
+    fun handle(command: CheckConsensusCommand) {
+        // Validate discussion state
+        check(isSetup) { "Discussion must be setup before consensus can be checked" }
+        check(participants.isNotEmpty()) { "Discussion must have participants before consensus can be checked" }
+
+        // Check if we have satisfaction recorded for all participants
+        val allParticipantsRecorded = participants.all { participantId ->
+            participantSatisfaction.containsKey(participantId)
+        }
+        check(allParticipantsRecorded) { "Not all participants have recorded their satisfaction" }
+
+        // Check if all participants are satisfied
+        val consensusReached = participantSatisfaction.values.all { it }
+
+        if (consensusReached) {
+            AggregateLifecycle.apply(
+                ConsensusReachedEvent(
+                    discussionId = command.discussionId
+                )
+            )
+        }
+    }
+
     @EventSourcingHandler
     fun on(event: TopicProvidedEvent) {
         discussionId = event.discussionId
@@ -337,5 +362,9 @@ class DiscussionAggregate {
         // depending on business requirements
     }
 
+    @EventSourcingHandler
+    fun on(event: ConsensusReachedEvent) {
+        // No state changes needed
+    }
 
 }
