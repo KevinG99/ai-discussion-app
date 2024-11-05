@@ -1,5 +1,5 @@
 <script lang="ts">
-    import type { ProvideTopicPayload } from '$lib/types';
+    import type { ProvideTopicPayload } from '$lib/providetopic/types';
 
     export let discussionId: string;
     export let onSuccess: () => void = () => {};

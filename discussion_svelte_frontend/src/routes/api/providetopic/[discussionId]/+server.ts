@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { TopicService } from '$lib/services/topicService';
+import { TopicService } from '$lib/providetopic/topicService';
 
 export const POST: RequestHandler = async ({ request, params }) => {
     try {

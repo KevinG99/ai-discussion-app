@@ -1,4 +1,4 @@
 <script>
-	import RegisterAgent from '../components/RegisterAgent.svelte';
+	import RegisterAgent from '$lib/registeragent/RegisterAgent.svelte';
 </script>
 <RegisterAgent />

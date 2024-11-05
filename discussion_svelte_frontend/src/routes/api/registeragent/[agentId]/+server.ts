@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { AgentService } from '$lib/services/agentService';
+import { AgentService } from '$lib/registeragent/agentService';
 
 export const POST: RequestHandler = async ({ request, params }) => {
     try {

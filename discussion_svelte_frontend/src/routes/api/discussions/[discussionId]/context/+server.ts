@@ -1,5 +1,5 @@
 import { json } from '@sveltejs/kit';
-import { DiscussionParticipantsService } from '$lib/services/discussionParticipantsService';
+import { DiscussionParticipantsService } from '$lib/discussionparticipants/discussionParticipantsService';
 
 export const GET: ({ params, url }: { params: any; url: any }) => Promise<Response> = async ({ params, url }) => {
     try {

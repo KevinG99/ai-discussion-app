@@ -1,7 +1,7 @@
 <script lang="ts">
     import { onMount } from 'svelte';
-    import { DiscussionParticipantsService } from '$lib/services/discussionParticipantsService';
-    import type { DiscussionContext } from '$lib/types';
+    import { DiscussionParticipantsService } from '$lib/discussionparticipants/discussionParticipantsService';
+    import type { DiscussionContext } from '$lib/providetopic/types';
 
     export let discussionId: string;
     export let topic: string;

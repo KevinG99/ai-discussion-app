@@ -1,4 +1,4 @@
-import type { DiscussionContext, JoinDiscussionPayload } from '$lib/types';
+import type { DiscussionContext, JoinDiscussionPayload } from '$lib/discussionparticipants/types';
 import { PRIVATE_DISCUSSION_API_BASE_URL } from '$env/static/private';
 
 const API_BASE_URL = PRIVATE_DISCUSSION_API_BASE_URL ?? 'http://localhost:8080';

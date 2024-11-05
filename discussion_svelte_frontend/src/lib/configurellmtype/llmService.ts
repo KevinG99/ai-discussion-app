@@ -1,16 +1,15 @@
-import type { ProvideTopicPayload } from '$lib/types';
 import { PRIVATE_DISCUSSION_API_BASE_URL } from '$env/static/private';
 
 const API_BASE_URL = PRIVATE_DISCUSSION_API_BASE_URL ?? 'http://localhost:8080';
 
-export class TopicService {
-    static async provideTopic(payload: ProvideTopicPayload): Promise<any> {
-        const response = await fetch(`${API_BASE_URL}/providetopic/${payload.discussionId}`, {
+export class LlmService {
+    static async configureLlmType(aggregateId: string, llmType: string): Promise<any> {
+        const response = await fetch(`${API_BASE_URL}/agents/${aggregateId}/configurellmtype/`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(llmType)
         });
 
         if (!response.ok) {
@@ -19,4 +18,9 @@ export class TopicService {
 
         return await response.json();
     }
-} 
+}
+
+export interface ConfigureLlmTypePayload {
+    aggregateId: string;
+    llmType: string;
+}
