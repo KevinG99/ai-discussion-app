@@ -34,21 +34,14 @@ class DiscussionSummaryMappingReadModelTest : BaseIntegrationTest() {
 
         `when`(idGenerator.generateId()).thenReturn(summaryId)
 
-
         // Setup discussion
         commandGateway.sendAndWait<Unit>(
             SetupDiscussionCommand(discussionId = discussionId, topic = topic)
         )
 
-
         // Then
         awaitUntilAssserted {
-            val result = queryGateway
-                .query(
-                    FindSummaryIdQuery(discussionId),
-                    UUID::class.java
-                )
-                .get()
+            val result = queryGateway.query(FindSummaryIdQuery(discussionId), UUID::class.java).get()
 
             assertThat(result).isNotNull
             assertThat(result).isEqualTo(summaryId)
@@ -62,12 +55,7 @@ class DiscussionSummaryMappingReadModelTest : BaseIntegrationTest() {
 
         // Then
         awaitUntilAssserted {
-            val result = queryGateway
-                .query(
-                    FindSummaryIdQuery(discussionId),
-                    UUID::class.java
-                )
-                .get()
+            val result = queryGateway.query(FindSummaryIdQuery(discussionId), UUID::class.java).get()
 
             assertThat(result).isNull()
         }

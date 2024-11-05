@@ -7,14 +7,14 @@ import com.versilite.discussion_table.infrastructure.llm.api.LlmType
 import org.springframework.stereotype.Service
 
 @Service
-class SummaryLlmService(
-    private val llmClientFactory: LlmClientFactory
-) {
-    private val summarySystemPrompt = """
+class SummaryLlmService(private val llmClientFactory: LlmClientFactory) {
+    private val summarySystemPrompt =
+        """
         You are a discussion summarizer. Create a shared document that everyone consents to as correct.
         Focus on key points, main arguments, and areas of agreement/disagreement.
         Keep the summary objective and maintain the context of the discussion.
-    """.trimIndent()
+    """
+            .trimIndent()
 
     suspend fun generateSummary(
         contributions: List<String>,
@@ -41,7 +41,9 @@ class SummaryLlmService(
                 appendLine(contribution)
                 appendLine()
             }
-            appendLine("Create a comprehensive summary that captures the key points and progression of the discussion.")
+            appendLine(
+                "Create a comprehensive summary that captures the key points and progression of the discussion."
+            )
         }
     }
 }

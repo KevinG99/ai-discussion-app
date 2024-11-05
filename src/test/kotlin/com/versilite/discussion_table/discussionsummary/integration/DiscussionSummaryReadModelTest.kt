@@ -44,7 +44,8 @@ class DiscussionSummaryReadModelTest : BaseIntegrationTest() {
         // Mock idGenerator to always return our summaryId for any generateId() call
         every { idGenerator.generateId() } returns summaryId
 
-        // Setup discussion - this will automatically trigger summary creation via InitiateDiscussionSummaryProcessor
+        // Setup discussion - this will automatically trigger summary creation via
+        // InitiateDiscussionSummaryProcessor
         commandGateway.sendAndWait<Unit>(
             SetupDiscussionCommand(discussionId = discussionId, topic = "Test Discussion")
         )
@@ -67,20 +68,18 @@ class DiscussionSummaryReadModelTest : BaseIntegrationTest() {
         coEvery {
             summaryLlmService.generateSummary(
                 match { contributions ->
-                    contributions.size == 1 &&
-                            contributions.contains("First contribution")
+                    contributions.size == 1 && contributions.contains("First contribution")
                 },
                 any()
             )
         } returns expectedSummary
 
-
         // Verify summary
         awaitUntilAssserted {
-            val summary = queryGateway.query(
-                DiscussionSummaryQuery(summaryId),
-                DiscussionSummaryReadModel::class.java
-            ).get()
+            val summary =
+                queryGateway
+                    .query(DiscussionSummaryQuery(summaryId), DiscussionSummaryReadModel::class.java)
+                    .get()
 
             assertThat(summary).isNotNull
             assertThat(summary?.content).isEqualTo(expectedSummary)

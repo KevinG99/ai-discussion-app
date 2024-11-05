@@ -34,7 +34,6 @@ class FirstRoundSummaryRequestProcessorTest : BaseIntegrationTest() {
         val participant2Id = UUID.randomUUID()
         Mockito.`when`(idGenerator.generateId()).thenReturn(summaryId)
 
-
         // Setup discussion
         commandGateway.sendAndWait<Unit>(
             SetupDiscussionCommand(discussionId = discussionId, topic = "Test Discussion")
@@ -73,4 +72,4 @@ class FirstRoundSummaryRequestProcessorTest : BaseIntegrationTest() {
             }
         }
     }
-} 
+}

@@ -12,9 +12,7 @@ import java.util.concurrent.ConcurrentLinkedDeque
 
 @ProcessingGroup("contribution-state")
 @Component
-class ContributionStateQueryHandler(
-    private val repository: ContributionStateRepository
-) {
+class ContributionStateQueryHandler(private val repository: ContributionStateRepository) {
     private val limitedDeque = ConcurrentLinkedDeque<ContributionStateReadModel>()
 
     @QueryHandler
@@ -26,7 +24,9 @@ class ContributionStateQueryHandler(
             if (inMemoryEntity == null) repository.findByDiscussionId(query.discussionId) else null
 
         return (inMemoryEntity ?: persistedEntity)
-            ?: throw IllegalStateException("No contribution state found for discussion: ${query.discussionId}")
+            ?: throw IllegalStateException(
+                "No contribution state found for discussion: ${query.discussionId}"
+            )
     }
 
     @EventHandler
@@ -36,7 +36,8 @@ class ContributionStateQueryHandler(
             limitedDeque.pollFirst()
         }
 
-        val entity = limitedDeque.find { it.discussionId == event.discussionId }
+        val entity =
+            limitedDeque.find { it.discussionId == event.discussionId }
             ?: ContributionStateReadModel().apply {
                 discussionId = event.discussionId
                 isFirstRoundComplete = false
@@ -57,10 +58,9 @@ class ContributionStateQueryHandler(
             limitedDeque.pollFirst()
         }
 
-        val entity = limitedDeque.find { it.discussionId == event.discussionId }
-            ?: ContributionStateReadModel().apply {
-                discussionId = event.discussionId
-            }
+        val entity =
+            limitedDeque.find { it.discussionId == event.discussionId }
+                ?: ContributionStateReadModel().apply { discussionId = event.discussionId }
 
         entity.isFirstRoundComplete = true
 
@@ -69,4 +69,4 @@ class ContributionStateQueryHandler(
         // Add new version
         limitedDeque.push(entity)
     }
-} 
+}

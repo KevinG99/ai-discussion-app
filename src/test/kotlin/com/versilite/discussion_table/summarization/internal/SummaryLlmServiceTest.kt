@@ -28,20 +28,18 @@ class SummaryLlmServiceTest {
     @Test
     fun `should generate summary successfully`(): Unit = runBlocking {
         // given
-        val contributions = listOf(
-            "First contribution about AI",
-            "Second contribution about ethics"
-        )
+        val contributions = listOf("First contribution about AI", "Second contribution about ethics")
         val expectedSummary = "Summary of the discussion about AI ethics"
 
         coEvery {
-            llmClient.generateText(match { request ->
-                request.model == LlmType.CLAUDE_3_SONNET.modelName &&
-                        request.systemPrompt.contains("discussion summarizer") &&
-                        request.userPrompt.contains("First contribution") &&
-                        request.userPrompt.contains("Second contribution") &&
-                        request.context.previousMessages == contributions
-            })
+            llmClient.generateText(
+                match { request ->
+                    request.model == LlmType.CLAUDE_3_SONNET.modelName &&
+                            request.systemPrompt.contains("discussion summarizer") &&
+                            request.userPrompt.contains("First contribution") &&
+                            request.userPrompt.contains("Second contribution") &&
+                            request.context.previousMessages == contributions
+                })
         } returns expectedSummary
 
         // when
@@ -58,9 +56,7 @@ class SummaryLlmServiceTest {
         val customLlmType = LlmType.GPT_4_TURBO
 
         coEvery {
-            llmClient.generateText(match { request ->
-                request.model == customLlmType.modelName
-            })
+            llmClient.generateText(match { request -> request.model == customLlmType.modelName })
         } returns "Summary"
 
         // when
@@ -73,13 +69,9 @@ class SummaryLlmServiceTest {
     fun `should propagate LLM errors`(): Unit = runBlocking {
         // given
         val contributions = listOf("Test contribution")
-        coEvery {
-            llmClient.generateText(any())
-        } throws LlmException.ApiError("API Error")
+        coEvery { llmClient.generateText(any()) } throws LlmException.ApiError("API Error")
 
         // when/then
-        assertThrows<LlmException.ApiError> {
-            summaryLlmService.generateSummary(contributions)
-        }
+        assertThrows<LlmException.ApiError> { summaryLlmService.generateSummary(contributions) }
     }
 }

@@ -30,28 +30,35 @@ class FirstRoundAiContributionProcessor(
     fun on(event: NextContributorSetEvent) {
         try {
             // Check if we're still in first round
-            val state = queryGateway.query(
-                ContributionStateQuery(event.discussionId),
-                ContributionStateReadModel::class.java
-            ).join()
+            val state =
+                queryGateway
+                    .query(
+                        ContributionStateQuery(event.discussionId),
+                        ContributionStateReadModel::class.java
+                    )
+                    .join()
 
             if (state.isFirstRoundComplete) {
                 return // Let the subsequent processor handle it
             }
 
             // Check if next contributor is an AI agent
-            val agentDetails = queryGateway.query(
-                AgentQuery(event.nextContributorId),
-                AvailableAgentsReadModel::class.java
-            ).runCatching { join() }.getOrElse {
+            val agentDetails =
+                queryGateway
+                    .query(AgentQuery(event.nextContributorId), AvailableAgentsReadModel::class.java)
+                    .runCatching { join() }
+                    .getOrElse {
                 return
-            }
+                    }
 
             // Get discussion details for topic
-            val discussionDetails = queryGateway.query(
-                DiscussionDetailsReadModelQuery(event.discussionId),
-                DiscussionDetailsReadModel::class.java
-            ).join()
+            val discussionDetails =
+                queryGateway
+                    .query(
+                        DiscussionDetailsReadModelQuery(event.discussionId),
+                        DiscussionDetailsReadModel::class.java
+                    )
+                    .join()
 
             // Generate AI contribution
             val contribution = runBlocking {
@@ -72,7 +79,9 @@ class FirstRoundAiContributionProcessor(
                 )
             )
 
-            logger.info { "Successfully generated and submitted first round AI contribution for discussion ${event.discussionId}" }
+            logger.info {
+                "Successfully generated and submitted first round AI contribution for discussion ${event.discussionId}"
+            }
         } catch (e: Exception) {
             logger.error(e) { "Failed to generate AI contribution for discussion ${event.discussionId}" }
 
@@ -87,4 +96,4 @@ class FirstRoundAiContributionProcessor(
             )
         }
     }
-} 
+}

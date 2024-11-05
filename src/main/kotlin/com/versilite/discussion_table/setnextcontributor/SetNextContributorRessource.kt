@@ -19,13 +19,17 @@ data class SetNextContributorPayload(
 
 @RestController
 @RequestMapping("/api/v1")
-@Tag(name = "Discussion Flow", description = "API endpoints for managing discussion flow and turn order")
+@Tag(
+    name = "Discussion Flow",
+    description = "API endpoints for managing discussion flow and turn order"
+)
 class SetNextContributorResource(private val commandGateway: CommandGateway) {
     private val logger = KotlinLogging.logger {}
 
     @Operation(
         summary = "Set next contributor",
-        description = "Allows the moderator to designate the next participant who should contribute to the discussion"
+        description =
+        "Allows the moderator to designate the next participant who should contribute to the discussion"
     )
     @ApiResponse(
         responseCode = "200",
@@ -43,7 +47,9 @@ class SetNextContributorResource(private val commandGateway: CommandGateway) {
         @PathVariable discussionId: UUID,
         @RequestBody payload: SetNextContributorPayload
     ): CompletableFuture<Any> {
-        logger.info { "Setting next contributor ${payload.nextContributorId} for discussion $discussionId" }
+        logger.info {
+            "Setting next contributor ${payload.nextContributorId} for discussion $discussionId"
+        }
 
         require(discussionId == payload.discussionId) {
             "Path discussionId does not match payload discussionId"
@@ -65,7 +71,9 @@ class SetNextContributorResource(private val commandGateway: CommandGateway) {
         @RequestParam moderatorId: UUID,
         @RequestParam nextContributorId: UUID
     ): CompletableFuture<Any> {
-        logger.info { "Debug endpoint: Setting next contributor $nextContributorId for discussion $discussionId" }
+        logger.info {
+            "Debug endpoint: Setting next contributor $nextContributorId for discussion $discussionId"
+        }
 
         return commandGateway.send(
             SetNextContributorCommand(
@@ -76,4 +84,3 @@ class SetNextContributorResource(private val commandGateway: CommandGateway) {
         )
     }
 }
-

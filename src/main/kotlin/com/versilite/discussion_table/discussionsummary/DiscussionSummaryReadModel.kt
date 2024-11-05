@@ -10,4 +10,4 @@ data class DiscussionSummaryReadModel(
     val summaryId: UUID,
     val content: String,
     val timestamp: Long
-) 
+)

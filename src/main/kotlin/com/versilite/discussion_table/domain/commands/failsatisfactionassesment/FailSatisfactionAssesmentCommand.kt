@@ -9,4 +9,3 @@ data class FailSatisfactionAssesmentCommand(
     val participantId: UUID,
     val errorMessage: String
 ) : Command
-

@@ -9,9 +9,7 @@ import org.springframework.stereotype.Component
 class GatherLlmTypesQuery : Query
 
 @Component
-class GatherLlmTypesQueryHandler(
-    private val llmTypeService: LlmTypeService
-) {
+class GatherLlmTypesQueryHandler(private val llmTypeService: LlmTypeService) {
     @QueryHandler
     fun handle(query: GatherLlmTypesQuery): List<LlmTypeResponse> {
         return llmTypeService.getAllLlmTypes().map { llmType ->
@@ -23,4 +21,4 @@ class GatherLlmTypesQueryHandler(
             )
         }
     }
-} 
+}

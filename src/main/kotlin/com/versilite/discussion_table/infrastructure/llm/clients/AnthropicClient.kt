@@ -45,41 +45,44 @@ class AnthropicClient(
             throw LlmException.ValidationError("System prompt cannot be blank")
         if (request.userPrompt.isBlank())
             throw LlmException.ValidationError("User prompt cannot be blank")
-        if (request.model.isBlank())
-            throw LlmException.ValidationError("Model cannot be blank")
+        if (request.model.isBlank()) throw LlmException.ValidationError("Model cannot be blank")
     }
 
     private fun buildMessages(request: LlmRequest): List<AnthropicMessage> {
         val messages = mutableListOf<AnthropicMessage>()
 
         // Anthropic uses a different message format with system prompt in the same message
-        messages.add(AnthropicMessage(
+        messages.add(
+            AnthropicMessage(
             role = "user",
-            content = """
+                content =
+                """
                 ${request.systemPrompt}
                 
                 ${request.context.previousMessages.joinToString("\n\n")}
                 ${request.context.currentSummary?.let { "Current Summary:\n$it" } ?: ""}
                 
                 ${request.userPrompt}
-            """.trimIndent()
-        ))
+            """
+                    .trimIndent()))
 
         return messages
     }
 
-    private fun makeApiCall(messages: List<AnthropicMessage>, model: String, maxTokens: Int): AnthropicResponse {
-        val requestBody = objectMapper
+    private fun makeApiCall(
+        messages: List<AnthropicMessage>,
+        model: String,
+        maxTokens: Int
+    ): AnthropicResponse {
+        val requestBody =
+            objectMapper
             .writeValueAsString(
-                AnthropicRequest(
-                    model = model,
-                    messages = messages,
-                    max_tokens = maxTokens
-                )
+                AnthropicRequest(model = model, messages = messages, max_tokens = maxTokens)
             )
             .toRequestBody("application/json".toMediaType())
 
-        val request = Request.Builder()
+        val request =
+            Request.Builder()
             .url(config.apiUrl)
             .addHeader("x-api-key", config.apiKey)
             .addHeader("anthropic-version", "2023-06-01")
@@ -87,7 +90,8 @@ class AnthropicClient(
             .build()
 
         val response = httpClient.newCall(request).execute()
-        if (!response.isSuccessful) throw LlmException.ApiError("Failed to make API call", response.code)
+        if (!response.isSuccessful)
+            throw LlmException.ApiError("Failed to make API call", response.code)
 
         return objectMapper.readValue(response.body?.string() ?: "", AnthropicResponse::class.java)
     }
@@ -125,10 +129,6 @@ data class AnthropicMessage(
     @JsonProperty("content") val content: String
 )
 
-data class AnthropicResponse(
-    @JsonProperty("content") val content: List<AnthropicContent>
-)
+data class AnthropicResponse(@JsonProperty("content") val content: List<AnthropicContent>)
 
-data class AnthropicContent(
-    @JsonProperty("text") val text: String
-)
+data class AnthropicContent(@JsonProperty("text") val text: String)

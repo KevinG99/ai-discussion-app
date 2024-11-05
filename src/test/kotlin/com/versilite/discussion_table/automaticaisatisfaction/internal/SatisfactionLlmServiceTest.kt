@@ -28,23 +28,23 @@ class SatisfactionLlmServiceTest {
         // given
         val systemPrompt = "You are a helpful assistant"
         val contribution = "This is a great contribution"
-        val expectedResponse = """
+        val expectedResponse =
+            """
             {
                 "isSatisfied": true,
                 "reason": "The contribution was insightful and relevant"
             }
-        """.trimIndent()
+        """
+                .trimIndent()
 
         val requestSlot = slot<LlmRequest>()
-        coEvery {
-            llmClient.generateText(capture(requestSlot))
-        } returns expectedResponse
+        coEvery { llmClient.generateText(capture(requestSlot)) } returns expectedResponse
 
         // when
-        val result = satisfactionLlmService.assessSatisfaction(
-            agentSystemPrompt = systemPrompt,
-            contribution = contribution
-        )
+        val result =
+            satisfactionLlmService.assessSatisfaction(
+                agentSystemPrompt = systemPrompt, contribution = contribution
+            )
 
         // then
         Assertions.assertThat(result.isSatisfied).isTrue()
@@ -64,15 +64,12 @@ class SatisfactionLlmServiceTest {
         val systemPrompt = "You are a helpful assistant"
         val contribution = "This is a contribution"
 
-        coEvery {
-            llmClient.generateText(any())
-        } returns "Invalid JSON response"
+        coEvery { llmClient.generateText(any()) } returns "Invalid JSON response"
 
         // when/then
         assertThrows<LlmException.ValidationError> {
             satisfactionLlmService.assessSatisfaction(
-                agentSystemPrompt = systemPrompt,
-                contribution = contribution
+                agentSystemPrompt = systemPrompt, contribution = contribution
             )
         }
     }
@@ -83,23 +80,21 @@ class SatisfactionLlmServiceTest {
         val systemPrompt = "You are a helpful assistant"
         val contribution = "Test contribution"
         val customLlmType = LlmType.CLAUDE_3_SONNET
-        val validResponse = """
+        val validResponse =
+            """
             {
                 "isSatisfied": false,
                 "reason": "Test reason"
             }
-        """.trimIndent()
+        """
+                .trimIndent()
 
         val requestSlot = slot<LlmRequest>()
-        coEvery {
-            llmClient.generateText(capture(requestSlot))
-        } returns validResponse
+        coEvery { llmClient.generateText(capture(requestSlot)) } returns validResponse
 
         // when
         satisfactionLlmService.assessSatisfaction(
-            agentSystemPrompt = systemPrompt,
-            contribution = contribution,
-            llmType = customLlmType
+            agentSystemPrompt = systemPrompt, contribution = contribution, llmType = customLlmType
         )
 
         // then

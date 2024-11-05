@@ -8,4 +8,4 @@ data class SatisfactionAssessmentFailedEvent(
     @TargetAggregateIdentifier val discussionId: UUID,
     val participantId: UUID,
     val errorMessage: String
-) : Event 
+) : Event

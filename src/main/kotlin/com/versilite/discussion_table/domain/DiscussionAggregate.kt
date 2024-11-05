@@ -226,9 +226,7 @@ class DiscussionAggregate {
     @CommandHandler
     fun handle(command: AiContributionFailedCommand) {
         // Validate that the participant exists
-        require(participants.contains(command.participantId)) {
-            "Participant not found in discussion"
-        }
+        require(participants.contains(command.participantId)) { "Participant not found in discussion" }
 
         AggregateLifecycle.apply(
             AiContributionFailedEvent(
@@ -258,9 +256,7 @@ class DiscussionAggregate {
 
     @CommandHandler
     fun handle(command: FailSatisfactionAssesmentCommand) {
-        require(participants.contains(command.participantId)) {
-            "Participant not found in discussion"
-        }
+        require(participants.contains(command.participantId)) { "Participant not found in discussion" }
 
         AggregateLifecycle.apply(
             SatisfactionAssessmentFailedEvent(
@@ -275,23 +271,20 @@ class DiscussionAggregate {
     fun handle(command: CheckConsensusCommand) {
         // Validate discussion state
         check(isSetup) { "Discussion must be setup before consensus can be checked" }
-        check(participants.isNotEmpty()) { "Discussion must have participants before consensus can be checked" }
+        check(participants.isNotEmpty()) {
+            "Discussion must have participants before consensus can be checked"
+        }
 
         // Check if we have satisfaction recorded for all participants
-        val allParticipantsRecorded = participants.all { participantId ->
-            participantSatisfaction.containsKey(participantId)
-        }
+        val allParticipantsRecorded =
+            participants.all { participantId -> participantSatisfaction.containsKey(participantId) }
         check(allParticipantsRecorded) { "Not all participants have recorded their satisfaction" }
 
         // Check if all participants are satisfied
         val consensusReached = participantSatisfaction.values.all { it }
 
         if (consensusReached) {
-            AggregateLifecycle.apply(
-                ConsensusReachedEvent(
-                    discussionId = command.discussionId
-                )
-            )
+            AggregateLifecycle.apply(ConsensusReachedEvent(discussionId = command.discussionId))
         }
     }
 
@@ -366,5 +359,4 @@ class DiscussionAggregate {
     fun on(event: ConsensusReachedEvent) {
         // No state changes needed
     }
-
 }

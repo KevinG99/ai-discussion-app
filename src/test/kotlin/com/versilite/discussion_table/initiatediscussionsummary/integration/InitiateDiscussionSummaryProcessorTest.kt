@@ -46,4 +46,4 @@ class InitiateDiscussionSummaryProcessorTest : BaseIntegrationTest() {
             }
         }
     }
-} 
+}

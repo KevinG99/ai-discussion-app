@@ -27,23 +27,28 @@ class AutomaticAiSatisfactionProcessor(
 
     @EventHandler
     fun on(event: ContributionMadeEvent) {
-        val contributionState = queryGateway.query(
-            ContributionStateQuery(event.discussionId),
-            ContributionStateReadModel::class.java
-        ).get()
+        val contributionState =
+            queryGateway
+                .query(
+                    ContributionStateQuery(event.discussionId), ContributionStateReadModel::class.java
+                )
+                .get()
         if (!contributionState.isFirstRoundComplete) return
 
-        val discussionParticipants = queryGateway.query(
-            DiscussionParticipantsReadModelQuery(event.discussionId),
-            DiscussionParticipantsReadModel::class.java
-        ).join()
+        val discussionParticipants =
+            queryGateway
+                .query(
+                    DiscussionParticipantsReadModelQuery(event.discussionId),
+                    DiscussionParticipantsReadModel::class.java
+                )
+                .join()
 
         discussionParticipants.participants.forEach { participantId ->
             try {
-                val agentDetails = queryGateway.query(
-                    AgentQuery(participantId),
-                    AvailableAgentsReadModel::class.java
-                ).join()
+                val agentDetails =
+                    queryGateway
+                        .query(AgentQuery(participantId), AvailableAgentsReadModel::class.java)
+                        .join()
 
                 try {
                     val satisfactionResult = runBlocking {
@@ -76,6 +81,5 @@ class AutomaticAiSatisfactionProcessor(
                 logger.debug { "Participant $participantId is not an AI agent" }
             }
         }
-
     }
-} 
+}

@@ -31,9 +31,10 @@ class DiscussionSummaryMappingProjector(
 ) {
     @EventHandler
     fun on(event: DiscussionSummaryInitiatedEvent) {
-        repository.save(DiscussionSummaryMapping().apply {
-            discussionId = event.discussionId
-            summaryId = event.summaryId
+        repository.save(
+            DiscussionSummaryMapping().apply {
+                discussionId = event.discussionId
+                summaryId = event.summaryId
         })
     }
 }

@@ -55,32 +55,21 @@ class SubsequentAiContributionProcessorTest : BaseIntegrationTest() {
         // Register and configure AI agent
         commandGateway.sendAndWait<Unit>(
             RegisterAgentCommand(
-                aggregateId = agentId,
-                agent_name = "Test Agent",
-                system_prompt = systemPrompt
+                aggregateId = agentId, agent_name = "Test Agent", system_prompt = systemPrompt
             )
         )
 
         // Add agent to discussion
         commandGateway.sendAndWait<Unit>(
-            AgentJoinsDiscussionCommand(
-                discussionId = discussionId,
-                participantId = agentId
-            )
+            AgentJoinsDiscussionCommand(discussionId = discussionId, participantId = agentId)
         )
         // Add Human to discussion
         commandGateway.sendAndWait<Unit>(
-            HumanJoinsDiscussionCommand(
-                discussionId = discussionId,
-                participantId = moderatorId
-            )
+            HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = moderatorId)
         )
         // Define moderator
         commandGateway.sendAndWait<Unit>(
-            DefineModeratorCommand(
-                discussionId = discussionId,
-                moderatorId = moderatorId
-            )
+            DefineModeratorCommand(discussionId = discussionId, moderatorId = moderatorId)
         )
 
         // Mock LLM service response
@@ -92,15 +81,14 @@ class SubsequentAiContributionProcessorTest : BaseIntegrationTest() {
                     previousContributions = emptyList(),
                     currentSummary = null
                 )
-            ).thenReturn(generatedContribution)
+            )
+                .thenReturn(generatedContribution)
         }
 
         // When setting the AI agent as next contributor
         commandGateway.sendAndWait<Unit>(
             SetNextContributorCommand(
-                discussionId = discussionId,
-                moderatorId = moderatorId,
-                nextContributorId = agentId
+                discussionId = discussionId, moderatorId = moderatorId, nextContributorId = agentId
             )
         )
 
@@ -133,32 +121,21 @@ class SubsequentAiContributionProcessorTest : BaseIntegrationTest() {
         // Register and configure AI agent
         commandGateway.sendAndWait<Unit>(
             RegisterAgentCommand(
-                aggregateId = agentId,
-                agent_name = "Test Agent",
-                system_prompt = systemPrompt
+                aggregateId = agentId, agent_name = "Test Agent", system_prompt = systemPrompt
             )
         )
 
         // Add agent to discussion
         commandGateway.sendAndWait<Unit>(
-            AgentJoinsDiscussionCommand(
-                discussionId = discussionId,
-                participantId = agentId
-            )
+            AgentJoinsDiscussionCommand(discussionId = discussionId, participantId = agentId)
         )
         // Add Human to discussion
         commandGateway.sendAndWait<Unit>(
-            HumanJoinsDiscussionCommand(
-                discussionId = discussionId,
-                participantId = moderatorId
-            )
+            HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = moderatorId)
         )
         // Define moderator
         commandGateway.sendAndWait<Unit>(
-            DefineModeratorCommand(
-                discussionId = discussionId,
-                moderatorId = moderatorId
-            )
+            DefineModeratorCommand(discussionId = discussionId, moderatorId = moderatorId)
         )
 
         // Mock LLM service failure
@@ -170,15 +147,14 @@ class SubsequentAiContributionProcessorTest : BaseIntegrationTest() {
                     previousContributions = emptyList(),
                     currentSummary = null
                 )
-            ).thenThrow(RuntimeException("LLM service failure"))
+            )
+                .thenThrow(RuntimeException("LLM service failure"))
         }
 
         // When setting the AI agent as next contributor
         commandGateway.sendAndWait<Unit>(
             SetNextContributorCommand(
-                discussionId = discussionId,
-                moderatorId = moderatorId,
-                nextContributorId = agentId
+                discussionId = discussionId, moderatorId = moderatorId, nextContributorId = agentId
             )
         )
 
@@ -192,4 +168,4 @@ class SubsequentAiContributionProcessorTest : BaseIntegrationTest() {
             }
         }
     }
-} 
+}

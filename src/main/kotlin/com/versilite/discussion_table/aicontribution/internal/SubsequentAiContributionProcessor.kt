@@ -34,44 +34,58 @@ class SubsequentAiContributionProcessor(
     fun on(event: NextContributorSetEvent) {
         try {
             // Check if first round is complete
-            val state = queryGateway.query(
-                ContributionStateQuery(event.discussionId),
-                ContributionStateReadModel::class.java
-            ).join()
+            val state =
+                queryGateway
+                    .query(
+                        ContributionStateQuery(event.discussionId),
+                        ContributionStateReadModel::class.java
+                    )
+                    .join()
 
             if (!state.isFirstRoundComplete) {
                 return // Let the first round processor handle it
             }
 
             // Check if next contributor is an AI agent
-            val agentDetails = queryGateway.query(
-                AgentQuery(event.nextContributorId),
-                AvailableAgentsReadModel::class.java
-            ).runCatching { join() }.getOrElse {
+            val agentDetails =
+                queryGateway
+                    .query(AgentQuery(event.nextContributorId), AvailableAgentsReadModel::class.java)
+                    .runCatching { join() }
+                    .getOrElse {
                 return
-            }
+                    }
 
             // Get discussion details for topic
-            val discussionDetails = queryGateway.query(
-                DiscussionDetailsReadModelQuery(event.discussionId),
-                DiscussionDetailsReadModel::class.java
-            ).join()
+            val discussionDetails =
+                queryGateway
+                    .query(
+                        DiscussionDetailsReadModelQuery(event.discussionId),
+                        DiscussionDetailsReadModel::class.java
+                    )
+                    .join()
 
             // Get previous contributions
-            val contributions = queryGateway.query(
-                DiscussionContributionsReadModelQuery(event.discussionId),
-                DiscussionContributionsReadModel::class.java
-            ).join()
+            val contributions =
+                queryGateway
+                    .query(
+                        DiscussionContributionsReadModelQuery(event.discussionId),
+                        DiscussionContributionsReadModel::class.java
+                    )
+                    .join()
 
             // Get latest summary
-            val latestSummary = queryGateway.query(
-                DiscussionSummaryQuery(event.discussionId),
-                DiscussionSummaryReadModel::class.java
-            ).join()
+            val latestSummary =
+                queryGateway
+                    .query(
+                        DiscussionSummaryQuery(event.discussionId),
+                        DiscussionSummaryReadModel::class.java
+                    )
+                    .join()
 
-            val previousContributions = contributions.firstRoundContributions
-                .plus(contributions.subsequentContributions)
-                .map { it.content }
+            val previousContributions =
+                contributions.firstRoundContributions.plus(contributions.subsequentContributions).map {
+                    it.content
+                }
 
             // Generate AI contribution
             val contribution = runBlocking {
@@ -92,7 +106,9 @@ class SubsequentAiContributionProcessor(
                 )
             )
 
-            logger.info { "Successfully generated and submitted subsequent AI contribution for discussion ${event.discussionId}" }
+            logger.info {
+                "Successfully generated and submitted subsequent AI contribution for discussion ${event.discussionId}"
+            }
         } catch (e: Exception) {
             logger.error(e) { "Failed to generate AI contribution for discussion ${event.discussionId}" }
 
@@ -107,4 +123,4 @@ class SubsequentAiContributionProcessor(
             )
         }
     }
-} 
+}

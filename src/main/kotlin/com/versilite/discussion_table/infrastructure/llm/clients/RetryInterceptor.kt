@@ -34,10 +34,11 @@ class RetryInterceptor(@Value("\${llm.clients.retry.max-attempts:3}") private va
           }
         }
       } catch (e: IOException) {
-        lastException = when (e) {
-          is SocketTimeoutException -> LlmException.TimeoutError("Request timed out")
-          else -> LlmException.ApiError("Network error: ${e.message}")
-        }
+          lastException =
+              when (e) {
+                  is SocketTimeoutException -> LlmException.TimeoutError("Request timed out")
+                  else -> LlmException.ApiError("Network error: ${e.message}")
+              }
       }
 
       if (attempt < maxRetries - 1) {

@@ -87,8 +87,7 @@ class DiscussionSummaryAggregate() {
 
         AggregateLifecycle.apply(
             DiscussionSummaryFailedToGenerateEvent(
-                discussionId = command.discussionId,
-                summaryId = command.summaryId
+                discussionId = command.discussionId, summaryId = command.summaryId
             )
         )
     }

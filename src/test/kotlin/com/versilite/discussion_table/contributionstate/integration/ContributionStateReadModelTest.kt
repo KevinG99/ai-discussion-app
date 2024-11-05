@@ -60,9 +60,10 @@ class ContributionStateReadModelTest : BaseIntegrationTest() {
 
         // Then verify initial state
         awaitUntilAssserted {
-            val readModel = queryGateway
-                .query(ContributionStateQuery(discussionId), ContributionStateReadModel::class.java)
-                .get()
+            val readModel =
+                queryGateway
+                    .query(ContributionStateQuery(discussionId), ContributionStateReadModel::class.java)
+                    .get()
 
             assertThat(readModel.discussionId).isEqualTo(discussionId)
             assertThat(readModel.currentContributorId).isEqualTo(participant1Id)
@@ -87,9 +88,10 @@ class ContributionStateReadModelTest : BaseIntegrationTest() {
 
         // Then verify first round completion
         awaitUntilAssserted {
-            val readModel = queryGateway
-                .query(ContributionStateQuery(discussionId), ContributionStateReadModel::class.java)
-                .get()
+            val readModel =
+                queryGateway
+                    .query(ContributionStateQuery(discussionId), ContributionStateReadModel::class.java)
+                    .get()
 
             assertThat(readModel.discussionId).isEqualTo(discussionId)
             assertThat(readModel.isFirstRoundComplete).isTrue()
@@ -146,9 +148,10 @@ class ContributionStateReadModelTest : BaseIntegrationTest() {
 
         // Then verify state update
         awaitUntilAssserted {
-            val readModel = queryGateway
-                .query(ContributionStateQuery(discussionId), ContributionStateReadModel::class.java)
-                .get()
+            val readModel =
+                queryGateway
+                    .query(ContributionStateQuery(discussionId), ContributionStateReadModel::class.java)
+                    .get()
 
             assertThat(readModel.discussionId).isEqualTo(discussionId)
             assertThat(readModel.currentContributorId).isEqualTo(participant2Id)
@@ -162,13 +165,14 @@ class ContributionStateReadModelTest : BaseIntegrationTest() {
         val nonExistentDiscussionId = UUID.randomUUID()
 
         // When & Then
-        val exception = assertThrows<ExecutionException> {
-            queryGateway
-                .query(
-                    ContributionStateQuery(nonExistentDiscussionId),
-                    ContributionStateReadModel::class.java
-                )
-                .get()
+        val exception =
+            assertThrows<ExecutionException> {
+                queryGateway
+                    .query(
+                        ContributionStateQuery(nonExistentDiscussionId),
+                        ContributionStateReadModel::class.java
+                    )
+                    .get()
         }
 
         assertThat(exception.cause).isInstanceOf(IllegalStateException::class.java)
@@ -217,13 +221,14 @@ class ContributionStateReadModelTest : BaseIntegrationTest() {
 
         // Then verify final state is consistent
         awaitUntilAssserted {
-            val readModel = queryGateway
-                .query(ContributionStateQuery(discussionId), ContributionStateReadModel::class.java)
-                .get()
+            val readModel =
+                queryGateway
+                    .query(ContributionStateQuery(discussionId), ContributionStateReadModel::class.java)
+                    .get()
 
             assertThat(readModel.discussionId).isEqualTo(discussionId)
             assertThat(readModel.currentContributorId).isEqualTo(participant2Id)
             assertThat(readModel.isFirstRoundComplete).isFalse()
         }
     }
-} 
+}

@@ -27,7 +27,8 @@ interface LlmClientFactory {
     fun getClient(llmType: LlmType): LlmService
 }
 
-sealed class LlmException(message: String, cause: Throwable? = null) : RuntimeException(message, cause) {
+sealed class LlmException(message: String, cause: Throwable? = null) :
+    RuntimeException(message, cause) {
     // For API-level errors (rate limits, auth issues, etc)
     class ApiError(message: String, code: Int? = null, cause: Throwable? = null) :
         LlmException("API Error ($code): $message", cause)

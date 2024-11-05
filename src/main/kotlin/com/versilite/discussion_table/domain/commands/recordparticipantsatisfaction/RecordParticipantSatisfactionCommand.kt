@@ -9,4 +9,4 @@ data class RecordParticipantSatisfactionCommand(
     val participantId: UUID,
     val isSatisfied: Boolean,
     val reason: String? = null
-) : Command 
+) : Command

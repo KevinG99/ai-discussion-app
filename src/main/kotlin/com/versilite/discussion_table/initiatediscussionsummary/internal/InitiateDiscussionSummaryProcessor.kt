@@ -25,11 +25,7 @@ class InitiateDiscussionSummaryProcessor(
         val summaryId = idGenerator.generateId()
 
         commandGateway.sendAndWait<Unit>(
-            InitiateDiscussionSummaryCommand(
-                summaryId = summaryId,
-                discussionId = event.discussionId
-            )
+            InitiateDiscussionSummaryCommand(summaryId = summaryId, discussionId = event.discussionId)
         )
     }
 }
-

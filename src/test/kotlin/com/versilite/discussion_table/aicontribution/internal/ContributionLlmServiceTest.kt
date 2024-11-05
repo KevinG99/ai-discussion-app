@@ -28,25 +28,22 @@ class ContributionLlmServiceTest {
         // given
         val systemPrompt = "You are a helpful assistant"
         val topic = "Climate Change"
-        val previousContributions = listOf(
-            "First point about climate",
-            "Second point about environment"
-        )
+        val previousContributions =
+            listOf("First point about climate", "Second point about environment")
         val currentSummary = "Discussion about environmental impact"
         val expectedResponse = "Generated contribution about climate"
 
         val requestSlot = slot<LlmRequest>()
-        coEvery {
-            llmClient.generateText(capture(requestSlot))
-        } returns expectedResponse
+        coEvery { llmClient.generateText(capture(requestSlot)) } returns expectedResponse
 
         // when
-        val result = contributionLlmService.generateContribution(
+        val result =
+            contributionLlmService.generateContribution(
             agentSystemPrompt = systemPrompt,
             discussionTopic = topic,
             previousContributions = previousContributions,
-            currentSummary = currentSummary
-        )
+                currentSummary = currentSummary
+            )
 
         // then
         assertThat(result).isEqualTo(expectedResponse)
@@ -72,17 +69,16 @@ class ContributionLlmServiceTest {
         val expectedResponse = "Generated contribution"
 
         val requestSlot = slot<LlmRequest>()
-        coEvery {
-            llmClient.generateText(capture(requestSlot))
-        } returns expectedResponse
+        coEvery { llmClient.generateText(capture(requestSlot)) } returns expectedResponse
 
         // when
-        val result = contributionLlmService.generateContribution(
+        val result =
+            contributionLlmService.generateContribution(
             agentSystemPrompt = systemPrompt,
             discussionTopic = topic,
             previousContributions = previousContributions,
-            currentSummary = null
-        )
+                currentSummary = null
+            )
 
         // then
         assertThat(result).isEqualTo(expectedResponse)
@@ -103,17 +99,16 @@ class ContributionLlmServiceTest {
         val expectedResponse = "Generated contribution"
 
         val requestSlot = slot<LlmRequest>()
-        coEvery {
-            llmClient.generateText(capture(requestSlot))
-        } returns expectedResponse
+        coEvery { llmClient.generateText(capture(requestSlot)) } returns expectedResponse
 
         // when
-        val result = contributionLlmService.generateContribution(
+        val result =
+            contributionLlmService.generateContribution(
             agentSystemPrompt = systemPrompt,
             discussionTopic = topic,
             previousContributions = emptyList(),
-            currentSummary = null
-        )
+                currentSummary = null
+            )
 
         // then
         assertThat(result).isEqualTo(expectedResponse)
@@ -134,9 +129,7 @@ class ContributionLlmServiceTest {
         val expectedResponse = "Generated contribution"
 
         val requestSlot = slot<LlmRequest>()
-        coEvery {
-            llmClient.generateText(capture(requestSlot))
-        } returns expectedResponse
+        coEvery { llmClient.generateText(capture(requestSlot)) } returns expectedResponse
 
         // when
         contributionLlmService.generateContribution(
@@ -157,9 +150,7 @@ class ContributionLlmServiceTest {
         val systemPrompt = "You are a helpful assistant"
         val topic = "Climate Change"
 
-        coEvery {
-            llmClient.generateText(any())
-        } throws LlmException.ApiError("API Error")
+        coEvery { llmClient.generateText(any()) } throws LlmException.ApiError("API Error")
 
         // when/then
         assertThrows<LlmException.ApiError> {
@@ -177,17 +168,16 @@ class ContributionLlmServiceTest {
         // given
         val systemPrompt = "You are a helpful assistant"
         val topic = "Climate Change"
-        val previousContributions = listOf(
+        val previousContributions =
+            listOf(
             "First point about climate",
             "Second point about environment",
-            "Third point about solutions"
-        )
+                "Third point about solutions"
+            )
         val expectedResponse = "Generated contribution"
 
         val requestSlot = slot<LlmRequest>()
-        coEvery {
-            llmClient.generateText(capture(requestSlot))
-        } returns expectedResponse
+        coEvery { llmClient.generateText(capture(requestSlot)) } returns expectedResponse
 
         // when
         contributionLlmService.generateContribution(
@@ -205,4 +195,4 @@ class ContributionLlmServiceTest {
         assertThat(prompt.indexOf("1.")).isLessThan(prompt.indexOf("2."))
         assertThat(prompt.indexOf("2.")).isLessThan(prompt.indexOf("3."))
     }
-} 
+}

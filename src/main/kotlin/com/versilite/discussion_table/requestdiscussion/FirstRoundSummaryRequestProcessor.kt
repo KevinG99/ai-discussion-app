@@ -23,12 +23,17 @@ class FirstRoundSummaryRequestProcessor(
     @EventHandler
     fun on(event: FirstRoundCompletedEvent) {
         try {
-            logger.info { "Requesting summary for completed first round of discussion ${event.discussionId}" }
+            logger.info {
+                "Requesting summary for completed first round of discussion ${event.discussionId}"
+            }
 
-            val summaryData = queryGateway.query(
-                DiscussionSummaryRequestQuery(event.discussionId),
-                DiscussionSummaryRequestData::class.java
-            ).join()
+            val summaryData =
+                queryGateway
+                    .query(
+                        DiscussionSummaryRequestQuery(event.discussionId),
+                        DiscussionSummaryRequestData::class.java
+                    )
+                    .join()
 
             if (summaryData.firstRoundContributorIds.isEmpty()) {
                 logger.warn { "No first round contributions found for discussion ${event.discussionId}" }
@@ -53,4 +58,4 @@ class FirstRoundSummaryRequestProcessor(
             throw e
         }
     }
-} 
+}

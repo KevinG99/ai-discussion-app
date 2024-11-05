@@ -44,7 +44,6 @@ class SummaryGenerationProcessorIntegrationTest : BaseIntegrationTest() {
         val generatedSummary = "Generated summary of the discussion"
         Mockito.`when`(idGenerator.generateId()).thenReturn(summaryId)
 
-
         // Setup discussion
         commandGateway.sendAndWait<Unit>(
             SetupDiscussionCommand(discussionId = discussionId, topic = "Test Discussion")
@@ -74,7 +73,6 @@ class SummaryGenerationProcessorIntegrationTest : BaseIntegrationTest() {
             )
         )
 
-
         // Mock LLM service
         coEvery {
             summaryLlmService.generateSummary(
@@ -95,7 +93,6 @@ class SummaryGenerationProcessorIntegrationTest : BaseIntegrationTest() {
                 contributionIds = listOf(participant1Id, participant2Id)
             )
         )
-
 
         awaitUntilAssserted {
             streamAssertions.assertEvent(summaryId.toString()) { event ->
@@ -120,24 +117,15 @@ class SummaryGenerationProcessorIntegrationTest : BaseIntegrationTest() {
 
         // Setup discussion and contributions
         commandGateway.sendAndWait<Unit>(
-            SetupDiscussionCommand(
-                discussionId = discussionId,
-                topic = "Test Discussion"
-            )
+            SetupDiscussionCommand(discussionId = discussionId, topic = "Test Discussion")
         )
 
         commandGateway.sendAndWait<Unit>(
-            HumanJoinsDiscussionCommand(
-                discussionId = discussionId,
-                participantId = participant1Id
-            )
+            HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = participant1Id)
         )
 
         commandGateway.sendAndWait<Unit>(
-            HumanJoinsDiscussionCommand(
-                discussionId = discussionId,
-                participantId = participant2Id
-            )
+            HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = participant2Id)
         )
 
         commandGateway.sendAndWait<Unit>(

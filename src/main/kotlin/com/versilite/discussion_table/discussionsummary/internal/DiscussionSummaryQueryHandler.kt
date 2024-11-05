@@ -13,7 +13,8 @@ class DiscussionSummaryQueryHandler(private val eventStore: EventStore) {
     @QueryHandler
     fun handle(query: DiscussionSummaryQuery): DiscussionSummaryReadModel? {
         // Read all events for the discussion
-        val events = eventStore
+        val events =
+            eventStore
             .readEvents(query.summaryId.toString())
             .asStream()
             .filter { it.payload is Event }
@@ -33,4 +34,4 @@ class DiscussionSummaryQueryHandler(private val eventStore: EventStore) {
                 )
             }
     }
-} 
+}

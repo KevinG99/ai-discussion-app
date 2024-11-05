@@ -27,18 +27,20 @@ class RecordSatisfactionCommandsAggregateTest {
         val isSatisfied = true
         val reason = "The contribution was insightful"
 
-        val setupEvents = listOf(
+        val setupEvents =
+            listOf(
             DiscussionSetupEvent(discussionId = discussionId, topic = "Test Topic"),
-            AgentJoinedEvent(discussionId = discussionId, participantId = participantId)
-        )
+                AgentJoinedEvent(discussionId = discussionId, participantId = participantId)
+            )
 
         // When
-        val command = RecordParticipantSatisfactionCommand(
+        val command =
+            RecordParticipantSatisfactionCommand(
             discussionId = discussionId,
             participantId = participantId,
             isSatisfied = isSatisfied,
-            reason = reason
-        )
+                reason = reason
+            )
 
         // Then
         fixture
@@ -61,17 +63,17 @@ class RecordSatisfactionCommandsAggregateTest {
         val discussionId = UUID.randomUUID()
         val nonParticipantId = UUID.randomUUID()
 
-        val setupEvents = listOf(
-            DiscussionSetupEvent(discussionId = discussionId, topic = "Test Topic")
-        )
+        val setupEvents =
+            listOf(DiscussionSetupEvent(discussionId = discussionId, topic = "Test Topic"))
 
         // When
-        val command = RecordParticipantSatisfactionCommand(
+        val command =
+            RecordParticipantSatisfactionCommand(
             discussionId = discussionId,
             participantId = nonParticipantId,
             isSatisfied = true,
-            reason = "Some reason"
-        )
+                reason = "Some reason"
+            )
 
         // Then
         fixture

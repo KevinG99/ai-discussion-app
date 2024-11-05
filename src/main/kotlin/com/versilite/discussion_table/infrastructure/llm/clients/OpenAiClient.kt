@@ -68,12 +68,22 @@ class OpenAiClient(
         if (request.model.isBlank()) throw LlmException.ValidationError("Model cannot be blank")
     }
 
-    private fun makeApiCall(messages: List<OpenAiMessage>, model: String, maxTokens: Int): OpenAiResponse {
-        val requestBody = objectMapper.writeValueAsString(
-            OpenAiRequest(model = model, messages = messages, max_tokens = maxTokens, temperature = 0.7)
-        ).toRequestBody("application/json".toMediaType())
+    private fun makeApiCall(
+        messages: List<OpenAiMessage>,
+        model: String,
+        maxTokens: Int
+    ): OpenAiResponse {
+        val requestBody =
+            objectMapper
+                .writeValueAsString(
+                    OpenAiRequest(
+                        model = model, messages = messages, max_tokens = maxTokens, temperature = 0.7
+                    )
+                )
+                .toRequestBody("application/json".toMediaType())
 
-        val request = Request.Builder()
+        val request =
+            Request.Builder()
             .url(config.apiUrl)
             .addHeader("Authorization", "Bearer ${config.apiKey}")
             .post(requestBody)
@@ -92,11 +102,15 @@ class OpenAiClient(
                 throw LlmException.ApiError("Failed to parse OpenAI response", response.code, e)
             } catch (e: com.fasterxml.jackson.databind.exc.ValueInstantiationException) {
                 logger.error(e) { "Failed to parse OpenAI response: $responseBody" }
-                throw LlmException.ApiError("Failed to parse OpenAI response: Invalid JSON structure", response.code, e)
+                throw LlmException.ApiError(
+                    "Failed to parse OpenAI response: Invalid JSON structure", response.code, e
+                )
             }
         } catch (e: IOException) {
             logger.error(e) { "IO Error during API call" }
-            throw LlmException.ApiError("IO Error during API call", 0, e) // 0 indicates no HTTP status code
+            throw LlmException.ApiError(
+                "IO Error during API call", 0, e
+            ) // 0 indicates no HTTP status code
         }
     }
 

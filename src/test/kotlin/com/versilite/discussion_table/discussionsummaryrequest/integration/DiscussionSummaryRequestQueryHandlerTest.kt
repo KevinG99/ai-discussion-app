@@ -63,12 +63,13 @@ class DiscussionSummaryRequestQueryHandlerTest : BaseIntegrationTest() {
 
         // Then
         awaitUntilAssserted {
-            val result = queryGateway
-                .query(
-                    DiscussionSummaryRequestQuery(discussionId),
-                    DiscussionSummaryRequestData::class.java
-                )
-                .get()
+            val result =
+                queryGateway
+                    .query(
+                        DiscussionSummaryRequestQuery(discussionId),
+                        DiscussionSummaryRequestData::class.java
+                    )
+                    .get()
 
             assertThat(result).isNotNull
             assertThat(result.summaryId).isNotNull

@@ -25,17 +25,19 @@ class FailSatisfactionCommandsAggregateTest {
         val discussionId = UUID.randomUUID()
         val participantId = UUID.randomUUID()
 
-        val setupEvents = listOf(
+        val setupEvents =
+            listOf(
             DiscussionSetupEvent(discussionId = discussionId, topic = "Test Topic"),
-            AgentJoinedEvent(discussionId = discussionId, participantId = participantId)
-        )
+                AgentJoinedEvent(discussionId = discussionId, participantId = participantId)
+            )
 
         // When
-        val command = FailSatisfactionAssesmentCommand(
+        val command =
+            FailSatisfactionAssesmentCommand(
             discussionId = discussionId,
             participantId = participantId,
-            errorMessage = "The contribution was insightful"
-        )
+                errorMessage = "The contribution was insightful"
+            )
 
         // Then
         fixture
@@ -57,16 +59,16 @@ class FailSatisfactionCommandsAggregateTest {
         val discussionId = UUID.randomUUID()
         val nonParticipantId = UUID.randomUUID()
 
-        val setupEvents = listOf(
-            DiscussionSetupEvent(discussionId = discussionId, topic = "Test Topic")
-        )
+        val setupEvents =
+            listOf(DiscussionSetupEvent(discussionId = discussionId, topic = "Test Topic"))
 
         // When
-        val command = FailSatisfactionAssesmentCommand(
+        val command =
+            FailSatisfactionAssesmentCommand(
             discussionId = discussionId,
             participantId = nonParticipantId,
-            errorMessage = "The contribution was insightful"
-        )
+                errorMessage = "The contribution was insightful"
+            )
 
         // Then
         fixture

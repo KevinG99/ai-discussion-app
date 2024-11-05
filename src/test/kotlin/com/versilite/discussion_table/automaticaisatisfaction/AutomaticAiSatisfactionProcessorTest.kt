@@ -40,9 +40,7 @@ class AutomaticAiSatisfactionProcessorTest : BaseIntegrationTest() {
 
     @BeforeEach
     fun setUp() {
-        coEvery {
-            summaryLlmService.generateSummary(any(), any())
-        } returns "This is a summary"
+        coEvery { summaryLlmService.generateSummary(any(), any()) } returns "This is a summary"
     }
 
     @Test
@@ -57,7 +55,7 @@ class AutomaticAiSatisfactionProcessorTest : BaseIntegrationTest() {
         // Mock satisfaction assessment failure - note we're not matching specific system prompt
         coEvery {
             satisfactionLlmService.assessSatisfaction(
-                agentSystemPrompt = any(),  // Use any() instead of specific value
+                agentSystemPrompt = any(), // Use any() instead of specific value
                 contribution = contribution
             )
         } throws RuntimeException(errorMessage)
@@ -78,24 +76,15 @@ class AutomaticAiSatisfactionProcessorTest : BaseIntegrationTest() {
 
         // Add participants
         commandGateway.sendAndWait<Unit>(
-            AgentJoinsDiscussionCommand(
-                discussionId = discussionId,
-                participantId = agentId
-            )
+            AgentJoinsDiscussionCommand(discussionId = discussionId, participantId = agentId)
         )
         commandGateway.sendAndWait<Unit>(
-            HumanJoinsDiscussionCommand(
-                discussionId = discussionId,
-                participantId = moderatorId
-            )
+            HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = moderatorId)
         )
 
         // Define moderator
         commandGateway.sendAndWait<Unit>(
-            DefineModeratorCommand(
-                discussionId = discussionId,
-                moderatorId = moderatorId
-            )
+            DefineModeratorCommand(discussionId = discussionId, moderatorId = moderatorId)
         )
 
         // Complete first round
@@ -123,9 +112,7 @@ class AutomaticAiSatisfactionProcessorTest : BaseIntegrationTest() {
         // When making a subsequent contribution
         commandGateway.sendAndWait<Unit>(
             ContributeToDiscussionCommand(
-                discussionId = discussionId,
-                participantId = moderatorId,
-                contribution = contribution
+                discussionId = discussionId, participantId = moderatorId, contribution = contribution
             )
         )
 
@@ -155,24 +142,15 @@ class AutomaticAiSatisfactionProcessorTest : BaseIntegrationTest() {
 
         // Add participants
         commandGateway.sendAndWait<Unit>(
-            HumanJoinsDiscussionCommand(
-                discussionId = discussionId,
-                participantId = humanId
-            )
+            HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = humanId)
         )
         commandGateway.sendAndWait<Unit>(
-            HumanJoinsDiscussionCommand(
-                discussionId = discussionId,
-                participantId = moderatorId
-            )
+            HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = moderatorId)
         )
 
         // Define moderator
         commandGateway.sendAndWait<Unit>(
-            DefineModeratorCommand(
-                discussionId = discussionId,
-                moderatorId = moderatorId
-            )
+            DefineModeratorCommand(discussionId = discussionId, moderatorId = moderatorId)
         )
 
         // Complete first round
@@ -211,18 +189,14 @@ class AutomaticAiSatisfactionProcessorTest : BaseIntegrationTest() {
         // Set next contributor
         commandGateway.sendAndWait<Unit>(
             SetNextContributorCommand(
-                discussionId = discussionId,
-                nextContributorId = humanId,
-                moderatorId = moderatorId
+                discussionId = discussionId, nextContributorId = humanId, moderatorId = moderatorId
             )
         )
 
         // When making a subsequent contribution
         commandGateway.sendAndWait<Unit>(
             ContributeToDiscussionCommand(
-                discussionId = discussionId,
-                participantId = humanId,
-                contribution = contribution
+                discussionId = discussionId, participantId = humanId, contribution = contribution
             )
         )
 
@@ -259,32 +233,21 @@ class AutomaticAiSatisfactionProcessorTest : BaseIntegrationTest() {
 
         // Add participants
         commandGateway.sendAndWait<Unit>(
-            AgentJoinsDiscussionCommand(
-                discussionId = discussionId,
-                participantId = agentId
-            )
+            AgentJoinsDiscussionCommand(discussionId = discussionId, participantId = agentId)
         )
         commandGateway.sendAndWait<Unit>(
-            HumanJoinsDiscussionCommand(
-                discussionId = discussionId,
-                participantId = moderatorId
-            )
+            HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = moderatorId)
         )
 
         // Define moderator
         commandGateway.sendAndWait<Unit>(
-            DefineModeratorCommand(
-                discussionId = discussionId,
-                moderatorId = moderatorId
-            )
+            DefineModeratorCommand(discussionId = discussionId, moderatorId = moderatorId)
         )
 
         // When making a contribution (first round not complete)
         commandGateway.sendAndWait<Unit>(
             ContributeToDiscussionCommand(
-                discussionId = discussionId,
-                participantId = agentId,
-                contribution = contribution
+                discussionId = discussionId, participantId = agentId, contribution = contribution
             )
         )
 

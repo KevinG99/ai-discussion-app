@@ -45,8 +45,7 @@ class FailedToGenerateDiscussionSummaryAggregateTest {
                 RandomData.newInstance<DiscussionSummaryFailedToGenerateEvent> {
                     this.summaryId = command.summaryId
                     this.discussionId = command.discussionId
-                }
-            )
+                })
     }
 
     @Test

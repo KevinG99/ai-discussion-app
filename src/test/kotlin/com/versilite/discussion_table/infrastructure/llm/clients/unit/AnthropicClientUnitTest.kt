@@ -30,11 +30,12 @@ class AnthropicClientUnitTest {
         mockWebServer = MockWebServer()
         mockWebServer.start()
 
-        config = AnthropicConfig(
+        config =
+            AnthropicConfig(
             apiKey = "test-api-key",
             timeoutSeconds = 10,
-            apiUrl = mockWebServer.url("/").toString()
-        )
+                apiUrl = mockWebServer.url("/").toString()
+            )
 
         retryInterceptor = RetryInterceptor(3)
         objectMapper = ObjectMapper()
@@ -49,13 +50,15 @@ class AnthropicClientUnitTest {
     @Test
     fun `should successfully generate text`(): Unit = runBlocking {
         // given
-        val successResponse = """
+        val successResponse =
+            """
             {
                 "content": [{
                     "text": "Generated response"
                 }]
             }
-        """.trimIndent()
+        """
+                .trimIndent()
 
         mockWebServer.enqueue(
             MockResponse()
@@ -64,15 +67,17 @@ class AnthropicClientUnitTest {
                 .setBody(successResponse)
         )
 
-        val request = LlmRequest(
+        val request =
+            LlmRequest(
             systemPrompt = "You are a helpful assistant",
             userPrompt = "Test prompt",
-            context = LlmContext(
-                previousMessages = listOf("Previous message"),
-                currentSummary = "Current summary"
-            ),
-            model = "claude-3"
-        )
+                context =
+                LlmContext(
+                    previousMessages = listOf("Previous message"),
+                    currentSummary = "Current summary"
+                ),
+                model = "claude-3"
+            )
 
         // when
         val result = anthropicClient.generateText(request)
@@ -102,16 +107,18 @@ class AnthropicClientUnitTest {
                             "text": "Generated response after retry"
                         }]
                     }
-                """.trimIndent()
+                """
+                        .trimIndent()
                 )
         )
 
-        val request = LlmRequest(
+        val request =
+            LlmRequest(
             systemPrompt = "You are a helpful assistant",
             userPrompt = "Test prompt",
             context = LlmContext(),
-            model = "claude-3"
-        )
+                model = "claude-3"
+            )
 
         // when
         val result = anthropicClient.generateText(request)
@@ -146,19 +153,16 @@ class AnthropicClientUnitTest {
             mockWebServer.enqueue(MockResponse().setResponseCode(HttpURLConnection.HTTP_UNAVAILABLE))
         }
 
-        val request = LlmRequest(
+        val request =
+            LlmRequest(
             systemPrompt = "You are a helpful assistant",
             userPrompt = "Test prompt",
             context = LlmContext(),
-            model = "claude-3"
-        )
+                model = "claude-3"
+            )
 
         // when/then
-        Assertions.assertThatThrownBy {
-            runBlocking {
-                anthropicClient.generateText(request)
-            }
-        }
+        Assertions.assertThatThrownBy { runBlocking { anthropicClient.generateText(request) } }
             .isInstanceOf(LlmException.ApiError::class.java)
             .hasMessageContaining("API Error (503): Server error")
 
@@ -177,23 +181,21 @@ class AnthropicClientUnitTest {
                     {
                         "content": []
                     }
-                """.trimIndent()
+                """
+                        .trimIndent()
                 )
         )
 
-        val request = LlmRequest(
+        val request =
+            LlmRequest(
             systemPrompt = "You are a helpful assistant",
             userPrompt = "Test prompt",
             context = LlmContext(),
-            model = "claude-3"
-        )
+                model = "claude-3"
+            )
 
         // when/then
-        Assertions.assertThatThrownBy {
-            runBlocking {
-                anthropicClient.generateText(request)
-            }
-        }
+        Assertions.assertThatThrownBy { runBlocking { anthropicClient.generateText(request) } }
             .isInstanceOf(LlmException.ValidationError::class.java)
             .hasMessageContaining("Anthropic response contains no content")
     }

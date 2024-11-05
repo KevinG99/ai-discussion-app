@@ -9,4 +9,4 @@ data class AiContributionFailedCommand(
     val participantId: UUID,
     val errorMessage: String,
     val isFirstRound: Boolean
-) : Command 
+) : Command

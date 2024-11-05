@@ -7,9 +7,7 @@ import com.versilite.discussion_table.infrastructure.llm.api.LlmType
 import org.springframework.stereotype.Service
 
 @Service
-class ContributionLlmService(
-    private val llmClientFactory: LlmClientFactory
-) {
+class ContributionLlmService(private val llmClientFactory: LlmClientFactory) {
     suspend fun generateContribution(
         agentSystemPrompt: String,
         discussionTopic: String,
@@ -25,9 +23,9 @@ class ContributionLlmService(
             LlmRequest(
                 systemPrompt = agentSystemPrompt,
                 userPrompt = userPrompt,
-                context = LlmContext(
-                    previousMessages = previousContributions,
-                    currentSummary = currentSummary
+                context =
+                LlmContext(
+                    previousMessages = previousContributions, currentSummary = currentSummary
                 ),
                 model = llmType.modelName
             )
@@ -57,7 +55,9 @@ class ContributionLlmService(
                 appendLine()
             }
 
-            appendLine("Please provide your contribution to this discussion, keeping in mind your role and the context provided.")
+            appendLine(
+                "Please provide your contribution to this discussion, keeping in mind your role and the context provided."
+            )
         }
     }
 }

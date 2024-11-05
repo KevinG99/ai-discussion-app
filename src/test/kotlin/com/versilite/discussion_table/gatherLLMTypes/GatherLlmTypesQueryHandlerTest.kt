@@ -14,10 +14,11 @@ class GatherLlmTypesQueryHandlerTest {
     @Test
     fun `should return all available LLM types`() {
         // Given
-        val llmTypes = listOf(
+        val llmTypes =
+            listOf(
             LlmTypeInfo("GPT_4_TURBO", "OPENAI", "gpt-4-turbo-preview", 128000),
-            LlmTypeInfo("CLAUDE_3_SONNET", "ANTHROPIC", "claude-3-sonnet", 200000)
-        )
+                LlmTypeInfo("CLAUDE_3_SONNET", "ANTHROPIC", "claude-3-sonnet", 200000)
+            )
         every { llmTypeService.getAllLlmTypes() } returns llmTypes
 
         // When
@@ -30,4 +31,4 @@ class GatherLlmTypesQueryHandlerTest {
         assertThat(result[1].name).isEqualTo("CLAUDE_3_SONNET")
         assertThat(result[1].provider).isEqualTo("ANTHROPIC")
     }
-} 
+}

@@ -36,41 +36,34 @@ class CheckConsensusAggregateTest {
             RandomData.newInstance<DiscussionSetupEvent> {
                 this.discussionId = discussionId
                 this.topic = topic
-            }
-        )
+            })
         events.add(
             RandomData.newInstance<HumanJoinedEvent> {
                 this.participantId = participantId1
                 this.discussionId = discussionId
-            }
-        )
+            })
         events.add(
             RandomData.newInstance<HumanJoinedEvent> {
                 this.participantId = participantId2
                 this.discussionId = discussionId
-            }
-        )
+            })
         events.add(
             RandomData.newInstance<ParticipantSatisfactionRecordedEvent> {
                 this.participantId = participantId1
                 this.discussionId = discussionId
                 this.isSatisfied = true
                 this.reason = "Happy"
-            }
-        )
+            })
         events.add(
             RandomData.newInstance<ParticipantSatisfactionRecordedEvent> {
                 this.participantId = participantId2
                 this.discussionId = discussionId
                 this.isSatisfied = true
                 this.reason = "Happy"
-            }
-        )
+            })
 
         // WHEN
-        val command = RandomData.newInstance<CheckConsensusCommand> {
-            this.discussionId = discussionId
-        }
+        val command = RandomData.newInstance<CheckConsensusCommand> { this.discussionId = discussionId }
 
         // THEN
         fixture
@@ -93,34 +86,28 @@ class CheckConsensusAggregateTest {
             RandomData.newInstance<DiscussionSetupEvent> {
                 this.discussionId = discussionId
                 this.topic = topic
-            }
-        )
+            })
         events.add(
             RandomData.newInstance<HumanJoinedEvent> {
                 this.participantId = participantId1
                 this.discussionId = discussionId
-            }
-        )
+            })
         events.add(
             RandomData.newInstance<HumanJoinedEvent> {
                 this.participantId = participantId2
                 this.discussionId = discussionId
-            }
-        )
+            })
         events.add(
             RandomData.newInstance<ParticipantSatisfactionRecordedEvent> {
                 this.participantId = participantId1
                 this.discussionId = discussionId
                 this.isSatisfied = true
                 this.reason = "Happy"
-            }
-        )
+            })
         // participantId2 has not recorded satisfaction
 
         // WHEN
-        val command = RandomData.newInstance<CheckConsensusCommand> {
-            this.discussionId = discussionId
-        }
+        val command = RandomData.newInstance<CheckConsensusCommand> { this.discussionId = discussionId }
 
         // THEN
         fixture

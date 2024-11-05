@@ -12,8 +12,7 @@ class GeminiConfig(
 )
 
 @Component
-class GeminiClient(
-) : LlmService {
+class GeminiClient() : LlmService {
     override suspend fun generateText(request: LlmRequest): String {
         TODO("Not yet implemented")
     }

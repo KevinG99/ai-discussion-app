@@ -11,17 +11,11 @@ import org.springframework.stereotype.Component
 
 @Component
 @DisallowReplay
-class ConsensusCheckProcessor(
-    private val commandGateway: CommandGateway
-) : Processor {
+class ConsensusCheckProcessor(private val commandGateway: CommandGateway) : Processor {
     private val logger = KotlinLogging.logger {}
 
     @EventHandler
     fun on(event: ParticipantSatisfactionRecordedEvent) {
-        commandGateway.sendAndWait<Unit>(
-            CheckConsensusCommand(
-                discussionId = event.discussionId
-            )
-        )
+        commandGateway.sendAndWait<Unit>(CheckConsensusCommand(discussionId = event.discussionId))
     }
-} 
+}

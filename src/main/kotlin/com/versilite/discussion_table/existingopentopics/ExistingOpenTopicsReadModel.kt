@@ -17,9 +17,7 @@ data class ExistingOpenTopicsReadModel(val topic: String, val discussionId: UUID
 
 @ProcessingGroup("existing-open-topics")
 @Component
-class ExistingOpenTopicsQueryHandler(
-    private val repository: ExistingOpenTopicsRepository
-) {
+class ExistingOpenTopicsQueryHandler(private val repository: ExistingOpenTopicsRepository) {
     private val limitedDeque = ConcurrentLinkedDeque<ExistingOpenTopicsProjection>()
 
     @QueryHandler
@@ -42,9 +40,10 @@ class ExistingOpenTopicsQueryHandler(
             limitedDeque.pollFirst()
         }
 
-        val entity = ExistingOpenTopicsProjection().apply {
-            discussionId = event.discussionId
-            topic = event.topic
+        val entity =
+            ExistingOpenTopicsProjection().apply {
+                discussionId = event.discussionId
+                topic = event.topic
         }
 
         // Remove old version if exists

@@ -29,18 +29,20 @@ class AIContributionFailedDiscussionAggregateTest {
         val participantId = UUID.randomUUID()
         val errorMessage = "Failed to generate response from LLM"
 
-        val events = listOf(
+        val events =
+            listOf(
             DiscussionSetupEvent(discussionId = discussionId, topic = "Test Topic"),
-            AgentJoinedEvent(discussionId = discussionId, participantId = participantId)
-        )
+                AgentJoinedEvent(discussionId = discussionId, participantId = participantId)
+            )
 
         // When
-        val command = AiContributionFailedCommand(
+        val command =
+            AiContributionFailedCommand(
             discussionId = discussionId,
             participantId = participantId,
             errorMessage = errorMessage,
-            isFirstRound = true
-        )
+                isFirstRound = true
+            )
 
         // Then
         fixture
@@ -60,35 +62,32 @@ class AIContributionFailedDiscussionAggregateTest {
     @Test
     fun `Should fail when discussion does not exist`() {
         // Given
-        val command = AiContributionFailedCommand(
+        val command =
+            AiContributionFailedCommand(
             discussionId = UUID.randomUUID(),
             participantId = UUID.randomUUID(),
             errorMessage = "Test error",
-            isFirstRound = true
-        )
+                isFirstRound = true
+            )
 
         // Then
-        fixture
-            .given()
-            .`when`(command)
-            .expectException(AggregateNotFoundException::class.java)
+        fixture.given().`when`(command).expectException(AggregateNotFoundException::class.java)
     }
 
     @Test
     fun `Should fail when participant is not in discussion`() {
         // Given
         val discussionId = UUID.randomUUID()
-        val events = listOf(
-            DiscussionSetupEvent(discussionId = discussionId, topic = "Test Topic")
-        )
+        val events = listOf(DiscussionSetupEvent(discussionId = discussionId, topic = "Test Topic"))
 
         // When
-        val command = AiContributionFailedCommand(
+        val command =
+            AiContributionFailedCommand(
             discussionId = discussionId,
             participantId = UUID.randomUUID(), // Unknown participant
             errorMessage = "Test error",
-            isFirstRound = true
-        )
+                isFirstRound = true
+            )
 
         // Then
         fixture
@@ -105,18 +104,20 @@ class AIContributionFailedDiscussionAggregateTest {
         val participantId = UUID.randomUUID()
         val errorMessage = "LLM service unavailable"
 
-        val events = listOf(
+        val events =
+            listOf(
             DiscussionSetupEvent(discussionId = discussionId, topic = "Test Topic"),
-            AgentJoinedEvent(discussionId = discussionId, participantId = participantId)
-        )
+                AgentJoinedEvent(discussionId = discussionId, participantId = participantId)
+            )
 
         // Test first round failure
-        val firstRoundCommand = AiContributionFailedCommand(
+        val firstRoundCommand =
+            AiContributionFailedCommand(
             discussionId = discussionId,
             participantId = participantId,
             errorMessage = errorMessage,
-            isFirstRound = true
-        )
+                isFirstRound = true
+            )
 
         fixture
             .given(events)
@@ -132,12 +133,13 @@ class AIContributionFailedDiscussionAggregateTest {
             )
 
         // Test subsequent round failure
-        val subsequentRoundCommand = AiContributionFailedCommand(
+        val subsequentRoundCommand =
+            AiContributionFailedCommand(
             discussionId = discussionId,
             participantId = participantId,
             errorMessage = errorMessage,
-            isFirstRound = false
-        )
+                isFirstRound = false
+            )
 
         fixture
             .given(events)
@@ -158,25 +160,29 @@ class AIContributionFailedDiscussionAggregateTest {
         // Given
         val discussionId = UUID.randomUUID()
         val participantId = UUID.randomUUID()
-        val detailedError = """
+        val detailedError =
+            """
             Multiple errors occurred:
             1. Rate limit exceeded
             2. Token limit reached
             3. Invalid response format
-        """.trimIndent()
+        """
+                .trimIndent()
 
-        val events = listOf(
+        val events =
+            listOf(
             DiscussionSetupEvent(discussionId = discussionId, topic = "Test Topic"),
-            AgentJoinedEvent(discussionId = discussionId, participantId = participantId)
-        )
+                AgentJoinedEvent(discussionId = discussionId, participantId = participantId)
+            )
 
         // When
-        val command = AiContributionFailedCommand(
+        val command =
+            AiContributionFailedCommand(
             discussionId = discussionId,
             participantId = participantId,
             errorMessage = detailedError,
-            isFirstRound = true
-        )
+                isFirstRound = true
+            )
 
         // Then
         fixture

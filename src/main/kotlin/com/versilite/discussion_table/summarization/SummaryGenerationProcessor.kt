@@ -30,25 +30,27 @@ class SummaryGenerationProcessor(
             logger.info { "Generating summary for discussion ${event.discussionId}" }
 
             // Get all contributions for the discussion
-            val contributions = queryGateway.query(
-                DiscussionContributionsReadModelQuery(event.discussionId),
-                DiscussionContributionsReadModel::class.java
-            ).join()
+            val contributions =
+                queryGateway
+                    .query(
+                        DiscussionContributionsReadModelQuery(event.discussionId),
+                        DiscussionContributionsReadModel::class.java
+                    )
+                    .join()
 
             // Filter contributions to only those requested in the event
-            val relevantContributions = contributions.firstRoundContributions
-                .plus(contributions.subsequentContributions)
-                .filter { it.participantId in event.contributionIds }
-                .map { it.content }
+            val relevantContributions =
+                contributions.firstRoundContributions
+                    .plus(contributions.subsequentContributions)
+                    .filter { it.participantId in event.contributionIds }
+                    .map { it.content }
 
             if (relevantContributions.isEmpty()) {
                 logger.warn { "No contributions found to summarize for discussion ${event.discussionId}" }
                 return
             }
 
-            val summary = runBlocking {
-                summaryLlmService.generateSummary(relevantContributions)
-            }
+            val summary = runBlocking { summaryLlmService.generateSummary(relevantContributions) }
 
             commandGateway.send<Unit>(
                 GenerateDiscussionSummaryCommand(
@@ -63,8 +65,7 @@ class SummaryGenerationProcessor(
         } catch (e: Exception) {
             commandGateway.send<Unit>(
                 FailedToGenerateDiscussionSummaryCommand(
-                    summaryId = event.summaryId,
-                    discussionId = event.discussionId
+                    summaryId = event.summaryId, discussionId = event.discussionId
                 )
             )
             logger.error(e) { "Failed to generate summary for discussion ${event.discussionId}" }

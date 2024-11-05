@@ -20,15 +20,19 @@ class LlmClientIntegrationTest : BaseIntegrationTest() {
 
     companion object {
         @Container
-        private val wireMockContainer = GenericContainer("wiremock/wiremock:2.35.0")
-            .withExposedPorts(8080)
+        private val wireMockContainer =
+            GenericContainer("wiremock/wiremock:2.35.0").withExposedPorts(8080)
 
         @JvmStatic
         @DynamicPropertySource
         fun properties(registry: DynamicPropertyRegistry) {
             wireMockContainer.start()
-            registry.add("llm.openai.api.url") { "http://localhost:${wireMockContainer.getMappedPort(8080)}/v1/chat/completions" }
-            registry.add("llm.anthropic.api.url") { "http://localhost:${wireMockContainer.getMappedPort(8080)}/v1/messages" }
+            registry.add("llm.openai.api.url") {
+                "http://localhost:${wireMockContainer.getMappedPort(8080)}/v1/chat/completions"
+            }
+            registry.add("llm.anthropic.api.url") {
+                "http://localhost:${wireMockContainer.getMappedPort(8080)}/v1/messages"
+            }
             // Replace with your actual API keys for testing (or use placeholders)
             registry.add("llm.openai.api.key") { "YOUR_OPENAI_API_KEY" }
             registry.add("llm.anthropic.api.key") { "YOUR_ANTHROPIC_API_KEY" }
@@ -47,12 +51,17 @@ class LlmClientIntegrationTest : BaseIntegrationTest() {
         reset()
     }
 
-    private val testRequest = LlmRequest(
-        systemPrompt = "You are a helpful assistant",
-        userPrompt = "Test prompt",
-        context = LlmContext(previousMessages = listOf("Previous message"), currentSummary = "Current summary"),
-        model = "gpt-3.5-turbo" // Or appropriate model for Anthropic
-    )
+    private val testRequest =
+        LlmRequest(
+            systemPrompt = "You are a helpful assistant",
+            userPrompt = "Test prompt",
+            context =
+            LlmContext(
+                previousMessages = listOf("Previous message"),
+                currentSummary = "Current summary"
+            ),
+            model = "gpt-3.5-turbo" // Or appropriate model for Anthropic
+        )
 
     @Test
     fun `OpenAI client integration test`(): Unit = runBlocking {
@@ -60,8 +69,12 @@ class LlmClientIntegrationTest : BaseIntegrationTest() {
             post(urlPathMatching("/v1/chat/completions"))
                 .withHeader("Authorization", equalTo("Bearer YOUR_OPENAI_API_KEY"))
                 .willReturn(
-                    aResponse().withStatus(200).withHeader("Content-Type", "application/json")
-                        .withBody("""{"choices":[{"message":{"role":"assistant","content":"OpenAI response"}}]}""")
+                    aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody(
+                            """{"choices":[{"message":{"role":"assistant","content":"OpenAI response"}}]}"""
+                        )
                 )
         )
 
@@ -75,7 +88,9 @@ class LlmClientIntegrationTest : BaseIntegrationTest() {
             post(urlPathMatching("/v1/messages"))
                 .withHeader("x-api-key", equalTo("YOUR_ANTHROPIC_API_KEY"))
                 .willReturn(
-                    aResponse().withStatus(200).withHeader("Content-Type", "application/json")
+                    aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
                         .withBody("""{"content":[{"text":"Anthropic response"}]}""")
                 )
         )

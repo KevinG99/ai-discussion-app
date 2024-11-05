@@ -31,11 +31,12 @@ class OpenAiClientUnitTest {
         mockWebServer = MockWebServer()
         mockWebServer.start()
 
-        config = OpenAiConfig(
+        config =
+            OpenAiConfig(
             apiKey = "test-api-key",
             timeoutSeconds = 10,
-            apiUrl = mockWebServer.url("/").toString()
-        )
+                apiUrl = mockWebServer.url("/").toString()
+            )
 
         retryInterceptor = RetryInterceptor(3)
         objectMapper = ObjectMapper()
@@ -49,7 +50,8 @@ class OpenAiClientUnitTest {
 
     @Test
     fun `should successfully generate text`(): Unit = runBlocking {
-        val successResponse = """
+        val successResponse =
+            """
             {
                 "choices": [{
                     "message": {
@@ -59,7 +61,8 @@ class OpenAiClientUnitTest {
                     "finish_reason": "stop"
                 }]
             }
-        """.trimIndent()
+        """
+                .trimIndent()
 
         mockWebServer.enqueue(
             MockResponse()
@@ -81,24 +84,17 @@ class OpenAiClientUnitTest {
 
     @Test
     fun `should handle rate limit errors`(): Unit = runBlocking {
-        val rateLimitErrorResponse = """{"error": {"message": "Rate limit exceeded", "code": "rate_limit_exceeded"}}"""
-        mockWebServer.enqueue(
-            MockResponse()
-                .setResponseCode(429)
-                .setBody(rateLimitErrorResponse)
-        )
+        val rateLimitErrorResponse =
+            """{"error": {"message": "Rate limit exceeded", "code": "rate_limit_exceeded"}}"""
+        mockWebServer.enqueue(MockResponse().setResponseCode(429).setBody(rateLimitErrorResponse))
 
         val request = createValidRequest()
 
-        val exception = assertThatThrownBy {
-            runBlocking {
-                openAiClient.generateText(request)
-            }
-        }
+        val exception =
+            assertThatThrownBy { runBlocking { openAiClient.generateText(request) } }
             .isInstanceOf(LlmException.ApiError::class.java)
 
         assertThat(exception.message().contains("Rate limit exceeded"))
-
     }
 
     @Test
@@ -111,12 +107,8 @@ class OpenAiClientUnitTest {
 
         val request = createValidRequest()
 
-        val exception = assertThatThrownBy {
-            runBlocking {
-                openAiClient.generateText(request)
-            }
-        }
-
+        val exception =
+            assertThatThrownBy { runBlocking { openAiClient.generateText(request) } }
             .isInstanceOf(LlmException.ApiError::class.java)
         assertThat(exception.message().contains("Failed to parse OpenAI response"))
     }
@@ -124,18 +116,13 @@ class OpenAiClientUnitTest {
     @Test
     fun `should handle server errors with retry`(): Unit = runBlocking {
         repeat(3) {
-            mockWebServer.enqueue(
-                MockResponse().setResponseCode(HttpURLConnection.HTTP_INTERNAL_ERROR)
-            )
+            mockWebServer.enqueue(MockResponse().setResponseCode(HttpURLConnection.HTTP_INTERNAL_ERROR))
         }
 
         val request = createValidRequest()
 
-        val exception = assertThatThrownBy {
-            runBlocking {
-                openAiClient.generateText(request)
-            }
-        }
+        val exception =
+            assertThatThrownBy { runBlocking { openAiClient.generateText(request) } }
             .isInstanceOf(LlmException.ApiError::class.java)
         assertThat(exception.message().contains("API Error (500): Server error"))
     }
@@ -143,30 +130,24 @@ class OpenAiClientUnitTest {
     @Test
     fun `should handle network errors with retry`(): Unit = runBlocking {
         repeat(3) {
-            mockWebServer.enqueue(
-                MockResponse().setResponseCode(HttpURLConnection.HTTP_UNAVAILABLE)
-            )
+            mockWebServer.enqueue(MockResponse().setResponseCode(HttpURLConnection.HTTP_UNAVAILABLE))
         }
 
         val request = createValidRequest()
 
-        val exception = assertThatThrownBy {
-            runBlocking {
-                openAiClient.generateText(request)
-            }
-        }
+        val exception =
+            assertThatThrownBy { runBlocking { openAiClient.generateText(request) } }
             .isInstanceOf(LlmException.ApiError::class.java)
         assertThat(exception.message().contains("Server error"))
     }
-
 
     private fun createValidRequest(): LlmRequest {
         return LlmRequest(
             systemPrompt = "You are a helpful assistant",
             userPrompt = "Test prompt",
-            context = LlmContext(
-                previousMessages = listOf("Previous message"),
-                currentSummary = "Current summary"
+            context =
+            LlmContext(
+                previousMessages = listOf("Previous message"), currentSummary = "Current summary"
             ),
             model = "gpt-4"
         )
