@@ -12,7 +12,7 @@ import java.util.concurrent.CompletableFuture
 class DiscussionAgentContextResource(private val queryGateway: QueryGateway) {
     
     @CrossOrigin
-    @GetMapping("/discussions/{discussionId}/context")
+    @GetMapping("/discussions/context/{discussionId}")
     fun getDiscussionContext(
         @PathVariable discussionId: UUID,
         @RequestParam topic: String

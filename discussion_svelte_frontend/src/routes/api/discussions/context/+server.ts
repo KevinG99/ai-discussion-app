@@ -3,14 +3,8 @@ import { DiscussionParticipantsService } from '$lib/discussionparticipants/discu
 
 export const GET: ({ params, url }: { params: any; url: any }) => Promise<Response> = async ({ params, url }) => {
     try {
-        const topic = url.searchParams.get('topic');
-        if (!topic) {
-            return new Response('Topic is required', { status: 400 });
-        }
-
         const context = await DiscussionParticipantsService.getDiscussionContext(
-            params.discussionId,
-            topic
+            params.discussionId
         );
         return json(context);
     } catch (error) {

@@ -4,9 +4,9 @@ import { PRIVATE_DISCUSSION_API_BASE_URL } from '$env/static/private';
 const API_BASE_URL = PRIVATE_DISCUSSION_API_BASE_URL ?? 'http://localhost:8080';
 
 export class DiscussionParticipantsService {
-    static async getDiscussionContext(discussionId: string, topic: string): Promise<DiscussionContext> {
+    static async getDiscussionContext(discussionId: string): Promise<DiscussionContext> {
         const response = await fetch(
-            `${API_BASE_URL}/api/v1/discussions/${discussionId}/context?topic=${encodeURIComponent(topic)}`
+            `${API_BASE_URL}/api/v1/discussions/context/${discussionId}`,
         );
         
         if (!response.ok) {
