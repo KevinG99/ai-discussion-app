@@ -15,25 +15,23 @@ import java.util.concurrent.CompletableFuture
 @RestController
 @Tag(name = "LLM Types", description = "API endpoints for managing LLM types and configurations")
 class GatherLlmTypesResource(private val queryGateway: QueryGateway) {
-    private val logger = KotlinLogging.logger {}
+  private val logger = KotlinLogging.logger {}
 
-    @Operation(
-        summary = "Get available LLM types",
-        description =
-        "Returns a list of all available Language Model types with their configurations"
-    )
-    @ApiResponse(
-        responseCode = "200",
-        description = "Successfully retrieved LLM types",
-        content = [Content(mediaType = "application/json")]
-    )
-    @CrossOrigin
-    @GetMapping("/gatherLLMTypes")
-    fun getLlmTypes(): CompletableFuture<List<LlmTypeResponse>> {
-        logger.info { "Fetching available LLM types" }
-        return queryGateway.query(GatherLlmTypesQuery(), List::class.java)
-                as CompletableFuture<List<LlmTypeResponse>>
-    }
+  @Operation(
+      summary = "Get available LLM types",
+      description =
+          "Returns a list of all available Language Model types with their configurations")
+  @ApiResponse(
+      responseCode = "200",
+      description = "Successfully retrieved LLM types",
+      content = [Content(mediaType = "application/json")])
+  @CrossOrigin
+  @GetMapping("/gatherLLMTypes")
+  fun getLlmTypes(): CompletableFuture<List<LlmTypeResponse>> {
+    logger.info { "Fetching available LLM types" }
+    return queryGateway.query(GatherLlmTypesQuery(), List::class.java)
+        as CompletableFuture<List<LlmTypeResponse>>
+  }
 }
 
 data class LlmTypeResponse(

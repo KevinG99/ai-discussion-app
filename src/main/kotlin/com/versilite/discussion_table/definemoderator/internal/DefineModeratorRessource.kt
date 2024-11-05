@@ -12,23 +12,23 @@ data class DefineModeratorPayload(var moderatorId: UUID, var discussionId: UUID)
 @RestController
 class DefineModeratorRessource(private var commandGateway: CommandGateway) {
 
-    var logger = KotlinLogging.logger {}
+  var logger = KotlinLogging.logger {}
 
-    @CrossOrigin
-    @PostMapping("/debug/definemoderator")
-    fun processDebugCommand(
-        @RequestParam participantId: UUID,
-        @RequestParam discussionId: UUID
-    ): CompletableFuture<Any> {
-        return commandGateway.send(DefineModeratorCommand(participantId, discussionId))
-    }
+  @CrossOrigin
+  @PostMapping("/debug/definemoderator")
+  fun processDebugCommand(
+      @RequestParam participantId: UUID,
+      @RequestParam discussionId: UUID
+  ): CompletableFuture<Any> {
+    return commandGateway.send(DefineModeratorCommand(participantId, discussionId))
+  }
 
-    @CrossOrigin
-    @PostMapping("/definemoderator/{aggregateId}")
-    fun processCommand(
-        @PathVariable("aggregateId") aggregateId: UUID,
-        @RequestBody payload: DefineModeratorPayload
-    ): CompletableFuture<Any> {
-        return commandGateway.send(DefineModeratorCommand(payload.moderatorId, payload.discussionId))
-    }
+  @CrossOrigin
+  @PostMapping("/definemoderator/{aggregateId}")
+  fun processCommand(
+      @PathVariable("aggregateId") aggregateId: UUID,
+      @RequestBody payload: DefineModeratorPayload
+  ): CompletableFuture<Any> {
+    return commandGateway.send(DefineModeratorCommand(payload.moderatorId, payload.discussionId))
+  }
 }

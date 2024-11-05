@@ -16,36 +16,32 @@ data class DecideDiscussionFormatPayload(
 @RestController
 class DecideDiscussionFormatRessource(private var commandGateway: CommandGateway) {
 
-    var logger = KotlinLogging.logger {}
+  var logger = KotlinLogging.logger {}
 
-    @CrossOrigin
-    @PostMapping("/debug/decidediscussionformat")
-    fun processDebugCommand(
-        @RequestParam discussionFormat: String,
-        @RequestParam turnOrderRules: List<String>,
-        @RequestParam discussionId: UUID
-    ): CompletableFuture<Any> {
-        return commandGateway.send(
-            DecideDiscussionFormatCommand(
-                discussionFormat = discussionFormat,
-                turnOrderRules = turnOrderRules,
-                discussionId = discussionId
-            )
-        )
-    }
+  @CrossOrigin
+  @PostMapping("/debug/decidediscussionformat")
+  fun processDebugCommand(
+      @RequestParam discussionFormat: String,
+      @RequestParam turnOrderRules: List<String>,
+      @RequestParam discussionId: UUID
+  ): CompletableFuture<Any> {
+    return commandGateway.send(
+        DecideDiscussionFormatCommand(
+            discussionFormat = discussionFormat,
+            turnOrderRules = turnOrderRules,
+            discussionId = discussionId))
+  }
 
-    @CrossOrigin
-    @PostMapping("/decidediscussionformat/{aggregateId}")
-    fun processCommand(
-        @PathVariable("aggregateId") aggregateId: UUID,
-        @RequestBody payload: DecideDiscussionFormatPayload
-    ): CompletableFuture<Any> {
-        return commandGateway.send(
-            DecideDiscussionFormatCommand(
-                discussionFormat = payload.discussionFormat,
-                turnOrderRules = payload.turnOrderRules,
-                discussionId = payload.discussionId
-            )
-        )
-    }
+  @CrossOrigin
+  @PostMapping("/decidediscussionformat/{aggregateId}")
+  fun processCommand(
+      @PathVariable("aggregateId") aggregateId: UUID,
+      @RequestBody payload: DecideDiscussionFormatPayload
+  ): CompletableFuture<Any> {
+    return commandGateway.send(
+        DecideDiscussionFormatCommand(
+            discussionFormat = payload.discussionFormat,
+            turnOrderRules = payload.turnOrderRules,
+            discussionId = payload.discussionId))
+  }
 }

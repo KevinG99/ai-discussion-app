@@ -26,237 +26,198 @@ import java.util.*
 
 class AutomaticAiSatisfactionProcessorTest : BaseIntegrationTest() {
 
-    @Autowired
-    private lateinit var commandGateway: CommandGateway
+  @Autowired private lateinit var commandGateway: CommandGateway
 
-    @Autowired
-    private lateinit var streamAssertions: StreamAssertions
+  @Autowired private lateinit var streamAssertions: StreamAssertions
 
-    @MockkBean
-    private lateinit var satisfactionLlmService: SatisfactionLlmService
+  @MockkBean private lateinit var satisfactionLlmService: SatisfactionLlmService
 
-    @MockkBean
-    private lateinit var summaryLlmService: SummaryLlmService
+  @MockkBean private lateinit var summaryLlmService: SummaryLlmService
 
-    @BeforeEach
-    fun setUp() {
-        coEvery { summaryLlmService.generateSummary(any(), any()) } returns "This is a summary"
+  @BeforeEach
+  fun setUp() {
+    coEvery { summaryLlmService.generateSummary(any(), any()) } returns "This is a summary"
+  }
+
+  @Test
+  fun `should handle failure in satisfaction assessment`() = runBlocking {
+    // Given
+    val discussionId = UUID.randomUUID()
+    val agentId = UUID.randomUUID()
+    val moderatorId = UUID.randomUUID()
+    val contribution = "This is an AI contribution"
+    val errorMessage = "Failed to assess satisfaction"
+
+    // Mock satisfaction assessment failure - note we're not matching specific system prompt
+    coEvery {
+      satisfactionLlmService.assessSatisfaction(
+          agentSystemPrompt = any(), // Use any() instead of specific value
+          contribution = contribution)
+    } throws RuntimeException(errorMessage)
+
+    // Register AI agent first
+    commandGateway.sendAndWait<Unit>(
+        RegisterAgentCommand(
+            aggregateId = agentId,
+            agent_name = "Test Agent",
+            system_prompt = "You are a helpful AI assistant"))
+
+    // Setup discussion
+    commandGateway.sendAndWait<Unit>(
+        SetupDiscussionCommand(discussionId = discussionId, topic = "Test Discussion"))
+
+    // Add participants
+    commandGateway.sendAndWait<Unit>(
+        AgentJoinsDiscussionCommand(discussionId = discussionId, participantId = agentId))
+    commandGateway.sendAndWait<Unit>(
+        HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = moderatorId))
+
+    // Define moderator
+    commandGateway.sendAndWait<Unit>(
+        DefineModeratorCommand(discussionId = discussionId, moderatorId = moderatorId))
+
+    // Complete first round
+    commandGateway.sendAndWait<Unit>(
+        ContributeToDiscussionCommand(
+            discussionId = discussionId,
+            participantId = moderatorId,
+            contribution = "First contribution"))
+    commandGateway.sendAndWait<Unit>(
+        ContributeToDiscussionCommand(
+            discussionId = discussionId,
+            participantId = agentId,
+            contribution = "Second contribution"))
+
+    awaitUntilAssserted {
+      streamAssertions.assertEvent(discussionId.toString()) { event ->
+        event is FirstRoundCompletedEvent
+      }
     }
 
-    @Test
-    fun `should handle failure in satisfaction assessment`() = runBlocking {
-        // Given
-        val discussionId = UUID.randomUUID()
-        val agentId = UUID.randomUUID()
-        val moderatorId = UUID.randomUUID()
-        val contribution = "This is an AI contribution"
-        val errorMessage = "Failed to assess satisfaction"
+    // When making a subsequent contribution
+    commandGateway.sendAndWait<Unit>(
+        ContributeToDiscussionCommand(
+            discussionId = discussionId, participantId = moderatorId, contribution = contribution))
 
-        // Mock satisfaction assessment failure - note we're not matching specific system prompt
-        coEvery {
-            satisfactionLlmService.assessSatisfaction(
-                agentSystemPrompt = any(), // Use any() instead of specific value
-                contribution = contribution
-            )
-        } throws RuntimeException(errorMessage)
+    // Then verify failure event is recorded
+    awaitUntilAssserted {
+      streamAssertions.assertEvent(discussionId.toString()) { event ->
+        event is SatisfactionAssessmentFailedEvent &&
+            event.discussionId == discussionId &&
+            event.participantId == agentId &&
+            event.errorMessage.contains(errorMessage)
+      }
+    }
+  }
 
-        // Register AI agent first
-        commandGateway.sendAndWait<Unit>(
-            RegisterAgentCommand(
-                aggregateId = agentId,
-                agent_name = "Test Agent",
-                system_prompt = "You are a helpful AI assistant"
-            )
-        )
+  @Test
+  fun `should silently continue for non-AI participants`() = runBlocking {
+    // Given
+    val discussionId = UUID.randomUUID()
+    val humanId = UUID.randomUUID()
+    val moderatorId = UUID.randomUUID()
+    val contribution = "This is a human contribution"
 
-        // Setup discussion
-        commandGateway.sendAndWait<Unit>(
-            SetupDiscussionCommand(discussionId = discussionId, topic = "Test Discussion")
-        )
+    // Setup discussion
+    commandGateway.sendAndWait<Unit>(
+        SetupDiscussionCommand(discussionId = discussionId, topic = "Test Discussion"))
 
-        // Add participants
-        commandGateway.sendAndWait<Unit>(
-            AgentJoinsDiscussionCommand(discussionId = discussionId, participantId = agentId)
-        )
-        commandGateway.sendAndWait<Unit>(
-            HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = moderatorId)
-        )
+    // Add participants
+    commandGateway.sendAndWait<Unit>(
+        HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = humanId))
+    commandGateway.sendAndWait<Unit>(
+        HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = moderatorId))
 
-        // Define moderator
-        commandGateway.sendAndWait<Unit>(
-            DefineModeratorCommand(discussionId = discussionId, moderatorId = moderatorId)
-        )
+    // Define moderator
+    commandGateway.sendAndWait<Unit>(
+        DefineModeratorCommand(discussionId = discussionId, moderatorId = moderatorId))
 
-        // Complete first round
-        commandGateway.sendAndWait<Unit>(
-            ContributeToDiscussionCommand(
-                discussionId = discussionId,
-                participantId = moderatorId,
-                contribution = "First contribution"
-            )
-        )
-        commandGateway.sendAndWait<Unit>(
-            ContributeToDiscussionCommand(
-                discussionId = discussionId,
-                participantId = agentId,
-                contribution = "Second contribution"
-            )
-        )
+    // Complete first round
+    commandGateway.sendAndWait<Unit>(
+        ContributeToDiscussionCommand(
+            discussionId = discussionId,
+            participantId = humanId,
+            contribution = "First contribution"))
 
-        awaitUntilAssserted {
-            streamAssertions.assertEvent(discussionId.toString()) { event ->
-                event is FirstRoundCompletedEvent
-            }
-        }
+    // Set next contributor
+    commandGateway.sendAndWait<Unit>(
+        SetNextContributorCommand(
+            discussionId = discussionId,
+            nextContributorId = moderatorId,
+            moderatorId = moderatorId))
 
-        // When making a subsequent contribution
-        commandGateway.sendAndWait<Unit>(
-            ContributeToDiscussionCommand(
-                discussionId = discussionId, participantId = moderatorId, contribution = contribution
-            )
-        )
+    // When making a subsequent contribution
+    commandGateway.sendAndWait<Unit>(
+        ContributeToDiscussionCommand(
+            discussionId = discussionId,
+            participantId = moderatorId,
+            contribution = "Second contribution"))
 
-        // Then verify failure event is recorded
-        awaitUntilAssserted {
-            streamAssertions.assertEvent(discussionId.toString()) { event ->
-                event is SatisfactionAssessmentFailedEvent &&
-                        event.discussionId == discussionId &&
-                        event.participantId == agentId &&
-                        event.errorMessage.contains(errorMessage)
-            }
-        }
+    awaitUntilAssserted {
+      streamAssertions.assertEvent(discussionId.toString()) { event ->
+        event is FirstRoundCompletedEvent
+      }
     }
 
-    @Test
-    fun `should silently continue for non-AI participants`() = runBlocking {
-        // Given
-        val discussionId = UUID.randomUUID()
-        val humanId = UUID.randomUUID()
-        val moderatorId = UUID.randomUUID()
-        val contribution = "This is a human contribution"
+    // Set next contributor
+    commandGateway.sendAndWait<Unit>(
+        SetNextContributorCommand(
+            discussionId = discussionId, nextContributorId = humanId, moderatorId = moderatorId))
 
-        // Setup discussion
-        commandGateway.sendAndWait<Unit>(
-            SetupDiscussionCommand(discussionId = discussionId, topic = "Test Discussion")
-        )
+    // When making a subsequent contribution
+    commandGateway.sendAndWait<Unit>(
+        ContributeToDiscussionCommand(
+            discussionId = discussionId, participantId = humanId, contribution = contribution))
 
-        // Add participants
-        commandGateway.sendAndWait<Unit>(
-            HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = humanId)
-        )
-        commandGateway.sendAndWait<Unit>(
-            HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = moderatorId)
-        )
-
-        // Define moderator
-        commandGateway.sendAndWait<Unit>(
-            DefineModeratorCommand(discussionId = discussionId, moderatorId = moderatorId)
-        )
-
-        // Complete first round
-        commandGateway.sendAndWait<Unit>(
-            ContributeToDiscussionCommand(
-                discussionId = discussionId,
-                participantId = humanId,
-                contribution = "First contribution"
-            )
-        )
-
-        // Set next contributor
-        commandGateway.sendAndWait<Unit>(
-            SetNextContributorCommand(
-                discussionId = discussionId,
-                nextContributorId = moderatorId,
-                moderatorId = moderatorId
-            )
-        )
-
-        // When making a subsequent contribution
-        commandGateway.sendAndWait<Unit>(
-            ContributeToDiscussionCommand(
-                discussionId = discussionId,
-                participantId = moderatorId,
-                contribution = "Second contribution"
-            )
-        )
-
-        awaitUntilAssserted {
-            streamAssertions.assertEvent(discussionId.toString()) { event ->
-                event is FirstRoundCompletedEvent
-            }
-        }
-
-        // Set next contributor
-        commandGateway.sendAndWait<Unit>(
-            SetNextContributorCommand(
-                discussionId = discussionId, nextContributorId = humanId, moderatorId = moderatorId
-            )
-        )
-
-        // When making a subsequent contribution
-        commandGateway.sendAndWait<Unit>(
-            ContributeToDiscussionCommand(
-                discussionId = discussionId, participantId = humanId, contribution = contribution
-            )
-        )
-
-        // Then verify no satisfaction events are recorded
-        awaitUntilAssserted {
-            streamAssertions.assertEvent(discussionId.toString()) { event ->
-                event !is ParticipantSatisfactionRecordedEvent &&
-                        event !is SatisfactionAssessmentFailedEvent
-            }
-        }
+    // Then verify no satisfaction events are recorded
+    awaitUntilAssserted {
+      streamAssertions.assertEvent(discussionId.toString()) { event ->
+        event !is ParticipantSatisfactionRecordedEvent &&
+            event !is SatisfactionAssessmentFailedEvent
+      }
     }
+  }
 
-    @Test
-    fun `should silently continue when not in first round`() = runBlocking {
-        // Given
-        val discussionId = UUID.randomUUID()
-        val agentId = UUID.randomUUID()
-        val moderatorId = UUID.randomUUID()
-        val contribution = "This is a contribution before first round completion"
+  @Test
+  fun `should silently continue when not in first round`() = runBlocking {
+    // Given
+    val discussionId = UUID.randomUUID()
+    val agentId = UUID.randomUUID()
+    val moderatorId = UUID.randomUUID()
+    val contribution = "This is a contribution before first round completion"
 
-        // Setup discussion
-        commandGateway.sendAndWait<Unit>(
-            SetupDiscussionCommand(discussionId = discussionId, topic = "Test Discussion")
-        )
+    // Setup discussion
+    commandGateway.sendAndWait<Unit>(
+        SetupDiscussionCommand(discussionId = discussionId, topic = "Test Discussion"))
 
-        // Register and configure AI agent
-        commandGateway.sendAndWait<Unit>(
-            RegisterAgentCommand(
-                aggregateId = agentId,
-                agent_name = "Test Agent",
-                system_prompt = "You are a helpful AI assistant"
-            )
-        )
+    // Register and configure AI agent
+    commandGateway.sendAndWait<Unit>(
+        RegisterAgentCommand(
+            aggregateId = agentId,
+            agent_name = "Test Agent",
+            system_prompt = "You are a helpful AI assistant"))
 
-        // Add participants
-        commandGateway.sendAndWait<Unit>(
-            AgentJoinsDiscussionCommand(discussionId = discussionId, participantId = agentId)
-        )
-        commandGateway.sendAndWait<Unit>(
-            HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = moderatorId)
-        )
+    // Add participants
+    commandGateway.sendAndWait<Unit>(
+        AgentJoinsDiscussionCommand(discussionId = discussionId, participantId = agentId))
+    commandGateway.sendAndWait<Unit>(
+        HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = moderatorId))
 
-        // Define moderator
-        commandGateway.sendAndWait<Unit>(
-            DefineModeratorCommand(discussionId = discussionId, moderatorId = moderatorId)
-        )
+    // Define moderator
+    commandGateway.sendAndWait<Unit>(
+        DefineModeratorCommand(discussionId = discussionId, moderatorId = moderatorId))
 
-        // When making a contribution (first round not complete)
-        commandGateway.sendAndWait<Unit>(
-            ContributeToDiscussionCommand(
-                discussionId = discussionId, participantId = agentId, contribution = contribution
-            )
-        )
+    // When making a contribution (first round not complete)
+    commandGateway.sendAndWait<Unit>(
+        ContributeToDiscussionCommand(
+            discussionId = discussionId, participantId = agentId, contribution = contribution))
 
-        // Then verify no satisfaction events are recorded
-        awaitUntilAssserted {
-            streamAssertions.assertEvent(discussionId.toString()) { event ->
-                event !is ParticipantSatisfactionRecordedEvent &&
-                        event !is SatisfactionAssessmentFailedEvent
-            }
-        }
+    // Then verify no satisfaction events are recorded
+    awaitUntilAssserted {
+      streamAssertions.assertEvent(discussionId.toString()) { event ->
+        event !is ParticipantSatisfactionRecordedEvent &&
+            event !is SatisfactionAssessmentFailedEvent
+      }
     }
+  }
 }

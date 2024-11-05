@@ -14,48 +14,42 @@ import java.util.*
 
 class DiscussionDetailsReadModelTest : BaseIntegrationTest() {
 
-    @Autowired
-    private lateinit var commandGateway: CommandGateway
+  @Autowired private lateinit var commandGateway: CommandGateway
 
-    @Autowired
-    private lateinit var queryGateway: QueryGateway
+  @Autowired private lateinit var queryGateway: QueryGateway
 
-    @Test
-    fun `should track discussion details including topic and participants`() {
-        // Given
-        val discussionId = UUID.randomUUID()
-        val topic = "Test Discussion Topic"
-        val agentId = UUID.randomUUID()
-        val humanId = UUID.randomUUID()
+  @Test
+  fun `should track discussion details including topic and participants`() {
+    // Given
+    val discussionId = UUID.randomUUID()
+    val topic = "Test Discussion Topic"
+    val agentId = UUID.randomUUID()
+    val humanId = UUID.randomUUID()
 
-        // When setting up discussion
-        commandGateway.sendAndWait<Unit>(
-            SetupDiscussionCommand(discussionId = discussionId, topic = topic)
-        )
+    // When setting up discussion
+    commandGateway.sendAndWait<Unit>(
+        SetupDiscussionCommand(discussionId = discussionId, topic = topic))
 
-        // And agent joins
-        commandGateway.sendAndWait<Unit>(
-            AgentJoinsDiscussionCommand(participantId = agentId, discussionId = discussionId)
-        )
+    // And agent joins
+    commandGateway.sendAndWait<Unit>(
+        AgentJoinsDiscussionCommand(participantId = agentId, discussionId = discussionId))
 
-        // And human joins
-        commandGateway.sendAndWait<Unit>(
-            HumanJoinsDiscussionCommand(participantId = humanId, discussionId = discussionId)
-        )
+    // And human joins
+    commandGateway.sendAndWait<Unit>(
+        HumanJoinsDiscussionCommand(participantId = humanId, discussionId = discussionId))
 
-        // Then
-        awaitUntilAssserted {
-            val readModel =
-                queryGateway
-                    .query(
-                        DiscussionDetailsReadModelQuery(discussionId),
-                        DiscussionDetailsReadModel::class.java
-                    )
-                    .get()
+    // Then
+    awaitUntilAssserted {
+      val readModel =
+          queryGateway
+              .query(
+                  DiscussionDetailsReadModelQuery(discussionId),
+                  DiscussionDetailsReadModel::class.java)
+              .get()
 
-            assertThat(readModel.discussionId).isEqualTo(discussionId)
-            assertThat(readModel.topic).isEqualTo(topic)
-            assertThat(readModel.participants).containsAll(listOf(agentId, humanId)).hasSize(2)
-        }
+      assertThat(readModel.discussionId).isEqualTo(discussionId)
+      assertThat(readModel.topic).isEqualTo(topic)
+      assertThat(readModel.participants).containsAll(listOf(agentId, humanId)).hasSize(2)
     }
+  }
 }

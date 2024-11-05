@@ -18,44 +18,41 @@ class FirstRoundSummaryRequestProcessor(
     private val commandGateway: CommandGateway,
     private val queryGateway: QueryGateway
 ) : Processor {
-    private val logger = KotlinLogging.logger {}
+  private val logger = KotlinLogging.logger {}
 
-    @EventHandler
-    fun on(event: FirstRoundCompletedEvent) {
-        try {
-            logger.info {
-                "Requesting summary for completed first round of discussion ${event.discussionId}"
-            }
+  @EventHandler
+  fun on(event: FirstRoundCompletedEvent) {
+    try {
+      logger.info {
+        "Requesting summary for completed first round of discussion ${event.discussionId}"
+      }
 
-            val summaryData =
-                queryGateway
-                    .query(
-                        DiscussionSummaryRequestQuery(event.discussionId),
-                        DiscussionSummaryRequestData::class.java
-                    )
-                    .join()
+      val summaryData =
+          queryGateway
+              .query(
+                  DiscussionSummaryRequestQuery(event.discussionId),
+                  DiscussionSummaryRequestData::class.java)
+              .join()
 
-            if (summaryData.firstRoundContributorIds.isEmpty()) {
-                logger.warn { "No first round contributions found for discussion ${event.discussionId}" }
-                return
-            }
+      if (summaryData.firstRoundContributorIds.isEmpty()) {
+        logger.warn { "No first round contributions found for discussion ${event.discussionId}" }
+        return
+      }
 
-            commandGateway.send<Unit>(
-                RequestDiscussionSummaryCommand(
-                    summaryId = summaryData.summaryId,
-                    discussionId = event.discussionId,
-                    contributionIds = summaryData.firstRoundContributorIds,
-                    timeThresholdMs = 10000
-                )
-            )
+      commandGateway.send<Unit>(
+          RequestDiscussionSummaryCommand(
+              summaryId = summaryData.summaryId,
+              discussionId = event.discussionId,
+              contributionIds = summaryData.firstRoundContributorIds,
+              timeThresholdMs = 10000))
 
-            logger.info {
-                "Successfully requested summary for discussion ${event.discussionId} " +
-                        "with ${summaryData.firstRoundContributorIds.size} contributions"
-            }
-        } catch (e: Exception) {
-            logger.error(e) { "Failed to request summary for discussion ${event.discussionId}" }
-            throw e
-        }
+      logger.info {
+        "Successfully requested summary for discussion ${event.discussionId} " +
+            "with ${summaryData.firstRoundContributorIds.size} contributions"
+      }
+    } catch (e: Exception) {
+      logger.error(e) { "Failed to request summary for discussion ${event.discussionId}" }
+      throw e
     }
+  }
 }

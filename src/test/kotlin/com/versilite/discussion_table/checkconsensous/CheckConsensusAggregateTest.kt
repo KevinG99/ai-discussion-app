@@ -16,104 +16,104 @@ import java.util.*
 
 class CheckConsensusAggregateTest {
 
-    private lateinit var fixture: FixtureConfiguration<DiscussionAggregate>
+  private lateinit var fixture: FixtureConfiguration<DiscussionAggregate>
 
-    @BeforeEach
-    fun setUp() {
-        fixture = AggregateTestFixture(DiscussionAggregate::class.java)
-    }
+  @BeforeEach
+  fun setUp() {
+    fixture = AggregateTestFixture(DiscussionAggregate::class.java)
+  }
 
-    @Test
-    fun `Should reach consensus when all participants are satisfied`() {
-        // GIVEN
-        val events = mutableListOf<Event>()
-        val discussionId = UUID.randomUUID()
-        val participantId1 = UUID.randomUUID()
-        val participantId2 = UUID.randomUUID()
-        val topic = "Valid discussion topic"
+  @Test
+  fun `Should reach consensus when all participants are satisfied`() {
+    // GIVEN
+    val events = mutableListOf<Event>()
+    val discussionId = UUID.randomUUID()
+    val participantId1 = UUID.randomUUID()
+    val participantId2 = UUID.randomUUID()
+    val topic = "Valid discussion topic"
 
-        events.add(
-            RandomData.newInstance<DiscussionSetupEvent> {
-                this.discussionId = discussionId
-                this.topic = topic
-            })
-        events.add(
-            RandomData.newInstance<HumanJoinedEvent> {
-                this.participantId = participantId1
-                this.discussionId = discussionId
-            })
-        events.add(
-            RandomData.newInstance<HumanJoinedEvent> {
-                this.participantId = participantId2
-                this.discussionId = discussionId
-            })
-        events.add(
-            RandomData.newInstance<ParticipantSatisfactionRecordedEvent> {
-                this.participantId = participantId1
-                this.discussionId = discussionId
-                this.isSatisfied = true
-                this.reason = "Happy"
-            })
-        events.add(
-            RandomData.newInstance<ParticipantSatisfactionRecordedEvent> {
-                this.participantId = participantId2
-                this.discussionId = discussionId
-                this.isSatisfied = true
-                this.reason = "Happy"
-            })
+    events.add(
+        RandomData.newInstance<DiscussionSetupEvent> {
+          this.discussionId = discussionId
+          this.topic = topic
+        })
+    events.add(
+        RandomData.newInstance<HumanJoinedEvent> {
+          this.participantId = participantId1
+          this.discussionId = discussionId
+        })
+    events.add(
+        RandomData.newInstance<HumanJoinedEvent> {
+          this.participantId = participantId2
+          this.discussionId = discussionId
+        })
+    events.add(
+        RandomData.newInstance<ParticipantSatisfactionRecordedEvent> {
+          this.participantId = participantId1
+          this.discussionId = discussionId
+          this.isSatisfied = true
+          this.reason = "Happy"
+        })
+    events.add(
+        RandomData.newInstance<ParticipantSatisfactionRecordedEvent> {
+          this.participantId = participantId2
+          this.discussionId = discussionId
+          this.isSatisfied = true
+          this.reason = "Happy"
+        })
 
-        // WHEN
-        val command = RandomData.newInstance<CheckConsensusCommand> { this.discussionId = discussionId }
+    // WHEN
+    val command = RandomData.newInstance<CheckConsensusCommand> { this.discussionId = discussionId }
 
-        // THEN
-        fixture
-            .given(events)
-            .`when`(command)
-            .expectSuccessfulHandlerExecution()
-            .expectEvents(ConsensusReachedEvent(discussionId))
-    }
+    // THEN
+    fixture
+        .given(events)
+        .`when`(command)
+        .expectSuccessfulHandlerExecution()
+        .expectEvents(ConsensusReachedEvent(discussionId))
+  }
 
-    @Test
-    fun `Should fail when not all participants have recorded satisfaction`() {
-        // GIVEN
-        val events = mutableListOf<Event>()
-        val discussionId = UUID.randomUUID()
-        val participantId1 = UUID.randomUUID()
-        val participantId2 = UUID.randomUUID()
-        val topic = "Valid discussion topic"
+  @Test
+  fun `Should fail when not all participants have recorded satisfaction`() {
+    // GIVEN
+    val events = mutableListOf<Event>()
+    val discussionId = UUID.randomUUID()
+    val participantId1 = UUID.randomUUID()
+    val participantId2 = UUID.randomUUID()
+    val topic = "Valid discussion topic"
 
-        events.add(
-            RandomData.newInstance<DiscussionSetupEvent> {
-                this.discussionId = discussionId
-                this.topic = topic
-            })
-        events.add(
-            RandomData.newInstance<HumanJoinedEvent> {
-                this.participantId = participantId1
-                this.discussionId = discussionId
-            })
-        events.add(
-            RandomData.newInstance<HumanJoinedEvent> {
-                this.participantId = participantId2
-                this.discussionId = discussionId
-            })
-        events.add(
-            RandomData.newInstance<ParticipantSatisfactionRecordedEvent> {
-                this.participantId = participantId1
-                this.discussionId = discussionId
-                this.isSatisfied = true
-                this.reason = "Happy"
-            })
-        // participantId2 has not recorded satisfaction
+    events.add(
+        RandomData.newInstance<DiscussionSetupEvent> {
+          this.discussionId = discussionId
+          this.topic = topic
+        })
+    events.add(
+        RandomData.newInstance<HumanJoinedEvent> {
+          this.participantId = participantId1
+          this.discussionId = discussionId
+        })
+    events.add(
+        RandomData.newInstance<HumanJoinedEvent> {
+          this.participantId = participantId2
+          this.discussionId = discussionId
+        })
+    events.add(
+        RandomData.newInstance<ParticipantSatisfactionRecordedEvent> {
+          this.participantId = participantId1
+          this.discussionId = discussionId
+          this.isSatisfied = true
+          this.reason = "Happy"
+        })
+    // participantId2 has not recorded satisfaction
 
-        // WHEN
-        val command = RandomData.newInstance<CheckConsensusCommand> { this.discussionId = discussionId }
+    // WHEN
+    val command = RandomData.newInstance<CheckConsensusCommand> { this.discussionId = discussionId }
 
-        // THEN
-        fixture
-            .given(events)
-            .`when`(command)
-            .expectException(IllegalStateException::class.java)
-            .expectExceptionMessage("Not all participants have recorded their satisfaction")
-    }
+    // THEN
+    fixture
+        .given(events)
+        .`when`(command)
+        .expectException(IllegalStateException::class.java)
+        .expectExceptionMessage("Not all participants have recorded their satisfaction")
+  }
 }

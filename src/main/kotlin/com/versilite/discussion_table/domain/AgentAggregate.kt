@@ -5,7 +5,6 @@ import com.versilite.discussion_table.domain.commands.registeragent.RegisterAgen
 import com.versilite.discussion_table.events.AgentRegisteredEvent
 import com.versilite.discussion_table.events.LlmTypeConfiguredEvent
 import com.versilite.discussion_table.gatherLLMTypes.LlmTypeService
-import java.util.*
 import org.axonframework.commandhandling.CommandHandler
 import org.axonframework.eventsourcing.EventSourcingHandler
 import org.axonframework.modelling.command.AggregateCreationPolicy
@@ -13,6 +12,7 @@ import org.axonframework.modelling.command.AggregateIdentifier
 import org.axonframework.modelling.command.AggregateLifecycle
 import org.axonframework.modelling.command.CreationPolicy
 import org.axonframework.spring.stereotype.Aggregate
+import java.util.*
 
 @Aggregate
 class AgentAggregate {
@@ -50,8 +50,8 @@ class AgentAggregate {
   fun handle(command: ConfigureLlmTypeCommand, llmTypeService: LlmTypeService) {
     require(isRegistered) { "Agent must be registered before configuring LLM type" }
 
-      // Validate LLM type using the service
-      val llmType = llmTypeService.validateAndGetLlmType(command.llmType)
+    // Validate LLM type using the service
+    val llmType = llmTypeService.validateAndGetLlmType(command.llmType)
 
     AggregateLifecycle.apply(
         LlmTypeConfiguredEvent(
@@ -59,13 +59,11 @@ class AgentAggregate {
             llmType = command.llmType,
             provider = llmType.provider,
             modelName = llmType.modelName,
-            maxTokens = llmType.maxTokens
-        )
-    )
+            maxTokens = llmType.maxTokens))
   }
 
   @EventSourcingHandler
   fun on(event: LlmTypeConfiguredEvent) {
-      // we don't need to do anything here yet
+    // we don't need to do anything here yet
   }
 }

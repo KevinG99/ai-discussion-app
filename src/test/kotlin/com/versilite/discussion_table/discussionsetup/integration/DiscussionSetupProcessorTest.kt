@@ -13,20 +13,18 @@ import java.util.*
 
 /**  */
 class DiscussionSetupProcessorTest : BaseIntegrationTest() {
-  @Autowired
-  private lateinit var commandGateway: CommandGateway
+  @Autowired private lateinit var commandGateway: CommandGateway
 
-  @Autowired
-  private lateinit var streamAssertions: StreamAssertions
+  @Autowired private lateinit var streamAssertions: StreamAssertions
 
   @Test
   fun `Discussion Setup Processor Test`() {
     val discussionId = UUID.randomUUID()
 
     var provideTopicCommand =
-      RandomData.newInstance<ProvideTopicCommand> {
-        this.discussionId = discussionId
-        this.topic = "Test Topic"
+        RandomData.newInstance<ProvideTopicCommand> {
+          this.discussionId = discussionId
+          this.topic = "Test Topic"
         }
 
     commandGateway.sendAndWait<Any>(provideTopicCommand)

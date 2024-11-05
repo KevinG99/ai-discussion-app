@@ -14,36 +14,32 @@ import org.springframework.boot.test.mock.mockito.MockBean
 import java.util.*
 
 class InitiateDiscussionSummaryProcessorTest : BaseIntegrationTest() {
-    @Autowired
-    private lateinit var commandGateway: CommandGateway
+  @Autowired private lateinit var commandGateway: CommandGateway
 
-    @Autowired
-    private lateinit var streamAssertions: StreamAssertions
+  @Autowired private lateinit var streamAssertions: StreamAssertions
 
-    @MockBean
-    private lateinit var idGenerator: IdGenerator
+  @MockBean private lateinit var idGenerator: IdGenerator
 
-    @Test
-    fun `should initiate discussion summary when discussion is setup`() {
-        // Given
-        val discussionId = UUID.randomUUID()
-        val summaryId = UUID.randomUUID()
-        val topic = "Test Discussion"
+  @Test
+  fun `should initiate discussion summary when discussion is setup`() {
+    // Given
+    val discussionId = UUID.randomUUID()
+    val summaryId = UUID.randomUUID()
+    val topic = "Test Discussion"
 
-        `when`(idGenerator.generateId()).thenReturn(summaryId)
+    `when`(idGenerator.generateId()).thenReturn(summaryId)
 
-        // When
-        commandGateway.sendAndWait<Unit>(
-            SetupDiscussionCommand(discussionId = discussionId, topic = topic)
-        )
+    // When
+    commandGateway.sendAndWait<Unit>(
+        SetupDiscussionCommand(discussionId = discussionId, topic = topic))
 
-        // Then verify DiscussionSummaryInitiatedEvent was emitted
-        awaitUntilAssserted {
-            streamAssertions.assertEvent(summaryId.toString()) { event ->
-                event is DiscussionSummaryInitiatedEvent &&
-                        event.discussionId == discussionId &&
-                        event.summaryId == summaryId
-            }
-        }
+    // Then verify DiscussionSummaryInitiatedEvent was emitted
+    awaitUntilAssserted {
+      streamAssertions.assertEvent(summaryId.toString()) { event ->
+        event is DiscussionSummaryInitiatedEvent &&
+            event.discussionId == discussionId &&
+            event.summaryId == summaryId
+      }
     }
+  }
 }

@@ -16,28 +16,24 @@ import org.springframework.stereotype.Component
 @Component
 @DisallowReplay
 class DiscussionSetupProcessor : Processor {
-    private val logger = KotlinLogging.logger {}
+  private val logger = KotlinLogging.logger {}
 
-    @Autowired
-    private lateinit var commandGateway: CommandGateway
+  @Autowired private lateinit var commandGateway: CommandGateway
 
-    @Autowired
-    private lateinit var queryGateway: QueryGateway
+  @Autowired private lateinit var queryGateway: QueryGateway
 
-    @EventHandler
-    fun on(event: TopicProvidedEvent) {
-        logger.info { "Processing TopicProvidedEvent for discussion ${event.discussionId}" }
-        queryGateway
-            .query(
+  @EventHandler
+  fun on(event: TopicProvidedEvent) {
+    logger.info { "Processing TopicProvidedEvent for discussion ${event.discussionId}" }
+    queryGateway
+        .query(
             ExistingOpenTopicsReadModelQuery(event.discussionId),
-                ExistingOpenTopicsReadModel::class.java
-            )
-            .thenAccept { result ->
-                result?.let {
-                    commandGateway.send<SetupDiscussionCommand>(
-                        SetupDiscussionCommand(topic = it.topic, discussionId = it.discussionId)
-                    )
-                }
+            ExistingOpenTopicsReadModel::class.java)
+        .thenAccept { result ->
+          result?.let {
+            commandGateway.send<SetupDiscussionCommand>(
+                SetupDiscussionCommand(topic = it.topic, discussionId = it.discussionId))
+          }
         }
-    }
+  }
 }

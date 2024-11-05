@@ -18,95 +18,93 @@ import java.util.concurrent.ExecutionException
 
 class AvailableAgentsReadModelTest : BaseIntegrationTest() {
 
-    @Autowired
-    private lateinit var commandGateway: CommandGateway
+  @Autowired private lateinit var commandGateway: CommandGateway
 
-    @Autowired
-    private lateinit var queryGateway: QueryGateway
+  @Autowired private lateinit var queryGateway: QueryGateway
 
-    @Test
-    fun `should create available agent`() {
-        // Given
-        val aggregateId = UUID.randomUUID()
+  @Test
+  fun `should create available agent`() {
+    // Given
+    val aggregateId = UUID.randomUUID()
 
-        val registerCommand =
-            RandomData.newInstance<RegisterAgentCommand> {
-                this.aggregateId = aggregateId
-                this.agent_name = "Test_Agent"
-                this.system_prompt = "Test system prompt"
+    val registerCommand =
+        RandomData.newInstance<RegisterAgentCommand> {
+          this.aggregateId = aggregateId
+          this.agent_name = "Test_Agent"
+          this.system_prompt = "Test system prompt"
         }
 
-        // When registering the agent
-        commandGateway.sendAndWait<Unit>(registerCommand)
+    // When registering the agent
+    commandGateway.sendAndWait<Unit>(registerCommand)
 
-        // Then verify registration
-        awaitUntilAssserted {
-            val readModel =
-                queryGateway.query(AgentQuery(aggregateId), AvailableAgentsReadModel::class.java)
+    // Then verify registration
+    awaitUntilAssserted {
+      val readModel =
+          queryGateway.query(AgentQuery(aggregateId), AvailableAgentsReadModel::class.java)
 
-            assertThat(readModel.get().data.aggregateId).isEqualTo(aggregateId)
-            assertThat(readModel.get().data.agent_name).isEqualTo(registerCommand.agent_name)
-            assertThat(readModel.get().data.system_prompt).isEqualTo(registerCommand.system_prompt)
+      assertThat(readModel.get().data.aggregateId).isEqualTo(aggregateId)
+      assertThat(readModel.get().data.agent_name).isEqualTo(registerCommand.agent_name)
+      assertThat(readModel.get().data.system_prompt).isEqualTo(registerCommand.system_prompt)
+    }
+  }
+
+  @Test
+  fun `should update available agent with LLM configuration`() {
+    // Given
+    val aggregateId = UUID.randomUUID()
+
+    val registerCommand =
+        RandomData.newInstance<RegisterAgentCommand> {
+          this.aggregateId = aggregateId
+          this.agent_name = "Test_Agent"
+          this.system_prompt = "Test system prompt"
         }
+
+    // First register the agent
+    commandGateway.sendAndWait<Unit>(registerCommand)
+
+    // Wait for the agent to be registered
+    awaitUntilAssserted {
+      val readModel =
+          queryGateway.query(AgentQuery(aggregateId), AvailableAgentsReadModel::class.java)
+
+      assertThat(readModel.get().data.aggregateId).isEqualTo(aggregateId)
+      assertThat(readModel.get().data.agent_name).isEqualTo(registerCommand.agent_name)
+      assertThat(readModel.get().data.system_prompt).isEqualTo(registerCommand.system_prompt)
     }
 
-    @Test
-    fun `should update available agent with LLM configuration`() {
-        // Given
-        val aggregateId = UUID.randomUUID()
+    // When configuring LLM
+    val configureLLMCommand =
+        ConfigureLlmTypeCommand(aggregateId = aggregateId, llmType = "GPT_4_TURBO")
 
-        val registerCommand =
-            RandomData.newInstance<RegisterAgentCommand> {
-                this.aggregateId = aggregateId
-                this.agent_name = "Test_Agent"
-                this.system_prompt = "Test system prompt"
-        }
+    commandGateway.sendAndWait<Unit>(configureLLMCommand)
 
-        // First register the agent
-        commandGateway.sendAndWait<Unit>(registerCommand)
+    // Then verify LLM configuration
+    awaitUntilAssserted {
+      val readModel =
+          queryGateway.query(AgentQuery(aggregateId), AvailableAgentsReadModel::class.java).get()
 
-        // Wait for the agent to be registered
-        awaitUntilAssserted {
-            val readModel =
-                queryGateway.query(AgentQuery(aggregateId), AvailableAgentsReadModel::class.java)
-
-            assertThat(readModel.get().data.aggregateId).isEqualTo(aggregateId)
-            assertThat(readModel.get().data.agent_name).isEqualTo(registerCommand.agent_name)
-            assertThat(readModel.get().data.system_prompt).isEqualTo(registerCommand.system_prompt)
-        }
-
-        // When configuring LLM
-        val configureLLMCommand =
-            ConfigureLlmTypeCommand(aggregateId = aggregateId, llmType = "GPT_4_TURBO")
-
-        commandGateway.sendAndWait<Unit>(configureLLMCommand)
-
-        // Then verify LLM configuration
-        awaitUntilAssserted {
-            val readModel =
-                queryGateway.query(AgentQuery(aggregateId), AvailableAgentsReadModel::class.java).get()
-
-            //            assertThat(readModel.data.provider).isEqualTo("OPENAI")
-            //            assertThat(readModel.data.modelName).isEqualTo("gpt-4-turbo-preview")
-            assertThat(readModel.data.maxTokens).isEqualTo(128000)
-            // Verify original data is still present
-            assertThat(readModel.data.agent_name).isEqualTo(registerCommand.agent_name)
-            assertThat(readModel.data.system_prompt).isEqualTo(registerCommand.system_prompt)
-        }
+      //            assertThat(readModel.data.provider).isEqualTo("OPENAI")
+      //            assertThat(readModel.data.modelName).isEqualTo("gpt-4-turbo-preview")
+      assertThat(readModel.data.maxTokens).isEqualTo(128000)
+      // Verify original data is still present
+      assertThat(readModel.data.agent_name).isEqualTo(registerCommand.agent_name)
+      assertThat(readModel.data.system_prompt).isEqualTo(registerCommand.system_prompt)
     }
+  }
 
-    @Test
-    fun `should throw exception for non-existent agent`() {
-        // Given
-        val nonExistentId = UUID.randomUUID()
+  @Test
+  fun `should throw exception for non-existent agent`() {
+    // Given
+    val nonExistentId = UUID.randomUUID()
 
-        // When & Then
-        val exception =
-            assertThrows<ExecutionException> {
-                queryGateway.query(AgentQuery(nonExistentId), AvailableAgentsReadModel::class.java).get()
+    // When & Then
+    val exception =
+        assertThrows<ExecutionException> {
+          queryGateway.query(AgentQuery(nonExistentId), AvailableAgentsReadModel::class.java).get()
         }
 
-        assertThat(exception.cause).isInstanceOf(IllegalStateException::class.java)
-        assertThat(exception.cause?.message).isEqualTo("Agent not found with ID: $nonExistentId")
-    }
+    assertThat(exception.cause).isInstanceOf(IllegalStateException::class.java)
+    assertThat(exception.cause?.message).isEqualTo("Agent not found with ID: $nonExistentId")
+  }
 }

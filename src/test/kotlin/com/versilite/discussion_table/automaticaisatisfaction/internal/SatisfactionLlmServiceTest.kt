@@ -11,93 +11,90 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 
 class SatisfactionLlmServiceTest {
-    private lateinit var llmClientFactory: LlmClientFactory
-    private lateinit var llmClient: LlmService
-    private lateinit var satisfactionLlmService: SatisfactionLlmService
+  private lateinit var llmClientFactory: LlmClientFactory
+  private lateinit var llmClient: LlmService
+  private lateinit var satisfactionLlmService: SatisfactionLlmService
 
-    @BeforeEach
-    fun setUp() {
-        llmClient = mockk()
-        llmClientFactory = mockk()
-        coEvery { llmClientFactory.getClient(any()) } returns llmClient
-        satisfactionLlmService = SatisfactionLlmService(llmClientFactory)
-    }
+  @BeforeEach
+  fun setUp() {
+    llmClient = mockk()
+    llmClientFactory = mockk()
+    coEvery { llmClientFactory.getClient(any()) } returns llmClient
+    satisfactionLlmService = SatisfactionLlmService(llmClientFactory)
+  }
 
-    @Test
-    fun `should assess satisfaction successfully`(): Unit = runBlocking {
-        // given
-        val systemPrompt = "You are a helpful assistant"
-        val contribution = "This is a great contribution"
-        val expectedResponse =
-            """
+  @Test
+  fun `should assess satisfaction successfully`(): Unit = runBlocking {
+    // given
+    val systemPrompt = "You are a helpful assistant"
+    val contribution = "This is a great contribution"
+    val expectedResponse =
+        """
             {
                 "isSatisfied": true,
                 "reason": "The contribution was insightful and relevant"
             }
         """
-                .trimIndent()
+            .trimIndent()
 
-        val requestSlot = slot<LlmRequest>()
-        coEvery { llmClient.generateText(capture(requestSlot)) } returns expectedResponse
+    val requestSlot = slot<LlmRequest>()
+    coEvery { llmClient.generateText(capture(requestSlot)) } returns expectedResponse
 
-        // when
-        val result =
-            satisfactionLlmService.assessSatisfaction(
-                agentSystemPrompt = systemPrompt, contribution = contribution
-            )
+    // when
+    val result =
+        satisfactionLlmService.assessSatisfaction(
+            agentSystemPrompt = systemPrompt, contribution = contribution)
 
-        // then
-        Assertions.assertThat(result.isSatisfied).isTrue()
-        Assertions.assertThat(result.reason).isEqualTo("The contribution was insightful and relevant")
+    // then
+    Assertions.assertThat(result.isSatisfied).isTrue()
+    Assertions.assertThat(result.reason).isEqualTo("The contribution was insightful and relevant")
 
-        // Verify request content
-        val capturedRequest = requestSlot.captured
-        Assertions.assertThat(capturedRequest.systemPrompt).contains("assessing your satisfaction")
-        Assertions.assertThat(capturedRequest.userPrompt).contains(systemPrompt)
-        Assertions.assertThat(capturedRequest.userPrompt).contains(contribution)
-        Assertions.assertThat(capturedRequest.model).isEqualTo(LlmType.GPT_4_TURBO.modelName)
+    // Verify request content
+    val capturedRequest = requestSlot.captured
+    Assertions.assertThat(capturedRequest.systemPrompt).contains("assessing your satisfaction")
+    Assertions.assertThat(capturedRequest.userPrompt).contains(systemPrompt)
+    Assertions.assertThat(capturedRequest.userPrompt).contains(contribution)
+    Assertions.assertThat(capturedRequest.model).isEqualTo(LlmType.GPT_4_TURBO.modelName)
+  }
+
+  @Test
+  fun `should handle invalid JSON response`(): Unit = runBlocking {
+    // given
+    val systemPrompt = "You are a helpful assistant"
+    val contribution = "This is a contribution"
+
+    coEvery { llmClient.generateText(any()) } returns "Invalid JSON response"
+
+    // when/then
+    assertThrows<LlmException.ValidationError> {
+      satisfactionLlmService.assessSatisfaction(
+          agentSystemPrompt = systemPrompt, contribution = contribution)
     }
+  }
 
-    @Test
-    fun `should handle invalid JSON response`(): Unit = runBlocking {
-        // given
-        val systemPrompt = "You are a helpful assistant"
-        val contribution = "This is a contribution"
-
-        coEvery { llmClient.generateText(any()) } returns "Invalid JSON response"
-
-        // when/then
-        assertThrows<LlmException.ValidationError> {
-            satisfactionLlmService.assessSatisfaction(
-                agentSystemPrompt = systemPrompt, contribution = contribution
-            )
-        }
-    }
-
-    @Test
-    fun `should use specified LLM type`(): Unit = runBlocking {
-        // given
-        val systemPrompt = "You are a helpful assistant"
-        val contribution = "Test contribution"
-        val customLlmType = LlmType.CLAUDE_3_SONNET
-        val validResponse =
-            """
+  @Test
+  fun `should use specified LLM type`(): Unit = runBlocking {
+    // given
+    val systemPrompt = "You are a helpful assistant"
+    val contribution = "Test contribution"
+    val customLlmType = LlmType.CLAUDE_3_SONNET
+    val validResponse =
+        """
             {
                 "isSatisfied": false,
                 "reason": "Test reason"
             }
         """
-                .trimIndent()
+            .trimIndent()
 
-        val requestSlot = slot<LlmRequest>()
-        coEvery { llmClient.generateText(capture(requestSlot)) } returns validResponse
+    val requestSlot = slot<LlmRequest>()
+    coEvery { llmClient.generateText(capture(requestSlot)) } returns validResponse
 
-        // when
-        satisfactionLlmService.assessSatisfaction(
-            agentSystemPrompt = systemPrompt, contribution = contribution, llmType = customLlmType
-        )
+    // when
+    satisfactionLlmService.assessSatisfaction(
+        agentSystemPrompt = systemPrompt, contribution = contribution, llmType = customLlmType)
 
-        // then
-        Assertions.assertThat(requestSlot.captured.model).isEqualTo(customLlmType.modelName)
-    }
+    // then
+    Assertions.assertThat(requestSlot.captured.model).isEqualTo(customLlmType.modelName)
+  }
 }

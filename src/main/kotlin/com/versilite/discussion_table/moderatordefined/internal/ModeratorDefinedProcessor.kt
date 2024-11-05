@@ -12,23 +12,20 @@ import org.springframework.stereotype.Component
 
 @Component
 class ModeratorDefinedProcessor : Processor {
-    private val logger = KotlinLogging.logger {}
+  private val logger = KotlinLogging.logger {}
 
-    @Autowired
-    private lateinit var commandGateway: CommandGateway
+  @Autowired private lateinit var commandGateway: CommandGateway
 
-    @EventHandler
-    @DisallowReplay
-    fun on(event: ModeratorDefinedEvent) {
-        logger.info { "Processing ModeratorDefinedEvent for discussion ${event.discussionId}" }
+  @EventHandler
+  @DisallowReplay
+  fun on(event: ModeratorDefinedEvent) {
+    logger.info { "Processing ModeratorDefinedEvent for discussion ${event.discussionId}" }
 
-        // When a moderator is defined/changed, they automatically become the next contributor
-        commandGateway.send<Unit>(
-            SetNextContributorCommand(
-                discussionId = event.discussionId,
-                nextContributorId = event.moderatorId,
-                moderatorId = event.moderatorId
-            )
-        )
-    }
+    // When a moderator is defined/changed, they automatically become the next contributor
+    commandGateway.send<Unit>(
+        SetNextContributorCommand(
+            discussionId = event.discussionId,
+            nextContributorId = event.moderatorId,
+            moderatorId = event.moderatorId))
+  }
 }

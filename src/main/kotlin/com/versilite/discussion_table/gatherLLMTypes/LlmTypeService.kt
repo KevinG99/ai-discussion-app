@@ -8,9 +8,9 @@ data class LlmTypeInfo(
 )
 
 interface LlmTypeService {
-    fun getAllLlmTypes(): List<LlmTypeInfo>
+  fun getAllLlmTypes(): List<LlmTypeInfo>
 
-    fun validateAndGetLlmType(name: String): LlmTypeInfo
+  fun validateAndGetLlmType(name: String): LlmTypeInfo
 
-    fun getAllLlmTypeNames(): List<String>
+  fun getAllLlmTypeNames(): List<String>
 }

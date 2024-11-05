@@ -24,76 +24,70 @@ class FirstRoundAiContributionProcessor(
     private val queryGateway: QueryGateway,
     private val contributionLlmService: ContributionLlmService
 ) {
-    private val logger = KotlinLogging.logger {}
+  private val logger = KotlinLogging.logger {}
 
-    @EventHandler
-    fun on(event: NextContributorSetEvent) {
-        try {
-            // Check if we're still in first round
-            val state =
-                queryGateway
-                    .query(
-                        ContributionStateQuery(event.discussionId),
-                        ContributionStateReadModel::class.java
-                    )
-                    .join()
+  @EventHandler
+  fun on(event: NextContributorSetEvent) {
+    try {
+      // Check if we're still in first round
+      val state =
+          queryGateway
+              .query(
+                  ContributionStateQuery(event.discussionId),
+                  ContributionStateReadModel::class.java)
+              .join()
 
-            if (state.isFirstRoundComplete) {
-                return // Let the subsequent processor handle it
-            }
+      if (state.isFirstRoundComplete) {
+        return // Let the subsequent processor handle it
+      }
 
-            // Check if next contributor is an AI agent
-            val agentDetails =
-                queryGateway
-                    .query(AgentQuery(event.nextContributorId), AvailableAgentsReadModel::class.java)
-                    .runCatching { join() }
-                    .getOrElse {
+      // Check if next contributor is an AI agent
+      val agentDetails =
+          queryGateway
+              .query(AgentQuery(event.nextContributorId), AvailableAgentsReadModel::class.java)
+              .runCatching { join() }
+              .getOrElse {
                 return
-                    }
+              }
 
-            // Get discussion details for topic
-            val discussionDetails =
-                queryGateway
-                    .query(
-                        DiscussionDetailsReadModelQuery(event.discussionId),
-                        DiscussionDetailsReadModel::class.java
-                    )
-                    .join()
+      // Get discussion details for topic
+      val discussionDetails =
+          queryGateway
+              .query(
+                  DiscussionDetailsReadModelQuery(event.discussionId),
+                  DiscussionDetailsReadModel::class.java)
+              .join()
 
-            // Generate AI contribution
-            val contribution = runBlocking {
-                contributionLlmService.generateContribution(
-                    agentSystemPrompt = agentDetails.data.system_prompt ?: "",
-                    discussionTopic = discussionDetails.topic ?: "",
-                    previousContributions = emptyList(), // First round has no previous contributions
-                    currentSummary = null // First round has no summary
-                )
-            }
-
-            // Submit the contribution
-            commandGateway.send<Unit>(
-                ContributeToDiscussionCommand(
-                    discussionId = event.discussionId,
-                    participantId = event.nextContributorId,
-                    contribution = contribution
-                )
+      // Generate AI contribution
+      val contribution = runBlocking {
+        contributionLlmService.generateContribution(
+            agentSystemPrompt = agentDetails.data.system_prompt ?: "",
+            discussionTopic = discussionDetails.topic ?: "",
+            previousContributions = emptyList(), // First round has no previous contributions
+            currentSummary = null // First round has no summary
             )
+      }
 
-            logger.info {
-                "Successfully generated and submitted first round AI contribution for discussion ${event.discussionId}"
-            }
-        } catch (e: Exception) {
-            logger.error(e) { "Failed to generate AI contribution for discussion ${event.discussionId}" }
+      // Submit the contribution
+      commandGateway.send<Unit>(
+          ContributeToDiscussionCommand(
+              discussionId = event.discussionId,
+              participantId = event.nextContributorId,
+              contribution = contribution))
 
-            // Send failure command
-            commandGateway.send<Unit>(
-                AiContributionFailedCommand(
-                    discussionId = event.discussionId,
-                    participantId = event.nextContributorId,
-                    errorMessage = e.message ?: "Unknown error occurred",
-                    isFirstRound = true
-                )
-            )
-        }
+      logger.info {
+        "Successfully generated and submitted first round AI contribution for discussion ${event.discussionId}"
+      }
+    } catch (e: Exception) {
+      logger.error(e) { "Failed to generate AI contribution for discussion ${event.discussionId}" }
+
+      // Send failure command
+      commandGateway.send<Unit>(
+          AiContributionFailedCommand(
+              discussionId = event.discussionId,
+              participantId = event.nextContributorId,
+              errorMessage = e.message ?: "Unknown error occurred",
+              isFirstRound = true))
     }
+  }
 }

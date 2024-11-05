@@ -14,12 +14,12 @@ class LlmClientFactoryImpl(
     private val anthropicClient: AnthropicClient,
     private val geminiClient: GeminiClient
 ) : LlmClientFactory {
-    override fun getClient(llmType: LlmType): LlmService {
-        return when (llmType.provider) {
-            "OPENAI" -> openAiClient
-            "ANTHROPIC" -> anthropicClient
-            "GOOGLE" -> geminiClient
-            else -> throw IllegalArgumentException("Unknown provider: ${llmType.provider}")
-        }
+  override fun getClient(llmType: LlmType): LlmService {
+    return when (llmType.provider) {
+      "OPENAI" -> openAiClient
+      "ANTHROPIC" -> anthropicClient
+      "GOOGLE" -> geminiClient
+      else -> throw IllegalArgumentException("Unknown provider: ${llmType.provider}")
     }
+  }
 }

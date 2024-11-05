@@ -12,69 +12,64 @@ import org.junit.jupiter.api.Test
 import java.util.*
 
 class FailSatisfactionCommandsAggregateTest {
-    private lateinit var fixture: FixtureConfiguration<DiscussionAggregate>
+  private lateinit var fixture: FixtureConfiguration<DiscussionAggregate>
 
-    @BeforeEach
-    fun setUp() {
-        fixture = AggregateTestFixture(DiscussionAggregate::class.java)
-    }
+  @BeforeEach
+  fun setUp() {
+    fixture = AggregateTestFixture(DiscussionAggregate::class.java)
+  }
 
-    @Test
-    fun `should record failure to assess satisfaction for valid participant`() {
-        // Given
-        val discussionId = UUID.randomUUID()
-        val participantId = UUID.randomUUID()
+  @Test
+  fun `should record failure to assess satisfaction for valid participant`() {
+    // Given
+    val discussionId = UUID.randomUUID()
+    val participantId = UUID.randomUUID()
 
-        val setupEvents =
-            listOf(
+    val setupEvents =
+        listOf(
             DiscussionSetupEvent(discussionId = discussionId, topic = "Test Topic"),
-                AgentJoinedEvent(discussionId = discussionId, participantId = participantId)
-            )
+            AgentJoinedEvent(discussionId = discussionId, participantId = participantId))
 
-        // When
-        val command =
-            FailSatisfactionAssesmentCommand(
+    // When
+    val command =
+        FailSatisfactionAssesmentCommand(
             discussionId = discussionId,
             participantId = participantId,
-                errorMessage = "The contribution was insightful"
-            )
+            errorMessage = "The contribution was insightful")
 
-        // Then
-        fixture
-            .given(setupEvents)
-            .`when`(command)
-            .expectSuccessfulHandlerExecution()
-            .expectEvents(
-                SatisfactionAssessmentFailedEvent(
-                    discussionId = discussionId,
-                    participantId = participantId,
-                    errorMessage = "The contribution was insightful"
-                )
-            )
-    }
+    // Then
+    fixture
+        .given(setupEvents)
+        .`when`(command)
+        .expectSuccessfulHandlerExecution()
+        .expectEvents(
+            SatisfactionAssessmentFailedEvent(
+                discussionId = discussionId,
+                participantId = participantId,
+                errorMessage = "The contribution was insightful"))
+  }
 
-    @Test
-    fun `should fail to record satisfaction for non-participant`() {
-        // Given
-        val discussionId = UUID.randomUUID()
-        val nonParticipantId = UUID.randomUUID()
+  @Test
+  fun `should fail to record satisfaction for non-participant`() {
+    // Given
+    val discussionId = UUID.randomUUID()
+    val nonParticipantId = UUID.randomUUID()
 
-        val setupEvents =
-            listOf(DiscussionSetupEvent(discussionId = discussionId, topic = "Test Topic"))
+    val setupEvents =
+        listOf(DiscussionSetupEvent(discussionId = discussionId, topic = "Test Topic"))
 
-        // When
-        val command =
-            FailSatisfactionAssesmentCommand(
+    // When
+    val command =
+        FailSatisfactionAssesmentCommand(
             discussionId = discussionId,
             participantId = nonParticipantId,
-                errorMessage = "The contribution was insightful"
-            )
+            errorMessage = "The contribution was insightful")
 
-        // Then
-        fixture
-            .given(setupEvents)
-            .`when`(command)
-            .expectException(IllegalArgumentException::class.java)
-            .expectExceptionMessage("Only participants can update their satisfaction state")
-    }
+    // Then
+    fixture
+        .given(setupEvents)
+        .`when`(command)
+        .expectException(IllegalArgumentException::class.java)
+        .expectExceptionMessage("Only participants can update their satisfaction state")
+  }
 }

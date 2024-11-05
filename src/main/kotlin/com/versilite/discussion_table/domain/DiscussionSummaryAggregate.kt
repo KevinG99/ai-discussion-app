@@ -19,99 +19,90 @@ import java.util.*
 
 @Aggregate
 class DiscussionSummaryAggregate() {
-    @AggregateIdentifier
-    lateinit var summaryId: UUID
-    lateinit var discussionId: UUID
+  @AggregateIdentifier lateinit var summaryId: UUID
+  lateinit var discussionId: UUID
 
-    private var lastSummaryTimestamp: Long = 0
-    private var isGenerating: Boolean = false
-    private val summarizedContributions = mutableSetOf<UUID>()
+  private var lastSummaryTimestamp: Long = 0
+  private var isGenerating: Boolean = false
+  private val summarizedContributions = mutableSetOf<UUID>()
 
-    @CommandHandler
-    fun handle(command: RequestDiscussionSummaryCommand) {
-        // Validate time threshold
-        require(command.timeThresholdMs > 0) { "Time threshold must be positive" }
-        require(command.contributionIds.isNotEmpty()) { "Contribution set cannot be empty" }
+  @CommandHandler
+  fun handle(command: RequestDiscussionSummaryCommand) {
+    // Validate time threshold
+    require(command.timeThresholdMs > 0) { "Time threshold must be positive" }
+    require(command.contributionIds.isNotEmpty()) { "Contribution set cannot be empty" }
 
-        // Only allow one summary generation at a time
-        check(!isGenerating) { "Summary generation already in progress" }
+    // Only allow one summary generation at a time
+    check(!isGenerating) { "Summary generation already in progress" }
 
-        // Check if we need a new summary based on time or unsummarized contributions
-        val hasNewContributions = command.contributionIds.any { it !in summarizedContributions }
-        val timeThresholdExceeded =
-            System.currentTimeMillis() - lastSummaryTimestamp >= command.timeThresholdMs
+    // Check if we need a new summary based on time or unsummarized contributions
+    val hasNewContributions = command.contributionIds.any { it !in summarizedContributions }
+    val timeThresholdExceeded =
+        System.currentTimeMillis() - lastSummaryTimestamp >= command.timeThresholdMs
 
-        if (hasNewContributions || timeThresholdExceeded) {
-            AggregateLifecycle.apply(
-                DiscussionSummaryRequestedEvent(
-                    summaryId = command.summaryId,
-                    discussionId = command.discussionId,
-                    contributionIds = command.contributionIds
-                )
-            )
-        }
+    if (hasNewContributions || timeThresholdExceeded) {
+      AggregateLifecycle.apply(
+          DiscussionSummaryRequestedEvent(
+              summaryId = command.summaryId,
+              discussionId = command.discussionId,
+              contributionIds = command.contributionIds))
     }
+  }
 
-    @CommandHandler
-    fun handle(command: GenerateDiscussionSummaryCommand) {
-        check(isGenerating) { "No summary generation was requested" }
-        require(command.content.isNotBlank()) { "Summary content cannot be empty" }
+  @CommandHandler
+  fun handle(command: GenerateDiscussionSummaryCommand) {
+    check(isGenerating) { "No summary generation was requested" }
+    require(command.content.isNotBlank()) { "Summary content cannot be empty" }
 
-        val timestamp = System.currentTimeMillis()
-        AggregateLifecycle.apply(
-            DiscussionSummaryGeneratedEvent(
-                summaryId = command.summaryId,
-                discussionId = command.discussionId,
-                content = command.content,
-                contributionIds = command.contributionIds,
-                timestamp = timestamp
-            )
-        )
-    }
+    val timestamp = System.currentTimeMillis()
+    AggregateLifecycle.apply(
+        DiscussionSummaryGeneratedEvent(
+            summaryId = command.summaryId,
+            discussionId = command.discussionId,
+            content = command.content,
+            contributionIds = command.contributionIds,
+            timestamp = timestamp))
+  }
 
-    @CommandHandler
-    @CreationPolicy(AggregateCreationPolicy.CREATE_IF_MISSING)
-    fun handle(command: InitiateDiscussionSummaryCommand) {
-        check(!this::summaryId.isInitialized) { "Summary with ID ${command.summaryId} already exists" }
+  @CommandHandler
+  @CreationPolicy(AggregateCreationPolicy.CREATE_IF_MISSING)
+  fun handle(command: InitiateDiscussionSummaryCommand) {
+    check(!this::summaryId.isInitialized) { "Summary with ID ${command.summaryId} already exists" }
 
-        AggregateLifecycle.apply(
-            DiscussionSummaryInitiatedEvent(
-                summaryId = command.summaryId, discussionId = command.discussionId
-            )
-        )
-    }
+    AggregateLifecycle.apply(
+        DiscussionSummaryInitiatedEvent(
+            summaryId = command.summaryId, discussionId = command.discussionId))
+  }
 
-    @CommandHandler
-    fun handle(command: FailedToGenerateDiscussionSummaryCommand) {
-        check(isGenerating) { "No summary generation was requested" }
+  @CommandHandler
+  fun handle(command: FailedToGenerateDiscussionSummaryCommand) {
+    check(isGenerating) { "No summary generation was requested" }
 
-        AggregateLifecycle.apply(
-            DiscussionSummaryFailedToGenerateEvent(
-                discussionId = command.discussionId, summaryId = command.summaryId
-            )
-        )
-    }
+    AggregateLifecycle.apply(
+        DiscussionSummaryFailedToGenerateEvent(
+            discussionId = command.discussionId, summaryId = command.summaryId))
+  }
 
-    @EventSourcingHandler
-    fun on(event: DiscussionSummaryFailedToGenerateEvent) {
-        isGenerating = false
-    }
+  @EventSourcingHandler
+  fun on(event: DiscussionSummaryFailedToGenerateEvent) {
+    isGenerating = false
+  }
 
-    @EventSourcingHandler
-    fun on(event: DiscussionSummaryInitiatedEvent) {
-        summaryId = event.summaryId
-        discussionId = event.discussionId
-    }
+  @EventSourcingHandler
+  fun on(event: DiscussionSummaryInitiatedEvent) {
+    summaryId = event.summaryId
+    discussionId = event.discussionId
+  }
 
-    @EventSourcingHandler
-    fun on(event: DiscussionSummaryRequestedEvent) {
-        isGenerating = true
-    }
+  @EventSourcingHandler
+  fun on(event: DiscussionSummaryRequestedEvent) {
+    isGenerating = true
+  }
 
-    @EventSourcingHandler
-    fun on(event: DiscussionSummaryGeneratedEvent) {
-        lastSummaryTimestamp = event.timestamp
-        isGenerating = false
-        summarizedContributions.addAll(event.contributionIds)
-    }
+  @EventSourcingHandler
+  fun on(event: DiscussionSummaryGeneratedEvent) {
+    lastSummaryTimestamp = event.timestamp
+    isGenerating = false
+    summarizedContributions.addAll(event.contributionIds)
+  }
 }

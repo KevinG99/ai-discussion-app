@@ -7,15 +7,15 @@ import org.springframework.stereotype.Service
 
 @Service
 class SatisfactionLlmService(private val llmClientFactory: LlmClientFactory) {
-    suspend fun assessSatisfaction(
-        agentSystemPrompt: String,
-        contribution: String,
-        llmType: LlmType = LlmType.GPT_4_TURBO
-    ): SatisfactionAssessmentResult {
-        val client = llmClientFactory.getClient(llmType)
+  suspend fun assessSatisfaction(
+      agentSystemPrompt: String,
+      contribution: String,
+      llmType: LlmType = LlmType.GPT_4_TURBO
+  ): SatisfactionAssessmentResult {
+    val client = llmClientFactory.getClient(llmType)
 
-        val prompt =
-            """
+    val prompt =
+        """
             Based on your role and perspective defined in this system prompt:
             $agentSystemPrompt
             
@@ -28,29 +28,25 @@ class SatisfactionLlmService(private val llmClientFactory: LlmClientFactory) {
                 "reason": "detailed explanation"
             }
         """
-                .trimIndent()
+            .trimIndent()
 
-        val response =
-            client.generateText(
+    val response =
+        client.generateText(
             LlmRequest(
                 systemPrompt =
-                "You are an AI participant assessing your satisfaction with a discussion contribution.",
+                    "You are an AI participant assessing your satisfaction with a discussion contribution.",
                 userPrompt = prompt,
                 context = LlmContext(),
-                model = llmType.modelName
-            )
-            )
+                model = llmType.modelName))
 
-        // Parse JSON response
-        return try {
-            val json = ObjectMapper().readTree(response)
-            SatisfactionAssessmentResult(
-                isSatisfied = json["isSatisfied"].asBoolean(), reason = json["reason"].asText()
-            )
-        } catch (e: Exception) {
-            throw LlmException.ValidationError(
-                "Failed to parse LLM satisfaction assessment response: ${e.message}"
-            )
-        }
+    // Parse JSON response
+    return try {
+      val json = ObjectMapper().readTree(response)
+      SatisfactionAssessmentResult(
+          isSatisfied = json["isSatisfied"].asBoolean(), reason = json["reason"].asText())
+    } catch (e: Exception) {
+      throw LlmException.ValidationError(
+          "Failed to parse LLM satisfaction assessment response: ${e.message}")
     }
+  }
 }

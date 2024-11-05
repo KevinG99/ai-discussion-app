@@ -5,5 +5,5 @@ import java.util.*
 
 @Service
 class IdGenerator {
-    fun generateId(): UUID = UUID.randomUUID()
+  fun generateId(): UUID = UUID.randomUUID()
 }

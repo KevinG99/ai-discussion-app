@@ -14,36 +14,33 @@ import java.util.*
 
 class ExistingOpenTopicsReadModelTest : BaseIntegrationTest() {
 
-    @Autowired
-    private lateinit var commandGateway: CommandGateway
+  @Autowired private lateinit var commandGateway: CommandGateway
 
-    @Autowired
-    private lateinit var queryGateway: QueryGateway
+  @Autowired private lateinit var queryGateway: QueryGateway
 
-    @Test
-    fun `should return existing topic for discussion`() {
-        // Given
-        val discussionId = UUID.randomUUID()
-        val topic = "Test Topic"
+  @Test
+  fun `should return existing topic for discussion`() {
+    // Given
+    val discussionId = UUID.randomUUID()
+    val topic = "Test Topic"
 
-        val provideTopicCommand = ProvideTopicCommand(discussionId = discussionId, topic = topic)
+    val provideTopicCommand = ProvideTopicCommand(discussionId = discussionId, topic = topic)
 
-        // When
-        commandGateway.sendAndWait<Unit>(provideTopicCommand)
+    // When
+    commandGateway.sendAndWait<Unit>(provideTopicCommand)
 
-        // Then
-        awaitUntilAssserted {
-            val readModel =
-                queryGateway
-                    .query(
-                        ExistingOpenTopicsReadModelQuery(discussionId),
-                        ExistingOpenTopicsReadModel::class.java
-                    )
-                    .get()
+    // Then
+    awaitUntilAssserted {
+      val readModel =
+          queryGateway
+              .query(
+                  ExistingOpenTopicsReadModelQuery(discussionId),
+                  ExistingOpenTopicsReadModel::class.java)
+              .get()
 
-            assertThat(readModel).isNotNull
-            assertThat(readModel?.discussionId).isEqualTo(discussionId)
-            assertThat(readModel?.topic).isEqualTo(topic)
-        }
+      assertThat(readModel).isNotNull
+      assertThat(readModel?.discussionId).isEqualTo(discussionId)
+      assertThat(readModel?.topic).isEqualTo(topic)
     }
+  }
 }

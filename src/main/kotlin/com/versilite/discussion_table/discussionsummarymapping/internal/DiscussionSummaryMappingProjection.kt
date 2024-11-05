@@ -11,30 +11,27 @@ import org.springframework.stereotype.Component
 import java.util.*
 
 interface DiscussionSummaryMappingRepository : JpaRepository<DiscussionSummaryMapping, UUID> {
-    fun findByDiscussionId(discussionId: UUID): DiscussionSummaryMapping?
+  fun findByDiscussionId(discussionId: UUID): DiscussionSummaryMapping?
 }
 
 @Entity
 @Table(name = "discussion_summary_mapping")
 class DiscussionSummaryMapping {
-    @Id
-    @Column(name = "discussion_id")
-    lateinit var discussionId: UUID
+  @Id @Column(name = "discussion_id") lateinit var discussionId: UUID
 
-    @Column(name = "summary_id")
-    lateinit var summaryId: UUID
+  @Column(name = "summary_id") lateinit var summaryId: UUID
 }
 
 @Component
 class DiscussionSummaryMappingProjector(
     private val repository: DiscussionSummaryMappingRepository
 ) {
-    @EventHandler
-    fun on(event: DiscussionSummaryInitiatedEvent) {
-        repository.save(
-            DiscussionSummaryMapping().apply {
-                discussionId = event.discussionId
-                summaryId = event.summaryId
+  @EventHandler
+  fun on(event: DiscussionSummaryInitiatedEvent) {
+    repository.save(
+        DiscussionSummaryMapping().apply {
+          discussionId = event.discussionId
+          summaryId = event.summaryId
         })
-    }
+  }
 }

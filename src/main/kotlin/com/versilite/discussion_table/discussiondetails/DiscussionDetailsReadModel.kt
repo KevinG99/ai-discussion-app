@@ -11,29 +11,27 @@ import java.util.*
 data class DiscussionDetailsReadModelQuery(val discussionId: UUID) : Query
 
 class DiscussionDetailsReadModel : ReadModel {
-    lateinit var discussionId: UUID
-    var topic: String? = null
-    val participants: MutableSet<UUID> = mutableSetOf()
+  lateinit var discussionId: UUID
+  var topic: String? = null
+  val participants: MutableSet<UUID> = mutableSetOf()
 
-    fun applyEvent(events: List<Event>): DiscussionDetailsReadModel {
-        events.forEach { event ->
-            when (event) {
-                is DiscussionSetupEvent -> {
-                    this.discussionId = event.discussionId
-                    this.topic = event.topic
-                }
-
-                is AgentJoinedEvent -> {
-                    this.discussionId = event.discussionId
-                    this.participants.add(event.participantId)
-                }
-
-                is HumanJoinedEvent -> {
-                    this.discussionId = event.discussionId
-                    this.participants.add(event.participantId)
-                }
-            }
+  fun applyEvent(events: List<Event>): DiscussionDetailsReadModel {
+    events.forEach { event ->
+      when (event) {
+        is DiscussionSetupEvent -> {
+          this.discussionId = event.discussionId
+          this.topic = event.topic
         }
-        return this
+        is AgentJoinedEvent -> {
+          this.discussionId = event.discussionId
+          this.participants.add(event.participantId)
+        }
+        is HumanJoinedEvent -> {
+          this.discussionId = event.discussionId
+          this.participants.add(event.participantId)
+        }
+      }
     }
+    return this
+  }
 }

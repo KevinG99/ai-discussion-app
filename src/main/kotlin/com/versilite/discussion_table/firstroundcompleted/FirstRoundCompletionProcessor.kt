@@ -18,40 +18,36 @@ import org.springframework.stereotype.Component
 @DisallowReplay
 @Component
 class FirstRoundCompletionProcessor : Processor {
-    private val logger = KotlinLogging.logger {}
+  private val logger = KotlinLogging.logger {}
 
-    @Autowired
-    private lateinit var commandGateway: CommandGateway
+  @Autowired private lateinit var commandGateway: CommandGateway
 
-    @Autowired
-    private lateinit var queryGateway: QueryGateway
+  @Autowired private lateinit var queryGateway: QueryGateway
 
-    @EventHandler
-    fun on(event: ContributionMadeEvent) {
-        if (!event.isFirstRound) {
-            return
-        }
-
-        val participants =
-            queryGateway
-                .query(
-                    DiscussionParticipantsReadModelQuery(event.discussionId),
-                    DiscussionParticipantsReadModel::class.java
-                )
-                .join()
-
-        val contributions =
-            queryGateway
-                .query(
-                    DiscussionContributionsReadModelQuery(event.discussionId),
-                    DiscussionContributionsReadModel::class.java
-                )
-                .join()
-
-        val firstRoundContributors = contributions.firstRoundContributions.map { it.participantId }
-        if (firstRoundContributors.containsAll(participants.participants)) {
-            logger.info { "First round completed for discussion ${event.discussionId}" }
-            commandGateway.send<Unit>(CompleteFirstRoundCommand(discussionId = event.discussionId))
-        }
+  @EventHandler
+  fun on(event: ContributionMadeEvent) {
+    if (!event.isFirstRound) {
+      return
     }
+
+    val participants =
+        queryGateway
+            .query(
+                DiscussionParticipantsReadModelQuery(event.discussionId),
+                DiscussionParticipantsReadModel::class.java)
+            .join()
+
+    val contributions =
+        queryGateway
+            .query(
+                DiscussionContributionsReadModelQuery(event.discussionId),
+                DiscussionContributionsReadModel::class.java)
+            .join()
+
+    val firstRoundContributors = contributions.firstRoundContributions.map { it.participantId }
+    if (firstRoundContributors.containsAll(participants.participants)) {
+      logger.info { "First round completed for discussion ${event.discussionId}" }
+      commandGateway.send<Unit>(CompleteFirstRoundCommand(discussionId = event.discussionId))
+    }
+  }
 }

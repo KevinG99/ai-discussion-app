@@ -12,23 +12,21 @@ import org.springframework.stereotype.Component
 
 @Component
 class DiscussionAgentContextQueryHandler(private val queryGateway: QueryGateway) {
-    @QueryHandler
-    fun handleQuery(query: DiscussionAgentContextReadModelQuery): DiscussionAgentContextReadModel {
-        // Query for available agents
-        val availableAgentsEntities =
-            queryGateway
-                .query(
-                    AvailableAgentsQuery(),
-                    ResponseTypes.multipleInstancesOf(AvailableAgentsEntity::class.java)
-                )
-                .join()
+  @QueryHandler
+  fun handleQuery(query: DiscussionAgentContextReadModelQuery): DiscussionAgentContextReadModel {
+    // Query for available agents
+    val availableAgentsEntities =
+        queryGateway
+            .query(
+                AvailableAgentsQuery(),
+                ResponseTypes.multipleInstancesOf(AvailableAgentsEntity::class.java))
+            .join()
 
-        val availableAgents = availableAgentsEntities.map { AvailableAgentsReadModel(it) }
+    val availableAgents = availableAgentsEntities.map { AvailableAgentsReadModel(it) }
 
-        return DiscussionAgentContextReadModel(
-            discussionId = query.discussionId!!,
-            topic = query.topic!!,
-            availableAgents = availableAgents
-        )
-    }
+    return DiscussionAgentContextReadModel(
+        discussionId = query.discussionId!!,
+        topic = query.topic!!,
+        availableAgents = availableAgents)
+  }
 }

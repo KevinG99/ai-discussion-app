@@ -13,69 +13,66 @@ import org.junit.jupiter.api.Test
 import java.util.*
 
 class HumanJoinsDiscussionAggregateTest {
-    private lateinit var fixture: FixtureConfiguration<DiscussionAggregate>
+  private lateinit var fixture: FixtureConfiguration<DiscussionAggregate>
 
-    @BeforeEach
-    fun setUp() {
-        fixture = AggregateTestFixture(DiscussionAggregate::class.java)
-    }
+  @BeforeEach
+  fun setUp() {
+    fixture = AggregateTestFixture(DiscussionAggregate::class.java)
+  }
 
-    @Test
-    fun `Should successfully join discussion when valid`() {
-        // GIVEN
-        val events = mutableListOf<Event>()
-        val discussionId = UUID.randomUUID()
-        val participantId = UUID.randomUUID()
-        val topic = "Test Topic"
+  @Test
+  fun `Should successfully join discussion when valid`() {
+    // GIVEN
+    val events = mutableListOf<Event>()
+    val discussionId = UUID.randomUUID()
+    val participantId = UUID.randomUUID()
+    val topic = "Test Topic"
 
-        events.add(DiscussionSetupEvent(discussionId = discussionId, topic = topic))
+    events.add(DiscussionSetupEvent(discussionId = discussionId, topic = topic))
 
-        // WHEN
-        val command =
-            HumanJoinsDiscussionCommand(participantId = participantId, discussionId = discussionId)
+    // WHEN
+    val command =
+        HumanJoinsDiscussionCommand(participantId = participantId, discussionId = discussionId)
 
-        // THEN
-        fixture
-            .given(events)
-            .`when`(command)
-            .expectSuccessfulHandlerExecution()
-            .expectEvents(
-                HumanJoinedEvent(
-                    participantId = command.participantId, discussionId = command.discussionId
-                )
-            )
-    }
+    // THEN
+    fixture
+        .given(events)
+        .`when`(command)
+        .expectSuccessfulHandlerExecution()
+        .expectEvents(
+            HumanJoinedEvent(
+                participantId = command.participantId, discussionId = command.discussionId))
+  }
 
-    @Test
-    fun `Should fail when discussion is not setup`() {
-        val command =
-            HumanJoinsDiscussionCommand(
-                participantId = UUID.randomUUID(), discussionId = UUID.randomUUID()
-            )
+  @Test
+  fun `Should fail when discussion is not setup`() {
+    val command =
+        HumanJoinsDiscussionCommand(
+            participantId = UUID.randomUUID(), discussionId = UUID.randomUUID())
 
-        fixture.given().`when`(command).expectException(AggregateNotFoundException::class.java)
-    }
+    fixture.given().`when`(command).expectException(AggregateNotFoundException::class.java)
+  }
 
-    @Test
-    fun `Should fail when human tries to join twice`() {
-        // GIVEN
-        val events = mutableListOf<Event>()
-        val discussionId = UUID.randomUUID()
-        val participantId = UUID.randomUUID()
-        val topic = "Test Topic"
+  @Test
+  fun `Should fail when human tries to join twice`() {
+    // GIVEN
+    val events = mutableListOf<Event>()
+    val discussionId = UUID.randomUUID()
+    val participantId = UUID.randomUUID()
+    val topic = "Test Topic"
 
-        events.add(DiscussionSetupEvent(discussionId = discussionId, topic = topic))
-        events.add(HumanJoinedEvent(participantId = participantId, discussionId = discussionId))
+    events.add(DiscussionSetupEvent(discussionId = discussionId, topic = topic))
+    events.add(HumanJoinedEvent(participantId = participantId, discussionId = discussionId))
 
-        // WHEN
-        val command =
-            HumanJoinsDiscussionCommand(participantId = participantId, discussionId = discussionId)
+    // WHEN
+    val command =
+        HumanJoinsDiscussionCommand(participantId = participantId, discussionId = discussionId)
 
-        // THEN
-        fixture
-            .given(events)
-            .`when`(command)
-            .expectException(IllegalArgumentException::class.java)
-            .expectExceptionMessage("Human has already joined this discussion")
-    }
+    // THEN
+    fixture
+        .given(events)
+        .`when`(command)
+        .expectException(IllegalArgumentException::class.java)
+        .expectExceptionMessage("Human has already joined this discussion")
+  }
 }

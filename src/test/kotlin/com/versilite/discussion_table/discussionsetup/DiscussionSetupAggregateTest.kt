@@ -14,78 +14,78 @@ import java.util.*
 
 class DiscussionSetupAggregateTest {
 
-    private lateinit var fixture: FixtureConfiguration<DiscussionAggregate>
+  private lateinit var fixture: FixtureConfiguration<DiscussionAggregate>
 
-    @BeforeEach
-    fun setUp() {
-        fixture = AggregateTestFixture(DiscussionAggregate::class.java)
-    }
+  @BeforeEach
+  fun setUp() {
+    fixture = AggregateTestFixture(DiscussionAggregate::class.java)
+  }
 
-    @Test
-    fun `Should successfully setup discussion with valid topic`() {
-        // GIVEN
-        val events = mutableListOf<Event>()
-        val discussionId = UUID.randomUUID()
-        val topic = "Valid discussion topic"
+  @Test
+  fun `Should successfully setup discussion with valid topic`() {
+    // GIVEN
+    val events = mutableListOf<Event>()
+    val discussionId = UUID.randomUUID()
+    val topic = "Valid discussion topic"
 
-        events.add(
-            RandomData.newInstance<TopicProvidedEvent> {
-                this.discussionId = discussionId
-                this.topic = topic
-            })
+    events.add(
+        RandomData.newInstance<TopicProvidedEvent> {
+          this.discussionId = discussionId
+          this.topic = topic
+        })
 
-        // WHEN
-        val command =
-            RandomData.newInstance<SetupDiscussionCommand> {
-                this.discussionId = discussionId
-                this.topic = topic
+    // WHEN
+    val command =
+        RandomData.newInstance<SetupDiscussionCommand> {
+          this.discussionId = discussionId
+          this.topic = topic
         }
 
-        // THEN
-        val expectedEvents = mutableListOf<Event>()
-        expectedEvents.add(
-            RandomData.newInstance<DiscussionSetupEvent> {
-                this.discussionId = command.discussionId
-                this.topic = command.topic
-            })
+    // THEN
+    val expectedEvents = mutableListOf<Event>()
+    expectedEvents.add(
+        RandomData.newInstance<DiscussionSetupEvent> {
+          this.discussionId = command.discussionId
+          this.topic = command.topic
+        })
 
-        fixture
-            .given(events)
-            .`when`(command)
-            .expectSuccessfulHandlerExecution()
-            .expectEvents(*expectedEvents.toTypedArray())
-    }
+    fixture
+        .given(events)
+        .`when`(command)
+        .expectSuccessfulHandlerExecution()
+        .expectEvents(*expectedEvents.toTypedArray())
+  }
 
-    @Test
-    fun `Should fail when discussion is already setup`() {
-        // GIVEN
-        val events = mutableListOf<Event>()
-        val discussionId = UUID.randomUUID()
-        val topic = "Already setup topic"
+  @Test
+  fun `Should fail when discussion is already setup`() {
+    // GIVEN
+    val events = mutableListOf<Event>()
+    val discussionId = UUID.randomUUID()
+    val topic = "Already setup topic"
 
-        events.add(
-            RandomData.newInstance<TopicProvidedEvent> {
-                this.discussionId = discussionId
-                this.topic = topic
-            })
-        events.add(
-            RandomData.newInstance<DiscussionSetupEvent> {
-                this.discussionId = discussionId
-                this.topic = topic
-            })
+    events.add(
+        RandomData.newInstance<TopicProvidedEvent> {
+          this.discussionId = discussionId
+          this.topic = topic
+        })
+    events.add(
+        RandomData.newInstance<DiscussionSetupEvent> {
+          this.discussionId = discussionId
+          this.topic = topic
+        })
 
-        // WHEN
-        val command =
-            RandomData.newInstance<SetupDiscussionCommand> {
-                this.discussionId = discussionId
-                this.topic = topic
+    // WHEN
+    val command =
+        RandomData.newInstance<SetupDiscussionCommand> {
+          this.discussionId = discussionId
+          this.topic = topic
         }
 
-        // THEN
-        fixture
-            .given(events)
-            .`when`(command)
-            .expectException(IllegalArgumentException::class.java)
-            .expectExceptionMessage("Discussion is already setup")
-    }
+    // THEN
+    fixture
+        .given(events)
+        .`when`(command)
+        .expectException(IllegalArgumentException::class.java)
+        .expectExceptionMessage("Discussion is already setup")
+  }
 }

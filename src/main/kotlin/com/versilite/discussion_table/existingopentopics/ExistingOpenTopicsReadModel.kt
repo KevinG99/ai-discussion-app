@@ -18,37 +18,37 @@ data class ExistingOpenTopicsReadModel(val topic: String, val discussionId: UUID
 @ProcessingGroup("existing-open-topics")
 @Component
 class ExistingOpenTopicsQueryHandler(private val repository: ExistingOpenTopicsRepository) {
-    private val limitedDeque = ConcurrentLinkedDeque<ExistingOpenTopicsProjection>()
+  private val limitedDeque = ConcurrentLinkedDeque<ExistingOpenTopicsProjection>()
 
-    @QueryHandler
-    fun handle(query: ExistingOpenTopicsReadModelQuery): ExistingOpenTopicsReadModel? {
-        // First try memory cache
-        val inMemoryEntity = limitedDeque.find { it.discussionId == query.discussionId }
-        // Fallback to database if not in memory
-        val persistedEntity =
-            if (inMemoryEntity == null) repository.findByDiscussionId(query.discussionId) else null
+  @QueryHandler
+  fun handle(query: ExistingOpenTopicsReadModelQuery): ExistingOpenTopicsReadModel? {
+    // First try memory cache
+    val inMemoryEntity = limitedDeque.find { it.discussionId == query.discussionId }
+    // Fallback to database if not in memory
+    val persistedEntity =
+        if (inMemoryEntity == null) repository.findByDiscussionId(query.discussionId) else null
 
-        return (inMemoryEntity ?: persistedEntity)?.let { projection ->
-            ExistingOpenTopicsReadModel(discussionId = projection.discussionId, topic = projection.topic)
-        }
+    return (inMemoryEntity ?: persistedEntity)?.let { projection ->
+      ExistingOpenTopicsReadModel(discussionId = projection.discussionId, topic = projection.topic)
+    }
+  }
+
+  @EventHandler
+  fun on(event: TopicProvidedEvent) {
+    // Maintain max size of 20
+    while (limitedDeque.size > 20) {
+      limitedDeque.pollFirst()
     }
 
-    @EventHandler
-    fun on(event: TopicProvidedEvent) {
-        // Maintain max size of 20
-        while (limitedDeque.size > 20) {
-            limitedDeque.pollFirst()
+    val entity =
+        ExistingOpenTopicsProjection().apply {
+          discussionId = event.discussionId
+          topic = event.topic
         }
 
-        val entity =
-            ExistingOpenTopicsProjection().apply {
-                discussionId = event.discussionId
-                topic = event.topic
-        }
-
-        // Remove old version if exists
-        limitedDeque.removeIf { it.discussionId == event.discussionId }
-        // Add new version
-        limitedDeque.push(entity)
-    }
+    // Remove old version if exists
+    limitedDeque.removeIf { it.discussionId == event.discussionId }
+    // Add new version
+    limitedDeque.push(entity)
+  }
 }

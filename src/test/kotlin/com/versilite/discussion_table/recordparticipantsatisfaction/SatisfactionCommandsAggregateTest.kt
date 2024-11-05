@@ -12,74 +12,69 @@ import org.junit.jupiter.api.Test
 import java.util.*
 
 class RecordSatisfactionCommandsAggregateTest {
-    private lateinit var fixture: FixtureConfiguration<DiscussionAggregate>
+  private lateinit var fixture: FixtureConfiguration<DiscussionAggregate>
 
-    @BeforeEach
-    fun setUp() {
-        fixture = AggregateTestFixture(DiscussionAggregate::class.java)
-    }
+  @BeforeEach
+  fun setUp() {
+    fixture = AggregateTestFixture(DiscussionAggregate::class.java)
+  }
 
-    @Test
-    fun `should record participant satisfaction for valid participant`() {
-        // Given
-        val discussionId = UUID.randomUUID()
-        val participantId = UUID.randomUUID()
-        val isSatisfied = true
-        val reason = "The contribution was insightful"
+  @Test
+  fun `should record participant satisfaction for valid participant`() {
+    // Given
+    val discussionId = UUID.randomUUID()
+    val participantId = UUID.randomUUID()
+    val isSatisfied = true
+    val reason = "The contribution was insightful"
 
-        val setupEvents =
-            listOf(
+    val setupEvents =
+        listOf(
             DiscussionSetupEvent(discussionId = discussionId, topic = "Test Topic"),
-                AgentJoinedEvent(discussionId = discussionId, participantId = participantId)
-            )
+            AgentJoinedEvent(discussionId = discussionId, participantId = participantId))
 
-        // When
-        val command =
-            RecordParticipantSatisfactionCommand(
+    // When
+    val command =
+        RecordParticipantSatisfactionCommand(
             discussionId = discussionId,
             participantId = participantId,
             isSatisfied = isSatisfied,
-                reason = reason
-            )
+            reason = reason)
 
-        // Then
-        fixture
-            .given(setupEvents)
-            .`when`(command)
-            .expectSuccessfulHandlerExecution()
-            .expectEvents(
-                ParticipantSatisfactionRecordedEvent(
-                    discussionId = discussionId,
-                    participantId = participantId,
-                    isSatisfied = isSatisfied,
-                    reason = reason
-                )
-            )
-    }
+    // Then
+    fixture
+        .given(setupEvents)
+        .`when`(command)
+        .expectSuccessfulHandlerExecution()
+        .expectEvents(
+            ParticipantSatisfactionRecordedEvent(
+                discussionId = discussionId,
+                participantId = participantId,
+                isSatisfied = isSatisfied,
+                reason = reason))
+  }
 
-    @Test
-    fun `should fail to record satisfaction for non-participant`() {
-        // Given
-        val discussionId = UUID.randomUUID()
-        val nonParticipantId = UUID.randomUUID()
+  @Test
+  fun `should fail to record satisfaction for non-participant`() {
+    // Given
+    val discussionId = UUID.randomUUID()
+    val nonParticipantId = UUID.randomUUID()
 
-        val setupEvents =
-            listOf(DiscussionSetupEvent(discussionId = discussionId, topic = "Test Topic"))
+    val setupEvents =
+        listOf(DiscussionSetupEvent(discussionId = discussionId, topic = "Test Topic"))
 
-        // When
-        val command =
-            RecordParticipantSatisfactionCommand(
+    // When
+    val command =
+        RecordParticipantSatisfactionCommand(
             discussionId = discussionId,
             participantId = nonParticipantId,
             isSatisfied = true,
-                reason = "Some reason"
-            )
+            reason = "Some reason")
 
-        // Then
-        fixture
-            .given(setupEvents)
-            .`when`(command)
-            .expectException(IllegalArgumentException::class.java)
-            .expectExceptionMessage("Only participants can update their satisfaction state")
-    }
+    // Then
+    fixture
+        .given(setupEvents)
+        .`when`(command)
+        .expectException(IllegalArgumentException::class.java)
+        .expectExceptionMessage("Only participants can update their satisfaction state")
+  }
 }

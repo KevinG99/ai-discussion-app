@@ -13,40 +13,35 @@ import org.springframework.beans.factory.annotation.Autowired
 import java.util.*
 
 class ModeratorDefinedProcessorTest : BaseIntegrationTest() {
-    @Autowired
-    private lateinit var commandGateway: CommandGateway
+  @Autowired private lateinit var commandGateway: CommandGateway
 
-    @Autowired
-    private lateinit var streamAssertions: StreamAssertions
+  @Autowired private lateinit var streamAssertions: StreamAssertions
 
-    @Test
-    fun `should set moderator as next contributor when moderator is defined`() {
-        // Given
-        val discussionId = UUID.randomUUID()
-        val moderatorId = UUID.randomUUID()
+  @Test
+  fun `should set moderator as next contributor when moderator is defined`() {
+    // Given
+    val discussionId = UUID.randomUUID()
+    val moderatorId = UUID.randomUUID()
 
-        // Setup discussion
-        commandGateway.sendAndWait<Unit>(
-            SetupDiscussionCommand(discussionId = discussionId, topic = "Test Discussion")
-        )
+    // Setup discussion
+    commandGateway.sendAndWait<Unit>(
+        SetupDiscussionCommand(discussionId = discussionId, topic = "Test Discussion"))
 
-        // Add participant who will be moderator
-        commandGateway.sendAndWait<Unit>(
-            HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = moderatorId)
-        )
+    // Add participant who will be moderator
+    commandGateway.sendAndWait<Unit>(
+        HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = moderatorId))
 
-        // When defining moderator
-        commandGateway.sendAndWait<Unit>(
-            DefineModeratorCommand(discussionId = discussionId, moderatorId = moderatorId)
-        )
+    // When defining moderator
+    commandGateway.sendAndWait<Unit>(
+        DefineModeratorCommand(discussionId = discussionId, moderatorId = moderatorId))
 
-        // Then verify NextContributorSetEvent was emitted
-        awaitUntilAssserted {
-            streamAssertions.assertEvent(discussionId.toString()) {
-                it is NextContributorSetEvent &&
-                        it.discussionId == discussionId &&
-                        it.nextContributorId == moderatorId
-            }
-        }
+    // Then verify NextContributorSetEvent was emitted
+    awaitUntilAssserted {
+      streamAssertions.assertEvent(discussionId.toString()) {
+        it is NextContributorSetEvent &&
+            it.discussionId == discussionId &&
+            it.nextContributorId == moderatorId
+      }
     }
+  }
 }

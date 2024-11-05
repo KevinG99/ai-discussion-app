@@ -24,152 +24,129 @@ import java.util.*
 
 class FirstRoundAiContributionProcessorTest : BaseIntegrationTest() {
 
-    @Autowired
-    private lateinit var commandGateway: CommandGateway
+  @Autowired private lateinit var commandGateway: CommandGateway
 
-    @Autowired
-    private lateinit var streamAssertions: StreamAssertions
+  @Autowired private lateinit var streamAssertions: StreamAssertions
 
-    @MockBean
-    private lateinit var contributionLlmService: ContributionLlmService
+  @MockBean private lateinit var contributionLlmService: ContributionLlmService
 
-    @BeforeEach
-    fun setUp() {
-        Mockito.reset(contributionLlmService)
+  @BeforeEach
+  fun setUp() {
+    Mockito.reset(contributionLlmService)
+  }
+
+  @Test
+  fun `should generate and submit AI contribution for first round`() {
+    // Given
+    val discussionId = UUID.randomUUID()
+    val agentId = UUID.randomUUID()
+    val moderatorId = UUID.randomUUID()
+    val topic = "Test Discussion"
+    val systemPrompt = "You are a helpful AI assistant"
+    val generatedContribution = "This is an AI generated contribution"
+
+    // Setup discussion
+    commandGateway.sendAndWait<Unit>(
+        SetupDiscussionCommand(discussionId = discussionId, topic = topic))
+
+    // Register and configure AI agent
+    commandGateway.sendAndWait<Unit>(
+        RegisterAgentCommand(
+            aggregateId = agentId, agent_name = "Test Agent", system_prompt = systemPrompt))
+
+    // Add agent to discussion
+    commandGateway.sendAndWait<Unit>(
+        AgentJoinsDiscussionCommand(discussionId = discussionId, participantId = agentId))
+    // Add Human to discussion
+    commandGateway.sendAndWait<Unit>(
+        HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = moderatorId))
+    // Define moderator
+    commandGateway.sendAndWait<Unit>(
+        DefineModeratorCommand(discussionId = discussionId, moderatorId = moderatorId))
+
+    // Mock LLM service response
+    runBlocking {
+      Mockito.`when`(
+              contributionLlmService.generateContribution(
+                  agentSystemPrompt = systemPrompt,
+                  discussionTopic = topic,
+                  previousContributions = emptyList(),
+                  currentSummary = null))
+          .thenReturn(generatedContribution)
     }
 
-    @Test
-    fun `should generate and submit AI contribution for first round`() {
-        // Given
-        val discussionId = UUID.randomUUID()
-        val agentId = UUID.randomUUID()
-        val moderatorId = UUID.randomUUID()
-        val topic = "Test Discussion"
-        val systemPrompt = "You are a helpful AI assistant"
-        val generatedContribution = "This is an AI generated contribution"
+    // When setting the AI agent as next contributor
+    commandGateway.sendAndWait<Unit>(
+        SetNextContributorCommand(
+            discussionId = discussionId, moderatorId = moderatorId, nextContributorId = agentId))
 
-        // Setup discussion
-        commandGateway.sendAndWait<Unit>(
-            SetupDiscussionCommand(discussionId = discussionId, topic = topic)
-        )
+    // Then verify contribution was made
+    awaitUntilAssserted {
+      streamAssertions.assertEvent(discussionId.toString()) { event ->
+        event is ContributionMadeEvent &&
+            event.discussionId == discussionId &&
+            event.participantId == agentId &&
+            event.contribution == generatedContribution &&
+            event.isFirstRound
+      }
+    }
+  }
 
-        // Register and configure AI agent
-        commandGateway.sendAndWait<Unit>(
-            RegisterAgentCommand(
-                aggregateId = agentId, agent_name = "Test Agent", system_prompt = systemPrompt
-            )
-        )
+  @Test
+  fun `should handle LLM service failure`() {
+    // Given
+    val discussionId = UUID.randomUUID()
+    val agentId = UUID.randomUUID()
+    val moderatorId = UUID.randomUUID()
+    val topic = "Test Discussion"
+    val systemPrompt = "You are a helpful AI assistant"
+    val errorMessage = "LLM service unavailable"
 
-        // Add agent to discussion
-        commandGateway.sendAndWait<Unit>(
-            AgentJoinsDiscussionCommand(discussionId = discussionId, participantId = agentId)
-        )
-        // Add Human to discussion
-        commandGateway.sendAndWait<Unit>(
-            HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = moderatorId)
-        )
-        // Define moderator
-        commandGateway.sendAndWait<Unit>(
-            DefineModeratorCommand(discussionId = discussionId, moderatorId = moderatorId)
-        )
+    // Setup discussion
+    commandGateway.sendAndWait<Unit>(
+        SetupDiscussionCommand(discussionId = discussionId, topic = topic))
 
-        // Mock LLM service response
-        runBlocking {
-            Mockito.`when`(
-                contributionLlmService.generateContribution(
-                    agentSystemPrompt = systemPrompt,
-                    discussionTopic = topic,
-                    previousContributions = emptyList(),
-                    currentSummary = null
-                )
-            )
-                .thenReturn(generatedContribution)
-        }
+    // Register and configure AI agent
+    commandGateway.sendAndWait<Unit>(
+        RegisterAgentCommand(
+            aggregateId = agentId, agent_name = "Test Agent", system_prompt = systemPrompt))
 
-        // When setting the AI agent as next contributor
-        commandGateway.sendAndWait<Unit>(
-            SetNextContributorCommand(
-                discussionId = discussionId, moderatorId = moderatorId, nextContributorId = agentId
-            )
-        )
+    // Add agent to discussion
+    commandGateway.sendAndWait<Unit>(
+        AgentJoinsDiscussionCommand(discussionId = discussionId, participantId = agentId))
 
-        // Then verify contribution was made
-        awaitUntilAssserted {
-            streamAssertions.assertEvent(discussionId.toString()) { event ->
-                event is ContributionMadeEvent &&
-                        event.discussionId == discussionId &&
-                        event.participantId == agentId &&
-                        event.contribution == generatedContribution &&
-                        event.isFirstRound
-            }
-        }
+    // Add Human to discussion
+    commandGateway.sendAndWait<Unit>(
+        HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = moderatorId))
+    // Define moderator
+    commandGateway.sendAndWait<Unit>(
+        DefineModeratorCommand(discussionId = discussionId, moderatorId = moderatorId))
+
+    // Mock LLM service failure
+    runBlocking {
+      Mockito.`when`(
+              contributionLlmService.generateContribution(
+                  agentSystemPrompt = systemPrompt,
+                  discussionTopic = topic,
+                  previousContributions = emptyList(),
+                  currentSummary = null))
+          .thenThrow(LlmException.ApiError(errorMessage))
     }
 
-    @Test
-    fun `should handle LLM service failure`() {
-        // Given
-        val discussionId = UUID.randomUUID()
-        val agentId = UUID.randomUUID()
-        val moderatorId = UUID.randomUUID()
-        val topic = "Test Discussion"
-        val systemPrompt = "You are a helpful AI assistant"
-        val errorMessage = "LLM service unavailable"
+    // When setting the AI agent as next contributor
+    commandGateway.sendAndWait<Unit>(
+        SetNextContributorCommand(
+            discussionId = discussionId, nextContributorId = agentId, moderatorId = moderatorId))
 
-        // Setup discussion
-        commandGateway.sendAndWait<Unit>(
-            SetupDiscussionCommand(discussionId = discussionId, topic = topic)
-        )
-
-        // Register and configure AI agent
-        commandGateway.sendAndWait<Unit>(
-            RegisterAgentCommand(
-                aggregateId = agentId, agent_name = "Test Agent", system_prompt = systemPrompt
-            )
-        )
-
-        // Add agent to discussion
-        commandGateway.sendAndWait<Unit>(
-            AgentJoinsDiscussionCommand(discussionId = discussionId, participantId = agentId)
-        )
-
-        // Add Human to discussion
-        commandGateway.sendAndWait<Unit>(
-            HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = moderatorId)
-        )
-        // Define moderator
-        commandGateway.sendAndWait<Unit>(
-            DefineModeratorCommand(discussionId = discussionId, moderatorId = moderatorId)
-        )
-
-        // Mock LLM service failure
-        runBlocking {
-            Mockito.`when`(
-                contributionLlmService.generateContribution(
-                    agentSystemPrompt = systemPrompt,
-                    discussionTopic = topic,
-                    previousContributions = emptyList(),
-                    currentSummary = null
-                )
-            )
-                .thenThrow(LlmException.ApiError(errorMessage))
-        }
-
-        // When setting the AI agent as next contributor
-        commandGateway.sendAndWait<Unit>(
-            SetNextContributorCommand(
-                discussionId = discussionId, nextContributorId = agentId, moderatorId = moderatorId
-            )
-        )
-
-        // Then verify failure event was published
-        awaitUntilAssserted {
-            streamAssertions.assertEvent(discussionId.toString()) { event ->
-                event is AiContributionFailedEvent &&
-                        event.discussionId == discussionId &&
-                        event.participantId == agentId &&
-                        event.errorMessage.contains(errorMessage) &&
-                        event.isFirstRound
-            }
-        }
+    // Then verify failure event was published
+    awaitUntilAssserted {
+      streamAssertions.assertEvent(discussionId.toString()) { event ->
+        event is AiContributionFailedEvent &&
+            event.discussionId == discussionId &&
+            event.participantId == agentId &&
+            event.errorMessage.contains(errorMessage) &&
+            event.isFirstRound
+      }
     }
+  }
 }

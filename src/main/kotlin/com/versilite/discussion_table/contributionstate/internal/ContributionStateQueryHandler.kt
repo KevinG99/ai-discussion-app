@@ -13,60 +13,59 @@ import java.util.concurrent.ConcurrentLinkedDeque
 @ProcessingGroup("contribution-state")
 @Component
 class ContributionStateQueryHandler(private val repository: ContributionStateRepository) {
-    private val limitedDeque = ConcurrentLinkedDeque<ContributionStateReadModel>()
+  private val limitedDeque = ConcurrentLinkedDeque<ContributionStateReadModel>()
 
-    @QueryHandler
-    fun handle(query: ContributionStateQuery): ContributionStateReadModel {
-        // First try memory cache
-        val inMemoryEntity = limitedDeque.find { it.discussionId == query.discussionId }
-        // Fallback to database if not in memory
-        val persistedEntity =
-            if (inMemoryEntity == null) repository.findByDiscussionId(query.discussionId) else null
+  @QueryHandler
+  fun handle(query: ContributionStateQuery): ContributionStateReadModel {
+    // First try memory cache
+    val inMemoryEntity = limitedDeque.find { it.discussionId == query.discussionId }
+    // Fallback to database if not in memory
+    val persistedEntity =
+        if (inMemoryEntity == null) repository.findByDiscussionId(query.discussionId) else null
 
-        return (inMemoryEntity ?: persistedEntity)
-            ?: throw IllegalStateException(
-                "No contribution state found for discussion: ${query.discussionId}"
-            )
+    return (inMemoryEntity ?: persistedEntity)
+        ?: throw IllegalStateException(
+            "No contribution state found for discussion: ${query.discussionId}")
+  }
+
+  @EventHandler
+  fun on(event: NextContributorSetEvent) {
+    // Maintain max size of 20
+    while (limitedDeque.size > 20) {
+      limitedDeque.pollFirst()
     }
 
-    @EventHandler
-    fun on(event: NextContributorSetEvent) {
-        // Maintain max size of 20
-        while (limitedDeque.size > 20) {
-            limitedDeque.pollFirst()
-        }
-
-        val entity =
-            limitedDeque.find { it.discussionId == event.discussionId }
+    val entity =
+        limitedDeque.find { it.discussionId == event.discussionId }
             ?: ContributionStateReadModel().apply {
-                discussionId = event.discussionId
-                isFirstRoundComplete = false
+              discussionId = event.discussionId
+              isFirstRoundComplete = false
             }
 
-        entity.currentContributorId = event.nextContributorId
+    entity.currentContributorId = event.nextContributorId
 
-        // Remove old version if exists
-        limitedDeque.removeIf { it.discussionId == event.discussionId }
-        // Add new version
-        limitedDeque.push(entity)
+    // Remove old version if exists
+    limitedDeque.removeIf { it.discussionId == event.discussionId }
+    // Add new version
+    limitedDeque.push(entity)
+  }
+
+  @EventHandler
+  fun on(event: FirstRoundCompletedEvent) {
+    // Maintain max size of 20
+    while (limitedDeque.size > 20) {
+      limitedDeque.pollFirst()
     }
 
-    @EventHandler
-    fun on(event: FirstRoundCompletedEvent) {
-        // Maintain max size of 20
-        while (limitedDeque.size > 20) {
-            limitedDeque.pollFirst()
-        }
+    val entity =
+        limitedDeque.find { it.discussionId == event.discussionId }
+            ?: ContributionStateReadModel().apply { discussionId = event.discussionId }
 
-        val entity =
-            limitedDeque.find { it.discussionId == event.discussionId }
-                ?: ContributionStateReadModel().apply { discussionId = event.discussionId }
+    entity.isFirstRoundComplete = true
 
-        entity.isFirstRoundComplete = true
-
-        // Remove old version if exists
-        limitedDeque.removeIf { it.discussionId == event.discussionId }
-        // Add new version
-        limitedDeque.push(entity)
-    }
+    // Remove old version if exists
+    limitedDeque.removeIf { it.discussionId == event.discussionId }
+    // Add new version
+    limitedDeque.push(entity)
+  }
 }

@@ -12,63 +12,59 @@ import org.junit.jupiter.api.Test
 import java.util.*
 
 class DefineModeratorAggregateTest {
-    private lateinit var fixture: FixtureConfiguration<DiscussionAggregate>
+  private lateinit var fixture: FixtureConfiguration<DiscussionAggregate>
 
-    @BeforeEach
-    fun setUp() {
-        fixture = AggregateTestFixture(DiscussionAggregate::class.java)
-    }
+  @BeforeEach
+  fun setUp() {
+    fixture = AggregateTestFixture(DiscussionAggregate::class.java)
+  }
 
-    @Test
-    fun `should define moderator when participant is selected`() {
-        // Given
-        val discussionId = UUID.randomUUID()
-        val participantId = UUID.randomUUID()
+  @Test
+  fun `should define moderator when participant is selected`() {
+    // Given
+    val discussionId = UUID.randomUUID()
+    val participantId = UUID.randomUUID()
 
-        val setupEvents =
-            listOf(
-                DiscussionSetupEvent(discussionId = discussionId, topic = "Test Topic"),
-                AgentJoinedEvent(discussionId = discussionId, participantId = participantId)
-            )
+    val setupEvents =
+        listOf(
+            DiscussionSetupEvent(discussionId = discussionId, topic = "Test Topic"),
+            AgentJoinedEvent(discussionId = discussionId, participantId = participantId))
 
-        // When
-        val command = DefineModeratorCommand(discussionId = discussionId, moderatorId = participantId)
+    // When
+    val command = DefineModeratorCommand(discussionId = discussionId, moderatorId = participantId)
 
-        // Then
-        fixture
-            .given(setupEvents)
-            .`when`(command)
-            .expectSuccessfulHandlerExecution()
-            .expectEvents(
-                ModeratorDefinedEvent(discussionId = discussionId, moderatorId = participantId)
-            )
-    }
+    // Then
+    fixture
+        .given(setupEvents)
+        .`when`(command)
+        .expectSuccessfulHandlerExecution()
+        .expectEvents(
+            ModeratorDefinedEvent(discussionId = discussionId, moderatorId = participantId))
+  }
 
-    @Test
-    fun `should allow changing moderator`() {
-        // Given
-        val discussionId = UUID.randomUUID()
-        val firstModeratorId = UUID.randomUUID()
-        val newModeratorId = UUID.randomUUID()
+  @Test
+  fun `should allow changing moderator`() {
+    // Given
+    val discussionId = UUID.randomUUID()
+    val firstModeratorId = UUID.randomUUID()
+    val newModeratorId = UUID.randomUUID()
 
-        val previousEvents =
-            listOf(
-                DiscussionSetupEvent(discussionId = discussionId, topic = "Test Topic"),
-                AgentJoinedEvent(discussionId = discussionId, participantId = firstModeratorId),
-                AgentJoinedEvent(discussionId = discussionId, participantId = newModeratorId),
-                ModeratorDefinedEvent(discussionId = discussionId, moderatorId = firstModeratorId)
-            )
+    val previousEvents =
+        listOf(
+            DiscussionSetupEvent(discussionId = discussionId, topic = "Test Topic"),
+            AgentJoinedEvent(discussionId = discussionId, participantId = firstModeratorId),
+            AgentJoinedEvent(discussionId = discussionId, participantId = newModeratorId),
+            ModeratorDefinedEvent(discussionId = discussionId, moderatorId = firstModeratorId))
 
-        // When
-        val command = DefineModeratorCommand(discussionId = discussionId, moderatorId = newModeratorId)
+    // When
+    val command = DefineModeratorCommand(discussionId = discussionId, moderatorId = newModeratorId)
 
-        // Then
-        fixture
-            .given(previousEvents)
-            .`when`(command)
-            .expectSuccessfulHandlerExecution()
-            .expectEvents(
-                ModeratorDefinedEvent(discussionId = discussionId, moderatorId = newModeratorId)
-            )
-    }
+    // Then
+    fixture
+        .given(previousEvents)
+        .`when`(command)
+        .expectSuccessfulHandlerExecution()
+        .expectEvents(
+            ModeratorDefinedEvent(discussionId = discussionId, moderatorId = newModeratorId))
+  }
 }

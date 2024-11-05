@@ -16,16 +16,15 @@ class InitiateDiscussionSummaryProcessor(
     private val commandGateway: CommandGateway,
     private val idGenerator: IdGenerator
 ) : Processor {
-    private val logger = KotlinLogging.logger {}
+  private val logger = KotlinLogging.logger {}
 
-    @EventHandler
-    fun on(event: DiscussionSetupEvent) {
-        logger.info { "Initiating summary for discussion ${event.discussionId}" }
+  @EventHandler
+  fun on(event: DiscussionSetupEvent) {
+    logger.info { "Initiating summary for discussion ${event.discussionId}" }
 
-        val summaryId = idGenerator.generateId()
+    val summaryId = idGenerator.generateId()
 
-        commandGateway.sendAndWait<Unit>(
-            InitiateDiscussionSummaryCommand(summaryId = summaryId, discussionId = event.discussionId)
-        )
-    }
+    commandGateway.sendAndWait<Unit>(
+        InitiateDiscussionSummaryCommand(summaryId = summaryId, discussionId = event.discussionId))
+  }
 }

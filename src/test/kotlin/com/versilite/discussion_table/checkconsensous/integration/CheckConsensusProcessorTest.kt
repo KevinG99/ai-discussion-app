@@ -11,15 +11,13 @@ import java.util.*
 /**  */
 @Disabled
 class CheckConsensusProcessorTest : BaseIntegrationTest() {
-    @Autowired
-    private lateinit var commandGateway: CommandGateway
+  @Autowired private lateinit var commandGateway: CommandGateway
 
-    @Autowired
-    private lateinit var streamAssertions: StreamAssertions
+  @Autowired private lateinit var streamAssertions: StreamAssertions
 
-    @Test
-    fun `Check Consensus Processor Test`() {
-        val discussionId = UUID.randomUUID()
-        TODO("Not implemented yet")
-    }
+  @Test
+  fun `Check Consensus Processor Test`() {
+    val discussionId = UUID.randomUUID()
+    TODO("Not implemented yet")
+  }
 }

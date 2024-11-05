@@ -8,27 +8,26 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 class GatherLlmTypesQueryHandlerTest {
-    private val llmTypeService = mockk<LlmTypeService>()
-    private val queryHandler = GatherLlmTypesQueryHandler(llmTypeService)
+  private val llmTypeService = mockk<LlmTypeService>()
+  private val queryHandler = GatherLlmTypesQueryHandler(llmTypeService)
 
-    @Test
-    fun `should return all available LLM types`() {
-        // Given
-        val llmTypes =
-            listOf(
+  @Test
+  fun `should return all available LLM types`() {
+    // Given
+    val llmTypes =
+        listOf(
             LlmTypeInfo("GPT_4_TURBO", "OPENAI", "gpt-4-turbo-preview", 128000),
-                LlmTypeInfo("CLAUDE_3_SONNET", "ANTHROPIC", "claude-3-sonnet", 200000)
-            )
-        every { llmTypeService.getAllLlmTypes() } returns llmTypes
+            LlmTypeInfo("CLAUDE_3_SONNET", "ANTHROPIC", "claude-3-sonnet", 200000))
+    every { llmTypeService.getAllLlmTypes() } returns llmTypes
 
-        // When
-        val result = queryHandler.handle(GatherLlmTypesQuery())
+    // When
+    val result = queryHandler.handle(GatherLlmTypesQuery())
 
-        // Then
-        assertThat(result).hasSize(2)
-        assertThat(result[0].name).isEqualTo("GPT_4_TURBO")
-        assertThat(result[0].provider).isEqualTo("OPENAI")
-        assertThat(result[1].name).isEqualTo("CLAUDE_3_SONNET")
-        assertThat(result[1].provider).isEqualTo("ANTHROPIC")
-    }
+    // Then
+    assertThat(result).hasSize(2)
+    assertThat(result[0].name).isEqualTo("GPT_4_TURBO")
+    assertThat(result[0].provider).isEqualTo("OPENAI")
+    assertThat(result[1].name).isEqualTo("CLAUDE_3_SONNET")
+    assertThat(result[1].provider).isEqualTo("ANTHROPIC")
+  }
 }

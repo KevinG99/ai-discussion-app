@@ -10,24 +10,23 @@ import java.util.*
 data class HumanContributorReadModelQuery(val discussionId: UUID) : Query
 
 class HumanContributorReadModel : ReadModel {
-    var discussionId: UUID? = null
-    var topic: String? = null
-    val humanParticipants = mutableSetOf<UUID>()
+  var discussionId: UUID? = null
+  var topic: String? = null
+  val humanParticipants = mutableSetOf<UUID>()
 
-    fun applyEvent(events: List<Event>): HumanContributorReadModel {
-        events.forEach { event ->
-            when (event) {
-                is DiscussionSetupEvent -> {
-                    this.discussionId = event.discussionId
-                    this.topic = event.topic
-                }
-
-                is HumanJoinedEvent -> {
-                    this.discussionId = event.discussionId
-                    this.humanParticipants.add(event.participantId)
-                }
-            }
+  fun applyEvent(events: List<Event>): HumanContributorReadModel {
+    events.forEach { event ->
+      when (event) {
+        is DiscussionSetupEvent -> {
+          this.discussionId = event.discussionId
+          this.topic = event.topic
         }
-        return this
+        is HumanJoinedEvent -> {
+          this.discussionId = event.discussionId
+          this.humanParticipants.add(event.participantId)
+        }
+      }
     }
+    return this
+  }
 }

@@ -18,79 +18,68 @@ import java.util.concurrent.ExecutionException
 
 class DiscussionSummaryRequestQueryHandlerTest : BaseIntegrationTest() {
 
-    @Autowired
-    private lateinit var commandGateway: CommandGateway
+  @Autowired private lateinit var commandGateway: CommandGateway
 
-    @Autowired
-    private lateinit var queryGateway: QueryGateway
+  @Autowired private lateinit var queryGateway: QueryGateway
 
-    @Test
-    fun `should return summary data with contributor ids when discussion exists`() {
-        // Given
-        val discussionId = UUID.randomUUID()
-        val participant1Id = UUID.randomUUID()
-        val participant2Id = UUID.randomUUID()
-        val topic = "Test Discussion"
+  @Test
+  fun `should return summary data with contributor ids when discussion exists`() {
+    // Given
+    val discussionId = UUID.randomUUID()
+    val participant1Id = UUID.randomUUID()
+    val participant2Id = UUID.randomUUID()
+    val topic = "Test Discussion"
 
-        // Setup discussion
-        commandGateway.sendAndWait<Unit>(
-            SetupDiscussionCommand(discussionId = discussionId, topic = topic)
-        )
+    // Setup discussion
+    commandGateway.sendAndWait<Unit>(
+        SetupDiscussionCommand(discussionId = discussionId, topic = topic))
 
-        // Add participants
-        commandGateway.sendAndWait<Unit>(
-            HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = participant1Id)
-        )
-        commandGateway.sendAndWait<Unit>(
-            HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = participant2Id)
-        )
+    // Add participants
+    commandGateway.sendAndWait<Unit>(
+        HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = participant1Id))
+    commandGateway.sendAndWait<Unit>(
+        HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = participant2Id))
 
-        // Make contributions
-        commandGateway.sendAndWait<Unit>(
-            ContributeToDiscussionCommand(
-                discussionId = discussionId,
-                participantId = participant1Id,
-                contribution = "First contribution"
-            )
-        )
-        commandGateway.sendAndWait<Unit>(
-            ContributeToDiscussionCommand(
-                discussionId = discussionId,
-                participantId = participant2Id,
-                contribution = "Second contribution"
-            )
-        )
+    // Make contributions
+    commandGateway.sendAndWait<Unit>(
+        ContributeToDiscussionCommand(
+            discussionId = discussionId,
+            participantId = participant1Id,
+            contribution = "First contribution"))
+    commandGateway.sendAndWait<Unit>(
+        ContributeToDiscussionCommand(
+            discussionId = discussionId,
+            participantId = participant2Id,
+            contribution = "Second contribution"))
 
-        // Then
-        awaitUntilAssserted {
-            val result =
-                queryGateway
-                    .query(
-                        DiscussionSummaryRequestQuery(discussionId),
-                        DiscussionSummaryRequestData::class.java
-                    )
-                    .get()
+    // Then
+    awaitUntilAssserted {
+      val result =
+          queryGateway
+              .query(
+                  DiscussionSummaryRequestQuery(discussionId),
+                  DiscussionSummaryRequestData::class.java)
+              .get()
 
-            assertThat(result).isNotNull
-            assertThat(result.summaryId).isNotNull
-            assertThat(result.firstRoundContributorIds)
-                .containsExactlyInAnyOrder(participant1Id, participant2Id)
-        }
+      assertThat(result).isNotNull
+      assertThat(result.summaryId).isNotNull
+      assertThat(result.firstRoundContributorIds)
+          .containsExactlyInAnyOrder(participant1Id, participant2Id)
     }
+  }
 
-    @Test
-    fun `should throw exception when discussion does not exist`() {
-        // Given
-        val nonExistentDiscussionId = UUID.randomUUID()
+  @Test
+  fun `should throw exception when discussion does not exist`() {
+    // Given
+    val nonExistentDiscussionId = UUID.randomUUID()
 
-        // Then
-        assertThrows<ExecutionException> {
-            queryGateway
-                .query(
-                    DiscussionSummaryRequestQuery(nonExistentDiscussionId),
-                    DiscussionSummaryRequestData::class.java
-                )
-                .get()
-        }
+    // Then
+    assertThrows<ExecutionException> {
+      queryGateway
+          .query(
+              DiscussionSummaryRequestQuery(nonExistentDiscussionId),
+              DiscussionSummaryRequestData::class.java)
+          .get()
     }
+  }
 }

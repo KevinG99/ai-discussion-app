@@ -10,16 +10,16 @@ import org.springframework.stereotype.Component
 @Component
 class DiscussionParticipantsReadModelQueryHandler(private val eventStore: EventStore) {
 
-    @QueryHandler
-    fun handleQuery(query: DiscussionParticipantsReadModelQuery): DiscussionParticipantsReadModel {
-        val events =
-            eventStore
+  @QueryHandler
+  fun handleQuery(query: DiscussionParticipantsReadModelQuery): DiscussionParticipantsReadModel {
+    val events =
+        eventStore
             .readEvents(query.discussionId.toString())
             .asStream()
             .filter { it.payload is Event }
             .map { it.payload as Event }
             .toList()
 
-        return DiscussionParticipantsReadModel().applyEvent(events)
-    }
+    return DiscussionParticipantsReadModel().applyEvent(events)
+  }
 }

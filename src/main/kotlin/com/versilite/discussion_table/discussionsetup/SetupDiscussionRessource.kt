@@ -12,25 +12,24 @@ data class DiscussionSetupPayload(var topic: String, var discussionId: UUID)
 @RestController
 class SetupDiscussionRessource(private var commandGateway: CommandGateway) {
 
-    var logger = KotlinLogging.logger {}
+  var logger = KotlinLogging.logger {}
 
-    @CrossOrigin
-    @PostMapping("/debug/discussionsetup")
-    fun processDebugCommand(
-        @RequestParam topic: String,
-        @RequestParam discussionId: UUID
-    ): CompletableFuture<Any> {
-        return commandGateway.send(SetupDiscussionCommand(discussionId, topic))
-    }
+  @CrossOrigin
+  @PostMapping("/debug/discussionsetup")
+  fun processDebugCommand(
+      @RequestParam topic: String,
+      @RequestParam discussionId: UUID
+  ): CompletableFuture<Any> {
+    return commandGateway.send(SetupDiscussionCommand(discussionId, topic))
+  }
 
-    @CrossOrigin
-    @PostMapping("/discussionsetup/{aggregateId}")
-    fun processCommand(
-        @PathVariable("aggregateId") aggregateId: UUID,
-        @RequestBody payload: DiscussionSetupPayload
-    ): CompletableFuture<Any> {
-        return commandGateway.send(
-            SetupDiscussionCommand(topic = payload.topic, discussionId = payload.discussionId)
-        )
-    }
+  @CrossOrigin
+  @PostMapping("/discussionsetup/{aggregateId}")
+  fun processCommand(
+      @PathVariable("aggregateId") aggregateId: UUID,
+      @RequestBody payload: DiscussionSetupPayload
+  ): CompletableFuture<Any> {
+    return commandGateway.send(
+        SetupDiscussionCommand(topic = payload.topic, discussionId = payload.discussionId))
+  }
 }

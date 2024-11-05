@@ -13,24 +13,24 @@ interface AvailableAgentsReadModelRepository : JpaRepository<AvailableAgentsEnti
 @Component
 class AvailableAgentsReadModelProjector(var repository: AvailableAgentsReadModelRepository) {
 
-    @EventHandler
-    fun on(event: AgentRegisteredEvent) {
-        repository.save(
-            AvailableAgentsEntity().apply {
-                aggregateId = event.aggregateId
-                agent_name = event.agent_name
-                system_prompt = event.system_prompt
-            })
-    }
+  @EventHandler
+  fun on(event: AgentRegisteredEvent) {
+    repository.save(
+        AvailableAgentsEntity().apply {
+          aggregateId = event.aggregateId
+          agent_name = event.agent_name
+          system_prompt = event.system_prompt
+        })
+  }
 
-    @EventHandler
-    fun on(event: LlmTypeConfiguredEvent) {
-        val entity = repository.findById(event.aggregateId).orElse(AvailableAgentsEntity())
+  @EventHandler
+  fun on(event: LlmTypeConfiguredEvent) {
+    val entity = repository.findById(event.aggregateId).orElse(AvailableAgentsEntity())
 
-        entity.maxTokens = event.maxTokens
-        entity.modelName = event.modelName
-        entity.provider = event.provider
+    entity.maxTokens = event.maxTokens
+    entity.modelName = event.modelName
+    entity.provider = event.provider
 
-        repository.save(entity)
-    }
+    repository.save(entity)
+  }
 }

@@ -13,178 +13,178 @@ import java.util.*
 
 class ProvideTopicAggregateTest {
 
-    private lateinit var fixture: FixtureConfiguration<DiscussionAggregate>
+  private lateinit var fixture: FixtureConfiguration<DiscussionAggregate>
 
-    @BeforeEach
-    fun setUp() {
-        fixture = AggregateTestFixture(DiscussionAggregate::class.java)
-    }
+  @BeforeEach
+  fun setUp() {
+    fixture = AggregateTestFixture(DiscussionAggregate::class.java)
+  }
 
-    @Test
-    fun `Should successfully create discussion with valid topic`() {
-        // GIVEN
-        val events = mutableListOf<Event>()
+  @Test
+  fun `Should successfully create discussion with valid topic`() {
+    // GIVEN
+    val events = mutableListOf<Event>()
 
-        // WHEN
-        val command =
-            RandomData.newInstance<ProvideTopicCommand> {
-                this.discussionId = UUID.randomUUID()
-                this.topic = "Valid discussion topic"
+    // WHEN
+    val command =
+        RandomData.newInstance<ProvideTopicCommand> {
+          this.discussionId = UUID.randomUUID()
+          this.topic = "Valid discussion topic"
         }
 
-        // THEN
-        val expectedEvents = mutableListOf<Event>()
-        expectedEvents.add(
-            RandomData.newInstance<TopicProvidedEvent> {
-                this.discussionId = command.discussionId
-                this.topic = command.topic
-            })
+    // THEN
+    val expectedEvents = mutableListOf<Event>()
+    expectedEvents.add(
+        RandomData.newInstance<TopicProvidedEvent> {
+          this.discussionId = command.discussionId
+          this.topic = command.topic
+        })
 
-        fixture
-            .given(events)
-            .`when`(command)
-            .expectSuccessfulHandlerExecution()
-            .expectEvents(*expectedEvents.toTypedArray())
-    }
+    fixture
+        .given(events)
+        .`when`(command)
+        .expectSuccessfulHandlerExecution()
+        .expectEvents(*expectedEvents.toTypedArray())
+  }
 
-    @Test
-    fun `Should sanitize topic with extra whitespace`() {
-        // GIVEN
-        val events = mutableListOf<Event>()
+  @Test
+  fun `Should sanitize topic with extra whitespace`() {
+    // GIVEN
+    val events = mutableListOf<Event>()
 
-        // WHEN
-        val command =
-            RandomData.newInstance<ProvideTopicCommand> {
-                this.discussionId = UUID.randomUUID()
-                this.topic = "  Topic   with   extra   spaces  "
+    // WHEN
+    val command =
+        RandomData.newInstance<ProvideTopicCommand> {
+          this.discussionId = UUID.randomUUID()
+          this.topic = "  Topic   with   extra   spaces  "
         }
 
-        // THEN
-        val expectedEvents = mutableListOf<Event>()
-        expectedEvents.add(
-            RandomData.newInstance<TopicProvidedEvent> {
-                this.discussionId = command.discussionId
-                this.topic = "Topic with extra spaces"
-            })
+    // THEN
+    val expectedEvents = mutableListOf<Event>()
+    expectedEvents.add(
+        RandomData.newInstance<TopicProvidedEvent> {
+          this.discussionId = command.discussionId
+          this.topic = "Topic with extra spaces"
+        })
 
-        fixture
-            .given(events)
-            .`when`(command)
-            .expectSuccessfulHandlerExecution()
-            .expectEvents(*expectedEvents.toTypedArray())
-    }
+    fixture
+        .given(events)
+        .`when`(command)
+        .expectSuccessfulHandlerExecution()
+        .expectEvents(*expectedEvents.toTypedArray())
+  }
 
-    @Test
-    fun `Should fail when topic is blank`() {
-        // GIVEN
-        val events = mutableListOf<Event>()
+  @Test
+  fun `Should fail when topic is blank`() {
+    // GIVEN
+    val events = mutableListOf<Event>()
 
-        // WHEN
-        val command =
-            RandomData.newInstance<ProvideTopicCommand> {
-                this.discussionId = UUID.randomUUID()
-                this.topic = "   "
+    // WHEN
+    val command =
+        RandomData.newInstance<ProvideTopicCommand> {
+          this.discussionId = UUID.randomUUID()
+          this.topic = "   "
         }
 
-        // THEN
-        fixture
-            .given(events)
-            .`when`(command)
-            .expectException(IllegalArgumentException::class.java)
-            .expectExceptionMessage("Topic cannot be empty")
-    }
+    // THEN
+    fixture
+        .given(events)
+        .`when`(command)
+        .expectException(IllegalArgumentException::class.java)
+        .expectExceptionMessage("Topic cannot be empty")
+  }
 
-    @Test
-    fun `Should fail when topic is too short`() {
-        // GIVEN
-        val events = mutableListOf<Event>()
+  @Test
+  fun `Should fail when topic is too short`() {
+    // GIVEN
+    val events = mutableListOf<Event>()
 
-        // WHEN
-        val command =
-            RandomData.newInstance<ProvideTopicCommand> {
-                this.discussionId = UUID.randomUUID()
-                this.topic = "ab"
+    // WHEN
+    val command =
+        RandomData.newInstance<ProvideTopicCommand> {
+          this.discussionId = UUID.randomUUID()
+          this.topic = "ab"
         }
 
-        // THEN
-        fixture
-            .given(events)
-            .`when`(command)
-            .expectException(IllegalArgumentException::class.java)
-            .expectExceptionMessage("Topic must be between 3 and 500 characters")
-    }
+    // THEN
+    fixture
+        .given(events)
+        .`when`(command)
+        .expectException(IllegalArgumentException::class.java)
+        .expectExceptionMessage("Topic must be between 3 and 500 characters")
+  }
 
-    @Test
-    fun `Should fail when topic is too long`() {
-        // GIVEN
-        val events = mutableListOf<Event>()
+  @Test
+  fun `Should fail when topic is too long`() {
+    // GIVEN
+    val events = mutableListOf<Event>()
 
-        // WHEN
-        val command =
-            RandomData.newInstance<ProvideTopicCommand> {
-                this.discussionId = UUID.randomUUID()
-                this.topic = "a".repeat(501)
+    // WHEN
+    val command =
+        RandomData.newInstance<ProvideTopicCommand> {
+          this.discussionId = UUID.randomUUID()
+          this.topic = "a".repeat(501)
         }
 
-        // THEN
-        fixture
-            .given(events)
-            .`when`(command)
-            .expectException(IllegalArgumentException::class.java)
-            .expectExceptionMessage("Topic must be between 3 and 500 characters")
-    }
+    // THEN
+    fixture
+        .given(events)
+        .`when`(command)
+        .expectException(IllegalArgumentException::class.java)
+        .expectExceptionMessage("Topic must be between 3 and 500 characters")
+  }
 
-    @Test
-    fun `Should handle topic with maximum allowed length`() {
-        // GIVEN
-        val events = mutableListOf<Event>()
+  @Test
+  fun `Should handle topic with maximum allowed length`() {
+    // GIVEN
+    val events = mutableListOf<Event>()
 
-        // WHEN
-        val command =
-            RandomData.newInstance<ProvideTopicCommand> {
-                this.discussionId = UUID.randomUUID()
-                this.topic = "a".repeat(500)
+    // WHEN
+    val command =
+        RandomData.newInstance<ProvideTopicCommand> {
+          this.discussionId = UUID.randomUUID()
+          this.topic = "a".repeat(500)
         }
 
-        // THEN
-        val expectedEvents = mutableListOf<Event>()
-        expectedEvents.add(
-            RandomData.newInstance<TopicProvidedEvent> {
-                this.discussionId = command.discussionId
-                this.topic = command.topic
-            })
+    // THEN
+    val expectedEvents = mutableListOf<Event>()
+    expectedEvents.add(
+        RandomData.newInstance<TopicProvidedEvent> {
+          this.discussionId = command.discussionId
+          this.topic = command.topic
+        })
 
-        fixture
-            .given(events)
-            .`when`(command)
-            .expectSuccessfulHandlerExecution()
-            .expectEvents(*expectedEvents.toTypedArray())
-    }
+    fixture
+        .given(events)
+        .`when`(command)
+        .expectSuccessfulHandlerExecution()
+        .expectEvents(*expectedEvents.toTypedArray())
+  }
 
-    @Test
-    fun `Should handle topic with minimum allowed length`() {
-        // GIVEN
-        val events = mutableListOf<Event>()
+  @Test
+  fun `Should handle topic with minimum allowed length`() {
+    // GIVEN
+    val events = mutableListOf<Event>()
 
-        // WHEN
-        val command =
-            RandomData.newInstance<ProvideTopicCommand> {
-                this.discussionId = UUID.randomUUID()
-                this.topic = "abc"
+    // WHEN
+    val command =
+        RandomData.newInstance<ProvideTopicCommand> {
+          this.discussionId = UUID.randomUUID()
+          this.topic = "abc"
         }
 
-        // THEN
-        val expectedEvents = mutableListOf<Event>()
-        expectedEvents.add(
-            RandomData.newInstance<TopicProvidedEvent> {
-                this.discussionId = command.discussionId
-                this.topic = command.topic
-            })
+    // THEN
+    val expectedEvents = mutableListOf<Event>()
+    expectedEvents.add(
+        RandomData.newInstance<TopicProvidedEvent> {
+          this.discussionId = command.discussionId
+          this.topic = command.topic
+        })
 
-        fixture
-            .given(events)
-            .`when`(command)
-            .expectSuccessfulHandlerExecution()
-            .expectEvents(*expectedEvents.toTypedArray())
-    }
+    fixture
+        .given(events)
+        .`when`(command)
+        .expectSuccessfulHandlerExecution()
+        .expectEvents(*expectedEvents.toTypedArray())
+  }
 }

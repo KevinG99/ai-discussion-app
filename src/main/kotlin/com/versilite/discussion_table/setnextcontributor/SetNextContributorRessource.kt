@@ -21,66 +21,58 @@ data class SetNextContributorPayload(
 @RequestMapping("/api/v1")
 @Tag(
     name = "Discussion Flow",
-    description = "API endpoints for managing discussion flow and turn order"
-)
+    description = "API endpoints for managing discussion flow and turn order")
 class SetNextContributorResource(private val commandGateway: CommandGateway) {
-    private val logger = KotlinLogging.logger {}
+  private val logger = KotlinLogging.logger {}
 
-    @Operation(
-        summary = "Set next contributor",
-        description =
-        "Allows the moderator to designate the next participant who should contribute to the discussion"
-    )
-    @ApiResponse(
-        responseCode = "200",
-        description = "Successfully set next contributor",
-        content = [Content(mediaType = "application/json")]
-    )
-    @ApiResponse(
-        responseCode = "400",
-        description = "Invalid request (e.g., moderator not found, invalid participant)",
-        content = [Content(mediaType = "application/json")]
-    )
-    @CrossOrigin
-    @PostMapping("/discussions/{discussionId}/next-contributor")
-    fun processCommand(
-        @PathVariable discussionId: UUID,
-        @RequestBody payload: SetNextContributorPayload
-    ): CompletableFuture<Any> {
-        logger.info {
-            "Setting next contributor ${payload.nextContributorId} for discussion $discussionId"
-        }
-
-        require(discussionId == payload.discussionId) {
-            "Path discussionId does not match payload discussionId"
-        }
-
-        return commandGateway.send(
-            SetNextContributorCommand(
-                discussionId = payload.discussionId,
-                moderatorId = payload.moderatorId,
-                nextContributorId = payload.nextContributorId
-            )
-        )
+  @Operation(
+      summary = "Set next contributor",
+      description =
+          "Allows the moderator to designate the next participant who should contribute to the discussion")
+  @ApiResponse(
+      responseCode = "200",
+      description = "Successfully set next contributor",
+      content = [Content(mediaType = "application/json")])
+  @ApiResponse(
+      responseCode = "400",
+      description = "Invalid request (e.g., moderator not found, invalid participant)",
+      content = [Content(mediaType = "application/json")])
+  @CrossOrigin
+  @PostMapping("/discussions/{discussionId}/next-contributor")
+  fun processCommand(
+      @PathVariable discussionId: UUID,
+      @RequestBody payload: SetNextContributorPayload
+  ): CompletableFuture<Any> {
+    logger.info {
+      "Setting next contributor ${payload.nextContributorId} for discussion $discussionId"
     }
 
-    @CrossOrigin
-    @PostMapping("/debug/set-next-contributor")
-    fun processDebugCommand(
-        @RequestParam discussionId: UUID,
-        @RequestParam moderatorId: UUID,
-        @RequestParam nextContributorId: UUID
-    ): CompletableFuture<Any> {
-        logger.info {
-            "Debug endpoint: Setting next contributor $nextContributorId for discussion $discussionId"
-        }
-
-        return commandGateway.send(
-            SetNextContributorCommand(
-                discussionId = discussionId,
-                moderatorId = moderatorId,
-                nextContributorId = nextContributorId
-            )
-        )
+    require(discussionId == payload.discussionId) {
+      "Path discussionId does not match payload discussionId"
     }
+
+    return commandGateway.send(
+        SetNextContributorCommand(
+            discussionId = payload.discussionId,
+            moderatorId = payload.moderatorId,
+            nextContributorId = payload.nextContributorId))
+  }
+
+  @CrossOrigin
+  @PostMapping("/debug/set-next-contributor")
+  fun processDebugCommand(
+      @RequestParam discussionId: UUID,
+      @RequestParam moderatorId: UUID,
+      @RequestParam nextContributorId: UUID
+  ): CompletableFuture<Any> {
+    logger.info {
+      "Debug endpoint: Setting next contributor $nextContributorId for discussion $discussionId"
+    }
+
+    return commandGateway.send(
+        SetNextContributorCommand(
+            discussionId = discussionId,
+            moderatorId = moderatorId,
+            nextContributorId = nextContributorId))
+  }
 }

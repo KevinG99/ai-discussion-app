@@ -16,47 +16,42 @@ import java.util.*
 
 class DiscussionContributionsReadModelTest : BaseIntegrationTest() {
 
-    @Autowired
-    private lateinit var commandGateway: CommandGateway
+  @Autowired private lateinit var commandGateway: CommandGateway
 
-    @Autowired
-    private lateinit var queryGateway: QueryGateway
+  @Autowired private lateinit var queryGateway: QueryGateway
 
-    @Test
-    fun `should track first round and subsequent contributions`() {
-        // Given
-        val discussionId = UUID.randomUUID()
-        val participantId = UUID.randomUUID()
-        val topic = "Test Discussion"
+  @Test
+  fun `should track first round and subsequent contributions`() {
+    // Given
+    val discussionId = UUID.randomUUID()
+    val participantId = UUID.randomUUID()
+    val topic = "Test Discussion"
 
-        // Setup discussion and join
-        commandGateway.sendAndWait<Unit>(SetupDiscussionCommand(discussionId, topic))
-        commandGateway.sendAndWait<Unit>(HumanJoinsDiscussionCommand(participantId, discussionId))
+    // Setup discussion and join
+    commandGateway.sendAndWait<Unit>(SetupDiscussionCommand(discussionId, topic))
+    commandGateway.sendAndWait<Unit>(HumanJoinsDiscussionCommand(participantId, discussionId))
 
-        // When making first contribution
-        commandGateway.sendAndWait<Unit>(
-            ContributeToDiscussionCommand(
-                discussionId = discussionId,
-                participantId = participantId,
-                contribution = "First contribution"
-            )
-        )
+    // When making first contribution
+    commandGateway.sendAndWait<Unit>(
+        ContributeToDiscussionCommand(
+            discussionId = discussionId,
+            participantId = participantId,
+            contribution = "First contribution"))
 
-        // Then
-        awaitUntilAssserted {
-            val readModel =
-                queryGateway
-                    .query(
-                        DiscussionContributionsReadModelQuery(discussionId),
-                        DiscussionContributionsReadModel::class.java
-                    )
-                    .get()
+    // Then
+    awaitUntilAssserted {
+      val readModel =
+          queryGateway
+              .query(
+                  DiscussionContributionsReadModelQuery(discussionId),
+                  DiscussionContributionsReadModel::class.java)
+              .get()
 
-            assertThat(readModel.firstRoundContributions).hasSize(1).anySatisfy { contribution ->
-                assertThat(contribution.participantId).isEqualTo(participantId)
-                assertThat(contribution.content).isEqualTo("First contribution")
-                assertThat(contribution.isFirstRound).isTrue()
-            }
-        }
+      assertThat(readModel.firstRoundContributions).hasSize(1).anySatisfy { contribution ->
+        assertThat(contribution.participantId).isEqualTo(participantId)
+        assertThat(contribution.content).isEqualTo("First contribution")
+        assertThat(contribution.isFirstRound).isTrue()
+      }
     }
+  }
 }

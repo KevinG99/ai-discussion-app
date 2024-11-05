@@ -14,27 +14,27 @@ import java.util.concurrent.ConcurrentHashMap
 class DiscussionSummaryMappingQueryHandler(
     private val repository: DiscussionSummaryMappingRepository
 ) {
-    // In-memory cache for quick lookups
-    private val mappingCache = ConcurrentHashMap<UUID, UUID>() // discussionId -> summaryId
+  // In-memory cache for quick lookups
+  private val mappingCache = ConcurrentHashMap<UUID, UUID>() // discussionId -> summaryId
 
-    @EventHandler
-    fun on(event: DiscussionSummaryInitiatedEvent) {
-        mappingCache[event.discussionId] = event.summaryId
-    }
+  @EventHandler
+  fun on(event: DiscussionSummaryInitiatedEvent) {
+    mappingCache[event.discussionId] = event.summaryId
+  }
 
-    @QueryHandler
-    fun handle(query: FindSummaryIdQuery): UUID? {
-        // First try cache
-        return mappingCache[query.discussionId]
+  @QueryHandler
+  fun handle(query: FindSummaryIdQuery): UUID? {
+    // First try cache
+    return mappingCache[query.discussionId]
         // Fallback to database if not in cache
-            ?: repository.findByDiscussionId(query.discussionId)?.summaryId?.also {
-                // Update cache if found in database
-                mappingCache[query.discussionId] = it
-            }
-    }
+        ?: repository.findByDiscussionId(query.discussionId)?.summaryId?.also {
+          // Update cache if found in database
+          mappingCache[query.discussionId] = it
+        }
+  }
 
-    // For testing
-    fun clearCache() {
-        mappingCache.clear()
-    }
+  // For testing
+  fun clearCache() {
+    mappingCache.clear()
+  }
 }

@@ -20,38 +20,37 @@ import org.springframework.http.MediaType
 import java.net.HttpURLConnection
 
 class OpenAiClientUnitTest {
-    private lateinit var mockWebServer: MockWebServer
-    private lateinit var openAiClient: OpenAiClient
-    private lateinit var config: OpenAiConfig
-    private lateinit var retryInterceptor: RetryInterceptor
-    private lateinit var objectMapper: ObjectMapper
+  private lateinit var mockWebServer: MockWebServer
+  private lateinit var openAiClient: OpenAiClient
+  private lateinit var config: OpenAiConfig
+  private lateinit var retryInterceptor: RetryInterceptor
+  private lateinit var objectMapper: ObjectMapper
 
-    @BeforeEach
-    fun setup() {
-        mockWebServer = MockWebServer()
-        mockWebServer.start()
+  @BeforeEach
+  fun setup() {
+    mockWebServer = MockWebServer()
+    mockWebServer.start()
 
-        config =
-            OpenAiConfig(
+    config =
+        OpenAiConfig(
             apiKey = "test-api-key",
             timeoutSeconds = 10,
-                apiUrl = mockWebServer.url("/").toString()
-            )
+            apiUrl = mockWebServer.url("/").toString())
 
-        retryInterceptor = RetryInterceptor(3)
-        objectMapper = ObjectMapper()
-        openAiClient = OpenAiClient(config, retryInterceptor, objectMapper)
-    }
+    retryInterceptor = RetryInterceptor(3)
+    objectMapper = ObjectMapper()
+    openAiClient = OpenAiClient(config, retryInterceptor, objectMapper)
+  }
 
-    @AfterEach
-    fun tearDown() {
-        mockWebServer.shutdown()
-    }
+  @AfterEach
+  fun tearDown() {
+    mockWebServer.shutdown()
+  }
 
-    @Test
-    fun `should successfully generate text`(): Unit = runBlocking {
-        val successResponse =
-            """
+  @Test
+  fun `should successfully generate text`(): Unit = runBlocking {
+    val successResponse =
+        """
             {
                 "choices": [{
                     "message": {
@@ -62,94 +61,90 @@ class OpenAiClientUnitTest {
                 }]
             }
         """
-                .trimIndent()
+            .trimIndent()
 
-        mockWebServer.enqueue(
-            MockResponse()
-                .setResponseCode(HttpURLConnection.HTTP_OK)
-                .setHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
-                .setBody(successResponse)
-        )
+    mockWebServer.enqueue(
+        MockResponse()
+            .setResponseCode(HttpURLConnection.HTTP_OK)
+            .setHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
+            .setBody(successResponse))
 
-        val request = createValidRequest()
+    val request = createValidRequest()
 
-        val result = openAiClient.generateText(request)
+    val result = openAiClient.generateText(request)
 
-        assertThat(result).isEqualTo("Generated response")
-        val recordedRequest = mockWebServer.takeRequest()
-        assertThat(recordedRequest.method).isEqualTo("POST")
-        assertThat(recordedRequest.getHeader("Authorization")).isEqualTo("Bearer test-api-key")
-        assertThat(recordedRequest.body.readUtf8()).contains("gpt-4")
-    }
+    assertThat(result).isEqualTo("Generated response")
+    val recordedRequest = mockWebServer.takeRequest()
+    assertThat(recordedRequest.method).isEqualTo("POST")
+    assertThat(recordedRequest.getHeader("Authorization")).isEqualTo("Bearer test-api-key")
+    assertThat(recordedRequest.body.readUtf8()).contains("gpt-4")
+  }
 
-    @Test
-    fun `should handle rate limit errors`(): Unit = runBlocking {
-        val rateLimitErrorResponse =
-            """{"error": {"message": "Rate limit exceeded", "code": "rate_limit_exceeded"}}"""
-        mockWebServer.enqueue(MockResponse().setResponseCode(429).setBody(rateLimitErrorResponse))
+  @Test
+  fun `should handle rate limit errors`(): Unit = runBlocking {
+    val rateLimitErrorResponse =
+        """{"error": {"message": "Rate limit exceeded", "code": "rate_limit_exceeded"}}"""
+    mockWebServer.enqueue(MockResponse().setResponseCode(429).setBody(rateLimitErrorResponse))
 
-        val request = createValidRequest()
+    val request = createValidRequest()
 
-        val exception =
-            assertThatThrownBy { runBlocking { openAiClient.generateText(request) } }
+    val exception =
+        assertThatThrownBy { runBlocking { openAiClient.generateText(request) } }
             .isInstanceOf(LlmException.ApiError::class.java)
 
-        assertThat(exception.message().contains("Rate limit exceeded"))
-    }
+    assertThat(exception.message().contains("Rate limit exceeded"))
+  }
 
-    @Test
-    fun `should handle invalid response format`(): Unit = runBlocking {
-        mockWebServer.enqueue(
-            MockResponse()
-                .setResponseCode(HttpURLConnection.HTTP_OK)
-                .setBody("""{"invalid": "response"}""")
-        )
+  @Test
+  fun `should handle invalid response format`(): Unit = runBlocking {
+    mockWebServer.enqueue(
+        MockResponse()
+            .setResponseCode(HttpURLConnection.HTTP_OK)
+            .setBody("""{"invalid": "response"}"""))
 
-        val request = createValidRequest()
+    val request = createValidRequest()
 
-        val exception =
-            assertThatThrownBy { runBlocking { openAiClient.generateText(request) } }
+    val exception =
+        assertThatThrownBy { runBlocking { openAiClient.generateText(request) } }
             .isInstanceOf(LlmException.ApiError::class.java)
-        assertThat(exception.message().contains("Failed to parse OpenAI response"))
+    assertThat(exception.message().contains("Failed to parse OpenAI response"))
+  }
+
+  @Test
+  fun `should handle server errors with retry`(): Unit = runBlocking {
+    repeat(3) {
+      mockWebServer.enqueue(MockResponse().setResponseCode(HttpURLConnection.HTTP_INTERNAL_ERROR))
     }
 
-    @Test
-    fun `should handle server errors with retry`(): Unit = runBlocking {
-        repeat(3) {
-            mockWebServer.enqueue(MockResponse().setResponseCode(HttpURLConnection.HTTP_INTERNAL_ERROR))
-        }
+    val request = createValidRequest()
 
-        val request = createValidRequest()
-
-        val exception =
-            assertThatThrownBy { runBlocking { openAiClient.generateText(request) } }
+    val exception =
+        assertThatThrownBy { runBlocking { openAiClient.generateText(request) } }
             .isInstanceOf(LlmException.ApiError::class.java)
-        assertThat(exception.message().contains("API Error (500): Server error"))
+    assertThat(exception.message().contains("API Error (500): Server error"))
+  }
+
+  @Test
+  fun `should handle network errors with retry`(): Unit = runBlocking {
+    repeat(3) {
+      mockWebServer.enqueue(MockResponse().setResponseCode(HttpURLConnection.HTTP_UNAVAILABLE))
     }
 
-    @Test
-    fun `should handle network errors with retry`(): Unit = runBlocking {
-        repeat(3) {
-            mockWebServer.enqueue(MockResponse().setResponseCode(HttpURLConnection.HTTP_UNAVAILABLE))
-        }
+    val request = createValidRequest()
 
-        val request = createValidRequest()
-
-        val exception =
-            assertThatThrownBy { runBlocking { openAiClient.generateText(request) } }
+    val exception =
+        assertThatThrownBy { runBlocking { openAiClient.generateText(request) } }
             .isInstanceOf(LlmException.ApiError::class.java)
-        assertThat(exception.message().contains("Server error"))
-    }
+    assertThat(exception.message().contains("Server error"))
+  }
 
-    private fun createValidRequest(): LlmRequest {
-        return LlmRequest(
-            systemPrompt = "You are a helpful assistant",
-            userPrompt = "Test prompt",
-            context =
+  private fun createValidRequest(): LlmRequest {
+    return LlmRequest(
+        systemPrompt = "You are a helpful assistant",
+        userPrompt = "Test prompt",
+        context =
             LlmContext(
-                previousMessages = listOf("Previous message"), currentSummary = "Current summary"
-            ),
-            model = "gpt-4"
-        )
-    }
+                previousMessages = listOf("Previous message"), currentSummary = "Current summary"),
+        model = "gpt-4")
+  }
 }

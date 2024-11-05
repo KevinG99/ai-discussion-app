@@ -16,60 +16,50 @@ import org.springframework.boot.test.mock.mockito.MockBean
 import java.util.*
 
 class FirstRoundSummaryRequestProcessorTest : BaseIntegrationTest() {
-    @Autowired
-    private lateinit var commandGateway: CommandGateway
+  @Autowired private lateinit var commandGateway: CommandGateway
 
-    @Autowired
-    private lateinit var streamAssertions: StreamAssertions
+  @Autowired private lateinit var streamAssertions: StreamAssertions
 
-    @MockBean
-    private lateinit var idGenerator: IdGenerator
+  @MockBean private lateinit var idGenerator: IdGenerator
 
-    @Test
-    fun `should request summary when first round is completed`() {
-        // Given
-        val discussionId = UUID.randomUUID()
-        val summaryId = UUID.randomUUID()
-        val participant1Id = UUID.randomUUID()
-        val participant2Id = UUID.randomUUID()
-        Mockito.`when`(idGenerator.generateId()).thenReturn(summaryId)
+  @Test
+  fun `should request summary when first round is completed`() {
+    // Given
+    val discussionId = UUID.randomUUID()
+    val summaryId = UUID.randomUUID()
+    val participant1Id = UUID.randomUUID()
+    val participant2Id = UUID.randomUUID()
+    Mockito.`when`(idGenerator.generateId()).thenReturn(summaryId)
 
-        // Setup discussion
-        commandGateway.sendAndWait<Unit>(
-            SetupDiscussionCommand(discussionId = discussionId, topic = "Test Discussion")
-        )
+    // Setup discussion
+    commandGateway.sendAndWait<Unit>(
+        SetupDiscussionCommand(discussionId = discussionId, topic = "Test Discussion"))
 
-        // Add participants
-        commandGateway.sendAndWait<Unit>(
-            HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = participant1Id)
-        )
-        commandGateway.sendAndWait<Unit>(
-            HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = participant2Id)
-        )
+    // Add participants
+    commandGateway.sendAndWait<Unit>(
+        HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = participant1Id))
+    commandGateway.sendAndWait<Unit>(
+        HumanJoinsDiscussionCommand(discussionId = discussionId, participantId = participant2Id))
 
-        // Make contributions
-        commandGateway.sendAndWait<Unit>(
-            ContributeToDiscussionCommand(
-                discussionId = discussionId,
-                participantId = participant1Id,
-                contribution = "First contribution"
-            )
-        )
-        commandGateway.sendAndWait<Unit>(
-            ContributeToDiscussionCommand(
-                discussionId = discussionId,
-                participantId = participant2Id,
-                contribution = "Second contribution"
-            )
-        )
+    // Make contributions
+    commandGateway.sendAndWait<Unit>(
+        ContributeToDiscussionCommand(
+            discussionId = discussionId,
+            participantId = participant1Id,
+            contribution = "First contribution"))
+    commandGateway.sendAndWait<Unit>(
+        ContributeToDiscussionCommand(
+            discussionId = discussionId,
+            participantId = participant2Id,
+            contribution = "Second contribution"))
 
-        // Then verify DiscussionSummaryRequestedEvent was emitted
-        awaitUntilAssserted {
-            streamAssertions.assertEvent(summaryId.toString()) { event ->
-                event is DiscussionSummaryRequestedEvent &&
-                        event.discussionId == discussionId &&
-                        event.contributionIds.containsAll(listOf(participant1Id, participant2Id))
-            }
-        }
+    // Then verify DiscussionSummaryRequestedEvent was emitted
+    awaitUntilAssserted {
+      streamAssertions.assertEvent(summaryId.toString()) { event ->
+        event is DiscussionSummaryRequestedEvent &&
+            event.discussionId == discussionId &&
+            event.contributionIds.containsAll(listOf(participant1Id, participant2Id))
+      }
     }
+  }
 }
